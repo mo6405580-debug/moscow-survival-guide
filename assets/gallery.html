@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1528">
+  <title>莫斯科生存指南 · 第一季美术图鉴</title>
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="manifest.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <header class="cover">
+    <div class="spread">
+      <div class="illustration" aria-hidden="true">
+        <img id="winter" alt="">
+        <div class="cast">
+          <img class="traveller" id="girl" alt="">
+          <img class="traveller" id="boy" alt="">
+          <span class="kitten"></span>
+        </div>
+      </div>
+      <div class="snow" aria-hidden="true"></div>
+      <div class="intro">
+        <div class="edition">
+          <b lang="ru">МОСКВА</b>
+          <span>第一季 · 美术图鉴</span>
+        </div>
+        <h1>莫斯科生存指南</h1>
+        <p>零下二十度，离末班车发车还剩 23 分钟。<br>你只会说一句俄语，能找到回家的路吗？</p>
+        <div class="actions">
+          <a href="../index.html">进入游戏 <span aria-hidden="true">↗</span></a>
+          <button id="sound" type="button" aria-pressed="false">
+            <span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <span id="sound-label">听听雪夜</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <nav aria-label="图鉴目录"><div class="page" id="chapters"></div></nav>
+  <main id="gallery" class="page"></main>
+  <footer class="page"><span>莫斯科生存指南　/　第一季</span><a href="#top">回到顶部 ↑</a></footer>
+  <dialog id="viewer" aria-labelledby="caption">
+    <div class="viewer-inner">
+      <button type="button" class="close" aria-label="关闭" autofocus>×</button>
+      <div id="artwork"></div>
+      <div class="pagination">
+        <button type="button" class="previous" aria-label="上一张">←</button>
+        <div aria-live="polite"><h2 id="caption"></h2><small id="number"></small></div>
+        <button type="button" class="next" aria-label="下一张">→</button>
+      </div>
+      <div id="motion"></div>
+      <a id="source" target="_blank" rel="noopener">打开原图 ↗</a>
+    </div>
+  </dialog>
+  <audio id="player" preload="none" loop></audio>
+  <div role="status" id="message"></div>
+</body>
+</html>

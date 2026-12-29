@@ -1,0 +1,32 @@
+main:not(.week) #chapter{display:none}
+#dayTools #chapter{display:flex;align-items:center;gap:2cqw;color:#ffdf9d;background:#0b2033ea;font-weight:700;font-variant-numeric:tabular-nums}
+#chapter svg{height:4cqw;width:4cqw;color:#9ee4ce}
+.week-ru{display:flex;align-items:center;gap:1.8cqw;margin:2.5cqw auto}
+.week-ru .sentence{flex:1;margin:0;max-width:none}
+.week-ru button:last-child,.week-listen{border-radius:9px;border:1px solid #75a4aa80;background:#123548;color:#9aeadc}
+.week-ru button:last-child{display:grid;place-content:center;width:10cqw;height:10cqw}
+.week-ru svg,.week-listen svg{width:4.5cqw;height:4.5cqw}
+.week-listen{width:100%;text-align:left;padding:3cqw;line-height:1.6;margin:2cqw 0}
+.week-listen svg{vertical-align:middle;margin-right:1cqw}
+.week-friends{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6cqw;margin:2cqw auto}
+.week-friends span{font:4cqw/1 monospace;color:#ffd28e}
+.week-friends i{font-style:normal;color:#476279}
+.week-friends img.portrait{width:13cqw;height:13cqw}
+#stage.week #bar{font-variant-numeric:tabular-nums}
+.week .itemTray{gap:1.5cqw}
+.week .itemSlot{min-width:18cqw;flex:1 1 auto}
+article .week-entry{width:100%;text-align:left;line-height:1.55;margin:1cqw auto}
+article .week-entry b{color:#8de2d6}
+.week-ru .week-entry{flex:1;min-width:0;overflow-wrap:anywhere}
+.week-ru .slow{font:bold 3.1cqw monospace}
+.week-friends button{display:grid;justify-items:center;gap:1cqw;padding:1.3cqw 0;border-radius:7px;border:1px solid #45627a;background:#11283a}
+.week-friends button:hover{border-color:#d7c297}
+.week-friends button small{font-size:.77em}
+.friend-note{display:flex;gap:3cqw;margin:3cqw 0;line-height:1.75;font-size:.95em}
+.friend-note img.portrait{width:16cqw;height:16cqw}
+.parcel-book{display:flex;gap:2cqw;margin:2cqw 0}
+.parcel-book>div{flex:1;display:grid;justify-items:center;gap:.5cqw;padding:1.6cqw 0;background:#172e43;border:1px solid #897d67;border-radius:8px;font-size:.86em}
+.parcel-book>div.unseen{border:1px dashed #70828c;color:#aabedf;background:none}
+.parcel-book b{line-height:9cqw;font:700 6cqw/9cqw Georgia;color:#9aaaae}
+.parcel-book strong{font-weight:600}
+.parcel-book small{font-size:.86em}

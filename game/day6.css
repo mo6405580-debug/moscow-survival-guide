@@ -1,0 +1,8 @@
+.wed-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw;margin:3.2cqw 0}
+.wed-strip div{text-align:center;font-size:.91em;color:#a2b2c2;background:#122537;border-bottom:3px solid #425567;padding:1.8cqw 0;font-weight:600}
+.wed-strip .lit{color:#ffdb95;background:#2d3540;border-color:#f3bb6b}
+.wed-help{font-size:.9em;line-height:1.5;color:#a4dcd3;margin-bottom:2cqw}
+.wed-help.miss{color:#ffd091}
+.wed-ticket{display:grid;gap:1.8cqw;justify-items:center;color:#502630;background:#efd2a1;border:2px dashed #935430;outline:3px solid #efd2a1;padding:4cqw;margin:5cqw 3cqw;transform:rotate(-2deg)}
+.wed-ticket b{font:700 7cqw Georgia,serif;letter-spacing:.04em}
+#pop .wed-ticket small{color:#643d31;letter-spacing:.17em}

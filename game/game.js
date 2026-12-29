@@ -1,0 +1,1098 @@
+const icons={
+clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2',
+cash:'M2 5h20v14H2zM4 9h2V7m12 10v-2h2M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+bat:'M2 6h18v12H2zM22 10v4M5 9v6m3-6v6',
+food:'M4 20v-9C-3 2 27 2 20 11v9zM8 8h.1M12 10h.1M16 8h.1',
+phone:'M6 2h12v20H6zM10 18h4M10 5h4',
+bag:'M4 20V9Q4 5 9 5h6q5 0 5 4v11zM9 5V2h6v3M7 20v-7h10v7M8 9h8',
+book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+menu:'M3 5h18M3 12h18M3 19h18',play:'M8 4l12 8-12 8z',close:'M6 6l12 12M6 18L18 6',next:'M9 5l7 7-7 7'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
+
+const $=id=>document.getElementById(id),ctx=$('field').getContext('2d')
+const maps=[
+{start:[178,503],points:{hall:['Зал',90,113,128,192,66,62],stop:['17 · 23:10',273,110,252,188,80,83],store:['Кофе',54,283,147,383,60,130],cab:['Такси',286,286,232,390,73,100],bench:['❄️ 长椅',96,426,120,452,58,48]},
+walk:(x,y)=>y>151&&y<=550&&x>72&&x<287&&!(y<187&&(x<118||x>198))&&!(x<97&&y<242)&&!(y<179&&x>167&&x<190)&&!(x>190&&y>195&&y<271)&&!(x>264&&y>211)&&!(x<111&&y>=260&&y<419)&&!(x<139&&y>=320&&y<413)&&!(x>=240&&y>=290&&y<384)&&!(x>214&&x<246&&y>344&&y<372)&&!(x>244&&y>455)&&!(x<90&&y>460)&&!(x>243&&y>384&&y<408)},
+{start:[175,469],points:{anna:['Касса',115,120,175,270,65,92],fridge:['Вода',300,106,231,227,46,132],plug:['ϟ',311,245,237,330,49,80],bread:['180 ₽',63,303,155,388,66,115],exit:['Выход',180,515,179,480,100,68]},walk:(x,y)=>x>135&&x<250&&y>=190&&y<=480&&(x>203||y>260)&&(x<224||y<368)},
+{start:[172,495],points:{map:['Маршрут',48,138,143,296,41,75],lady:['…',277,188,197,353,54,137],bell:['STOP',310,275,213,417,35,50]},walk:(x,y)=>y>270&&y<548&&Math.abs(x-176)<46+(y-270)*.21},
+{start:[169,511],points:{one:['1 · 1–36',119,168,127,333,72,126],two:['2 · 37–72',236,168,224,333,72,126]},walk:(x,y)=>y>296&&y<535&&x>80&&x<282&&!(y<345&&(x<102||x>251))},
+{start:[184,510],points:{neighbor:['41',115,133,113,349,77,125],room:['42',244,133,217,347,71,124],cat:['…',253,316,216,399,54,65]},walk:(x,y)=>x>49&&x<309&&y>=342&&y<540&&!(x>236&&y>334&&y<395)},
+{start:[158,490],points:{knock:['…',101,141,133,322,70,132],carton:['?',246,289,199,391,55,99]},walk:(x,y)=>x>87&&x<267&&y>309&&y<540&&!(x>209&&y<411)&&!(x>150&&y<327)}]
+
+let x,y,dir='up',route=[],goal='',keys={},dist=0,marks=[],last=0
+const near=(a,b)=>Math.hypot(a-x,b-y)
+function enter(i,pos){
+ s.scene=i;[x,y]=pos||maps[i].start;route=[];goal='';marks=[];dir='up';setBackdrop(i);refresh();save()
+}
+function refresh(){
+ $('pins').replaceChildren()
+ for(let [k,[title,px,py]] of Object.entries(maps[s.scene].points)){
+ let b=document.createElement('button');b.id='go-'+k;b.textContent=title; b.className='pin'+(false?' main':'');b.style.left=px/3.6+'%';b.style.top=py/6.4+'%';b.onclick=e=>{e.stopPropagation();go(k)};$('pins').appendChild(b)
+ }
+ hud()
+}
+function go(k,tx,ty){
+ if(blocked())return
+ let m=maps[s.scene];if(k){tx=m.points[k][3];ty=m.points[k][4]}
+ // Search reachable cells, choosing the closest legal destination.
+ let encode=(a,b)=>Math.round(b/4)*100+Math.round(a/4),decode=n=>[n%100*4,Math.floor(n/100)*4]
+ let q=[encode(x,y)],prev=new Map([[q[0],null]]),best=q[0],delta=Infinity
+ for(let i=0;i<q.length;i++){
+ let n=q[i],[a,b]=decode(n),d=Math.hypot(tx-a,ty-b)
+ if(d<delta){best=n;delta=d}if(d<2)break
+ for(let j of [-100,1,-1,100,-101,-99,101,99]){
+ let t=n+j;if(!prev.has(t)&&m.walk(...decode(t))){q.push(t);prev.set(t,n)}
+ }}
+ route=[];for(let t=best;t!=null;t=prev.get(t))route.push(decode(t))
+ goal=k;if(s.read||s.scene>0)hint('')
+}
+$('world').onclick=e=>{
+ let r=$('world').getBoundingClientRect(),a=(e.clientX-r.left)*360/r.width,b=(e.clientY-r.top)*640/r.height
+ let obj=Object.entries(maps[s.scene].points).filter(([k,[t,u,v,i,j,w,h]])=>Math.abs(a-u)<w&&b>=v&&b<v+h).sort((p,q)=>q[1][2]-p[1][2])
+ go(obj[0]?.[0]||'',a,b)
+}
+let arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],a:[-1,0],s:[0,1],d:[1,0]}
+window.onkeydown=e=>{
+ if(e.key==='Escape'&&!$('overlay').hidden)return hidePop()
+ if(e.key==='Escape'&&!$('restore').hidden)return seeScene(false)
+ if(e.key==='Escape')return dismiss()
+  if(blocked())return
+ let lk=e.key.toLowerCase()
+ if(arrows[lk]){e.preventDefault();keys[lk]=1;goal='';route=[]}
+ if(e.code==='Space'||lk==='e'){e.preventDefault();if(e.repeat)return
+ let [k,p]=Object.entries(maps[s.scene].points).sort((a,b)=>near(a[1][3],a[1][4])-near(b[1][3],b[1][4]))[0]
+ if(near(p[3],p[4])<55)go(k);else hint('再靠近一点，或直接点击标记')}
+}
+window.onkeyup=e=>delete keys[e.key.toLowerCase()];window.onblur=()=>keys={}
+function move(dt){
+ let left=dt*(s.food<=25?116:168),ox=x,oy=y
+ if(route.length){
+ while(route.length&&left>0){let [a,b]=route.at(-1),d=near(a,b)
+ if(d<=left){x=a;y=b;left-=d;route.pop()}else{x+=(a-x)*left/d;y+=(b-y)*left/d;left=0}}
+ }else{
+ let a=0,b=0;for(let k in keys){a+=arrows[k][0];b+=arrows[k][1]}
+ let f=left/Math.max(1,Math.hypot(a,b)),ok=maps[s.scene].walk
+ if(ok(x+a*f,y))x+=a*f;if(ok(x,y+b*f))y+=b*f
+ }
+ let dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy)
+ if(d>.01){
+ dir=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up'
+ if(Math.floor((dist+d)/15)>Math.floor(dist/15)){marks.push([x+(marks.length%2?4:-4),y,performance.now()]);step()}
+ dist+=d
+ }
+ if(d>.01&&!route.length&&!Object.keys(keys).length)save();if(!route.length&&goal){let k=goal;goal='';dir=['cab','plug','fridge','box','lady','bell','stop'].includes(k)?'right':['store','cat','snow','bread','map'].includes(k)?'left':k==='exit'?'down':'up';interact(k)}
+ return d>.01
+}
+let snow=Array.from({length:100},()=>[Math.random()*360,Math.random()*640,Math.random()+.3])
+let animating=false
+function startWalking(){if(!animating){animating=true;requestAnimationFrame(frame)}}
+function frame(t){
+ let dt=Math.min(.04,(t-last)/1000);last=t
+ if(s.day>=2||s.w){animating=false;return}
+ let moving=!blocked()&&move(dt)
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,640)
+ marks=marks.filter(m=>t-m[2]<3000)
+ if(s.scene===0||s.scene===3)for(let [u,v,f] of marks){ctx.fillStyle='rgba(47,31,85,'+(.4*(1-(t-f)/3000))+')';ctx.fillRect(u,v,3,5)}
+ if(route.length){ctx.lineWidth=1.8;ctx.strokeStyle='#fff5bc';ctx.beginPath();ctx.ellipse(...route[0],10,5,0,0,Math.PI*2);ctx.stroke()}
+ scenery(t);hero(t,moving);foreground(t)
+ if(s.scene===0||s.scene===3){for(let [a,b,f] of snow){ctx.fillStyle='rgba(255,255,255,'+f*.62+')';ctx.fillRect((a+t*f*.009)%360,(b+t*f*.036)%640,f*1.7,f*1.7)}}
+ requestAnimationFrame(frame)
+}
+
+let shake=-1e6,catRun=-1e6,carry=-1e6,jump=-1e6
+function scenery(t){
+ if(s.scene===4&&s.cat!=='hall'&&t-catRun<1150){
+ let f=Math.min(1,(t-catRun)/1150);paintCat(ctx,255-140*f,379-38*f-8*Math.abs(Math.sin(f*10)),1.46-.2*f,t,true)}
+
+ if(s.scene===4&&s.cat==='hall')paintCat(ctx,255,379,1.46,t)
+ if(s.scene===5&&(!s.sentBox||t-carry<1200)){
+ let away=s.sentBox?Math.max(0,(t-carry)/1200):0
+ ctx.save();ctx.translate(244-131*away+(s.response==='not'&&t-shake<1400?Math.round(10*Math.sin((t-shake)/85)):0),380-110*away);ctx.scale(1-.24*away,1-.24*away)
+ if(boxArt.naturalWidth)ctx.drawImage(boxArt,-40,-36,80,44)
+ if(s.cat==='box'||s.sentBox){
+  const f=1-Math.max(0,Math.min(1,(t-jump)/840))
+  paintCat(ctx,-125*f,-9-45*Math.sin(f*Math.PI)-50*f,1.4,t)
+  if(boxArt.naturalWidth)ctx.drawImage(boxArt,0,35,192,65,-40,-20.6,80,28.6)
+ }
+ ctx.restore()
+ }
+}
+function foreground(t){
+ if(s.scene===2){
+ let k=s.station?['','ПАРК','МУЗЕЙ','ПОЧТА'][s.station]:'В ЦЕНТР'
+ ctx.fillStyle='#1a1523';ctx.fillRect(129,76,110,20);ctx.fillStyle='#ffb842';ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillText('17  '+k,184,91)}
+}
+
+// 每个带 | 的片段可单独查义。最后一列是本句在场景中的译文。
+const phrases={}
+for(let row of `
+shift/Я|на ночной смене.|Ключи|у тебя?/我|在上夜班|钥匙|在你那儿吗/我上夜班。钥匙在你那儿吗？
+warn/Если|придёт|Рыжий,|не пускай|его|в квартиру./如果|来了|小红毛（昵称，可指人或动物）|别让进|他或它|进公寓/如果“小红毛”来了，别让他进屋。
+got/Да,|у меня./是的|在我这里/嗯，钥匙在我这儿。
+who/А|кто|это?/那|谁|这/那是谁？
+why/Почему?/为什么/为什么？
+ok/Хорошо./好的/好的。
+answer/Кот|из соседней квартиры./公猫|从隔壁那户来的/隔壁家的猫。
+reason/Потом|его|не вытащишь|из коробки./到时候|他或它|弄不出来|从纸箱里/到时候就没法把他从纸箱里弄出来了。
+photo/Да,|это|он!|Не пускай!/是的|这|他或它|别让进/对，就是它！别让它进来！
+home/Уже|дома?/已经|在家/到家了吗？
+arrived/Да,|уже|дома./是的|已经|在家/嗯，已经到家了。
+road/Ещё|в пути./还|在路上/还在路上。
+care/Осторожно,|на улице|холодно!/小心点|外面|很冷/小心点，外面很冷！
+great/Отлично!|Напиши, когда доберёшься./太好了|到了告诉我一声/太好了，到了告诉我一声！
+noted/Хорошо,|пиши|если что./好的|发消息|有事的话/好的，有事给我发消息。
+am2/Он|опять|на коврике!|Скорее|на первый автобус./它|又|在门垫上|快点|赶首班车/它一大早又蹲在门垫上了！快赶首班车吧。
+d2_no_bread/Хлеб|не покупай!/面包|别买/别买面包！
+d2_milk/Молоко,|один|литр/牛奶|一|升/牛奶，一升
+d2_salt/Соль/盐/盐
+d2_sugar/Сахар/糖/糖
+d2_apples/Яблоки,|без пакета/苹果|不要塑料袋/苹果，不要塑料袋
+d2_bag_q/Пакет|нужен?/塑料袋|需要吗/需要塑料袋吗？
+d2_no_bag/Нет,|без пакета./不用|不要塑料袋/不用，不要塑料袋。
+d2_yes_bag/Да,|один пакет./要|一个塑料袋/要，给我一个塑料袋。
+d2_price/Сколько|стоит?/多少|价格/多少钱？
+d2_cheap/Дорого!|Скидка|есть?/太贵了|折扣|有吗/太贵了！能便宜点吗？
+d2_troika/Карту|«Тройка»,|пожалуйста./卡片|三套车|请/请给我办一张三套车交通卡。
+d2_bakery/Мы|открываем|пекарню?/我们|要开|面包店吗/我们要开面包店吗？
+d2_sweet/Это|сахар,|а не соль!/这是|糖|而不是盐/这是糖，不是盐啊！
+d2_jam/Возьми|варенье,|к чаю./拿着|果酱|配茶/拿着这罐果酱，配茶吃。
+am/Вот|он,|Рыжий./看这就是|他或它|小红毛（昵称，可指人或动物）/瞧，这就是小橘。
+addr/ул. Музейная,|д. 8/博物馆街|8 号楼/博物馆街 8 号楼
+unit/Подъезд 2,|кв. 42/第二单元|42 室/二单元 42 室
+station/Остановка|«Музей»/车站|博物馆/博物馆站
+center/В центр/去市中心/开往市中心
+airport/В аэропорт/去机场/开往机场
+ask/Где|остановка?/哪里|车站/车站在哪儿？
+direct/В центр?|Вам|туда./去市中心|您要|往那边/去市中心？您往那边走。
+hall/Зал ожидания/候车厅/候车厅
+coffee/Булочка/小面包/小面包
+water/Вода/水/水
+charge/Зарядка|бесплатно/充电|免费/免费充电
+serve/Вам|здесь|или|с собой?/您要|在这里|或者|带走/您在这里吃还是带走？
+here/Здесь./在这里/在这儿吃。
+away/С собой./带走/打包带走。
+taxi/Куда|едем?/去哪里|乘车去/咱们去哪儿？
+tell/На Музейную,|восемь./去博物馆街|八/去博物馆街 8 号。
+fare/До дома|1800 рублей./到家|1800 卢布/到您家楼下，1800 卢布。
+howmany/Сколько|билетов?/多少|票/要几张票？
+one/Один,|пожалуйста./一张|请/请给我一张。
+two/Два,|пожалуйста./两张|请/请给我两张。
+sure/Вам|точно|два?/您要|确定|两张/确定要两张吗？
+ticket/Спасибо!|Вам|где|выходить?/谢谢|您要|哪里|下车/谢谢！您在哪儿下车？
+museum/Мне|до музея./我要|到博物馆/我要去博物馆。
+after/Через одну|остановку./过一站|车站/过一站再下。
+next/Следующая|остановка|«Музей»./下一座|车站|博物馆/下一站是博物馆站。
+remind/Подскажите,|пожалуйста,|когда|выходить./请告诉我|请|什么时候|下车/请到站时提醒我。
+now/Вам|здесь|выходить./您要|在这里|下车/您该在这儿下车。
+past/Мы|уже|проехали|музей./我们|已经|经过了|博物馆/我们已经坐过博物馆站了。
+park/Парк/公园/公园
+mus/Музей/博物馆/博物馆
+post/Почта/邮局/邮局
+tag/Рыжий/小红毛（昵称，可指人或动物）/小红毛（昵称，可指人或动物）
+call/Рыжий!|Иди|домой!/小红毛（昵称，可指人或动物）|走吧|回家/小橘，回家啦！
+invite/Спасибо!|Завтра|вместе|на рынок?/谢谢|明天|一起|去市场/谢谢！明天一起去市场吗？
+yes/Давайте!/好啊/好啊！
+no/Не могу,|извините./我不行|不好意思/不好意思，我去不了。
+ps/Кис-кис!/唤猫的声音/咪咪，来！
+lost/Извините,|у вас|нет|рыжего кота?/打扰了|在您那里|没有|橘猫/打扰一下，您这儿有没有一只橘猫？
+he/Он|здесь./他或它|在这里/它在这儿。
+your/Это|ваш|кот?/这|您的|公猫/这是您的猫吗？
+not/Нет./没有/没有。
+my/Да,|это|мой|кот.|Рыжий!/是的|这|我的|公猫|小红毛（昵称，可指人或动物）/对，这是我的猫。小橘！
+return/Спасибо.|Коробку|завтра|верну./谢谢|纸箱|明天|我会归还/谢谢，明天把箱子还给你。
+`.trim().split('\n')){
+ let [id,ru,zh,all]=row.split('/'),mean=zh.split('|')
+ let parts=ru.split('|').map((r,i)=>({r,z:mean[i],k:r.toLowerCase().replace(/[.,!?«»]/g,'')+'_'+mean[i]}))
+ if(mean.length!==parts.length)throw Error(id)
+ phrases[id]={parts,ru:parts.map(w=>w.r).join(' '),zh:all}
+}
+
+const panel=document.querySelector('#cover article'),pop=$('pop'),nav=document.querySelector('nav')
+const blank=()=>({scene:0,min:0,bat:12,money:5000,food:45,credit:60,spend:0,words:{},full:{},entries:[],chat:['shift','warn'],log:[['22:47','抵达莫斯科']],cat:'hall',station:0})
+let s=blank(),historyEnds=[],before=null,available=true,view=null,viewFn=null,activePopup=null
+const slot='m17.stay.v03.1'
+
+const ACH_LIST=[
+ ['ice','🥶 冰雕体验卡','在 −20℃ 室外长椅上硬睡，成功进急救站'],
+ ['lie','🤐 嘴硬的代价','对奥列格撒谎“没有猫”，结果纸箱自己动了'],
+ ['pure','🧠 纯血俄语人','没查路标译文也没问路人，独立下对博物馆站'],
+ ['bat12','🔋 电量精算师','不进便利店充电，靠初始 12% 电量撑完首夜'],
+ ['rich','💰 莫斯科铁公鸡','首夜进屋时剩余卢布 ≥ 4800 ₽'],
+ ['kind','🎫 好心有好报','多买一张公交票送给佐娅奶奶'],
+ ['catfan','🐱 猫猫磁铁','楼道摸过橘猫，还分给它吃热面包'],
+ ['baker','🍞 面包店股东','买过面包，或在第二天无视警告又买了面包'],
+ ['walker','❄️ 暴雪行者','饱腹 ≤ 25 冻得走不动，依然走回公寓'],
+ ['scholar','📖 查词狂魔','累计查译 10 个俄语词组或句子'],
+ ['loop','🚌 终点站常客','坐 17 路到终点邮局站（甚至跟车回总站）'],
+ ['master','🏅 首夜全通大师','集齐全部 8 个首夜结局']
+]
+const END_HINTS=[
+ '在机场候车厅长椅过夜',
+ '让橘猫钻进 42 室纸箱，奥列格连箱抱走',
+ '先敲 41 室门，让奥列格接走橘猫',
+ '用行李箱或面包拦住橘猫独自进屋',
+ '在广场室外结霜长椅上坚持过夜',
+ '17 路坐到终点邮局站仍赖在车上不下车',
+ '花光钱买不起车票，回便利店擦桌打工换宿',
+ '摸过猫 + 主动唤猫进屋 + 撒谎被纸箱拆穿'
+]
+const metaKey='m17.stay.v031.meta',slotsKey='m17.stay.v031.slots'
+let seasonEnds=[],achUnlocked=[],saveSlots=[null,null,null]
+try{let m=JSON.parse(localStorage.getItem(metaKey));if(m){seasonEnds=m.season||[];achUnlocked=m.ach||[];historyEnds=m.ends||historyEnds}}catch{}
+try{let sl=JSON.parse(localStorage.getItem(slotsKey));if(Array.isArray(sl)&&sl.length===3)saveSlots=sl}catch{}
+function saveMeta(){try{localStorage.setItem(metaKey,JSON.stringify({ach:achUnlocked,ends:historyEnds,season:seasonEnds}))}catch{}}
+function saveSlotsStore(){try{localStorage.setItem(slotsKey,JSON.stringify(saveSlots))}catch{}}
+function sfxAch(){beep(660,.08,.035);setTimeout(()=>beep(880,.08,.035),85);setTimeout(()=>beep(1175,.16,.04),175)}
+let achQueue=[],achShowing=false
+function unlockAch(id){
+ if(achUnlocked.includes(id))return
+ let item=ACH_LIST.find(a=>a[0]===id);if(!item)return
+ achUnlocked.push(id);saveMeta()
+ achQueue.push(item);if(!achShowing)nextAch()
+}
+function nextAch(){
+ if(!achQueue.length){achShowing=false;return}
+ achShowing=true;let [id]=achQueue.shift(),name=MoscowArt.badges[id],el=$('achToast')
+ sfxAch();el.innerHTML=badge(id)+'<b>成就解锁</b>　'+name;el.classList.add('show')
+ setTimeout(()=>{el.classList.remove('show');setTimeout(nextAch,320)},2600)
+}
+function openSlots(){
+ show('手动存档 / 读档',!s.w&&s.day===2?'读取后回到当前采购地点。已买的东西都在袋子里。':'保存当前进度，试试其他路线。')
+ const scNames=['机场广场','便利店','17 路公交','公寓院子','楼道','42 室']
+ saveSlots.forEach((sl,idx)=>{
+  let d=elem(panel,'div','slotCard','')
+  if(sl){
+   elem(d,'div','','<b>存档 '+(idx+1)+'</b>　'+('第 0'+(sl.day||1)+(sl.day?' 天':' 夜'))+' · '+(sl.w?sl.w.title:sl.day===2?MoscowArt.scenes[sl.day2End?dinnerArt(sl.d2):dayScenes[sl.scene]||'kitchen']:scNames[sl.scene]||'莫斯科')+'<br><small>'+sl.stamp+'　·　'+sl.money+' ₽　·　饱腹 '+sl.food+'　·　电量 '+sl.bat+'%</small>')
+  }else{
+   elem(d,'div','','<b>存档 '+(idx+1)+'</b>　<small>空槽位</small>')
+  }
+  let row=elem(d,'div','slotBtns','')
+  elem(row,'button','hot','存入当前',()=>{
+   save();let snap=copy(s);snap.stamp=time();saveSlots[idx]=snap;saveSlotsStore();beep(540,.08,.03);openSlots()
+  })
+  if(sl){
+   elem(row,'button','','读取此档',()=>{
+    s=copy(sl);before=null;beep(720,.1,.03);hidePop();resume();hint('已读取存档 '+(idx+1))
+   })
+   elem(row,'button','','清空',()=>{saveSlots[idx]=null;saveSlotsStore();openSlots()})
+  }
+ })
+ btn('返回菜单',menu)
+}
+function openGallery(){
+ show('🏆 成就与结局图鉴','首夜结局 <b>'+historyEnds.length+' / '+titles.length+'</b>　·　成就徽章 <b>'+achUnlocked.length+' / '+ACH_LIST.length+'</b>（重开不清空）')
+ elem(panel,'div','talkChoices','首夜 8 大结局收集')
+ titles.forEach((t,i)=>{
+  let got=historyEnds.includes(t)
+  elem(panel,'div','achCard '+(got?'on':'off'),'<div><b>'+(got?'✦ 《'+t+'》':'🔒 ？？？')+'</b><small>'+(got?'已达成':'提示：'+END_HINTS[i])+'</small></div><span>'+(got?'✓':'')+'</span>')
+ })
+ elem(panel,'div','talkChoices','12 枚隐藏成就徽章')
+ ACH_LIST.forEach(([id,name,desc])=>{
+  let got=achUnlocked.includes(id)
+  elem(panel,'div','achCard '+(got?'on':'off'),badge(id)+'<div class="badgeDetail"><b>'+(got?MoscowArt.badges[id]:'未解锁')+'</b><small>'+desc+'</small></div>')
+ })
+ btn('返回',s.end&&!s.w?ending:menu,'',true)
+}
+const copy=a=>JSON.parse(JSON.stringify(a))
+try{let data=JSON.parse(localStorage.getItem(slot));if(data)({s,historyEnds,before}=data)}catch{available=false}
+const blocked=()=>!$('cover').hidden||!$('overlay').hidden||!!s.end
+function save(){
+ if(Number.isFinite(x))s.pos=[x,y]
+ try{localStorage.setItem(slot,JSON.stringify({s,historyEnds,before}))}catch{available=false}
+ saveMeta();$('save').textContent=(available?'本机自动存档':'存档不可用')+' · 全季 '+seasonEnds.length+'/12 · 成就 '+achUnlocked.length+'/12'
+}
+function check(){save();before=copy(s);save()}
+function resume(){weekCleanup();seeScene(false);if(s.w)return renderWeek();if(s.day===2)return restoreDay2(true);startWalking();enter(s.scene,s.pos);if(s.end)ending();else if(s.sleeping)morning();else if(s.platform)platform();else if(s.scene===2&&s.off)walkFromStop(s.off);else if(s.scene===2&&s.station)station();else if(s.scene===5&&s.sentBox)handover();else if(s.scene===5&&s.cat==='box'&&s.response)expose(s.response);else closePanel()}
+function undo(){if(!before)return;s=before;before=null;hidePop();resume()}
+function reset(){s={...blank(),traveler:traveler()};before=null;hidePop();resume();intro()}
+let ac,muted=false
+document.addEventListener('pointerdown',()=>{if(!ac&&window.AudioContext)ac=new AudioContext();if(ac?.state==='suspended')ac.resume()})
+function beep(h,d=.07,v=.022,type='triangle'){
+ if(!ac||muted)return
+ try{let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=h;o.type=type;o.connect(g);g.connect(ac.destination);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch{}
+}
+function step(){beep(105+Math.random()*45,.06,.028)}
+function sfxKnock(){beep(120,.08,.06,'sine');setTimeout(()=>beep(115,.08,.055,'sine'),160)}
+function sfxCard(ok){if(ok){beep(880,.08,.03);setTimeout(()=>beep(1180,.1,.03),90)}else{beep(220,.12,.04,'sawtooth');setTimeout(()=>beep(180,.14,.04,'sawtooth'),130)}}
+function speakRu(txt,rate=.92){
+ if(muted||!('speechSynthesis' in window))return
+ try{window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='ru-RU';u.rate=rate;window.speechSynthesis.speak(u)}catch{}
+}
+const time=(dt=0)=>{let n=(s.w?s.w.minutes:1367+s.min)+dt;return (!s.w&&n>=1440&&s.day!==2?'次日 ':'')+String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function log(label,dt=0,fee=0,foodDelta=null){
+ s.min+=dt;s.money=Math.max(0,s.money-fee)
+ if(foodDelta!==null)s.food=Math.max(0,Math.min(100,s.food+foodDelta))
+ else if(dt>0)s.food=Math.max(0,s.food-Math.round(dt*.3))
+ if(!s.day&&s.min>=35&&s.scene>=3&&!s.chat.includes('home'))homeMessage()
+ s.log.push([time(),label+(fee?'　−'+fee+' ₽':'')]);sync()
+}
+function sync(){hud();save();let label=panel.querySelector('.liveBat');if(label)label.innerHTML=icon('bat')+' '+s.bat+'%'}
+function moveTo(i,pos){s.platform=false;enter(i,pos);closePanel()}
+const count=()=>Object.keys(s.words).length+Object.keys(s.full).length
+function target(){return ''}
+function hud(){
+ $('bar').innerHTML=[['clock',time()],['cash',s.money+' ₽'],['food',s.food],['bat',s.w?.flags.examActive?'留在家':s.bat+'%']].map(([k,v])=>'<span class="'+((k==='bat'&&s.bat<=12)||(k==='food'&&s.food<=25)?'low':'')+'">'+icon(k)+v+'</span>').join('')
+ $('task').textContent='✦　'+(s.day===2?(s.day2End?'第 02 天结束':'第 02 天 · 按购物单采买并准备晚餐'):s.end?'第一夜结束':s.platform?(s.min>21?'17 路 · 明早首班车 06:20':'17 路 · 末班车 23:10 发车'):['今晚睡在哪儿？','补给后回广场','找到下车站','找到合租公寓','找到自己的房间',s.cat==='box'?'门外有人敲门':'安顿下来'][s.scene])+'　›'
+ $('log').innerHTML=s.log.slice(-4).map(([a,b])=>'<div><time>'+a+'</time>'+b+'</div>').join('')
+ $('tape').innerHTML=icon('book')+' 俄语手记　'+(s.w?.flags.examActive?'已收起':s.w?W.words()+' 词':count())+'　›'
+ $('ticks').textContent='翻译已花 '+s.spend+' ₽　·　余券 '+s.credit+' ₽'
+ nav.firstChild.dataset.dot=!s.read||s.chat.length>s.read?'●':''
+ if($('go-stop'))$('go-stop').innerHTML='<b>17 路</b>　'+(s.min>16?'明早首班 06:20':'末班 23:10')
+ if($('go-cat'))$('go-cat').hidden=s.cat!=='hall'
+ if($('go-carton'))$('go-carton').hidden=s.sentBox
+ if($('go-knock'))$('go-knock').textContent=s.cat==='box'?'…':'☾'
+}
+function hint(t){$('hint').textContent=t}
+function closePanel(){
+ hidePop()
+ if(s.scene===2&&s.off&&!s.day&&!s.end&&!s.w)return walkFromStop(s.off)
+ if(s.w)return renderWeek()
+ if(s.day===2)return restoreDay2()
+ if(s.end)return ending()
+ if(s.platform)return platform()
+ if(s.sleeping)return morning()
+ $('cover').hidden=true;keys={};viewFn=null
+ hint(s.platform?'你在站台 · 点站牌继续':[
+ !s.read?'室友发来消息 · 点手机查看':'点地面行走 · 点站牌或人物靠近',
+ '点商品查看，点击下方出口离开','车门边的红色按钮可以按','钥匙和入住卡在背包里','两扇门。哪扇才是我家？',
+ s.cat==='box'?'咚、咚。有人敲门。':'点纸箱或门口查看'][s.scene])
+ refresh();save()
+}
+function dismiss(){if(!$('overlay').hidden)hidePop();else if(!$('cover').hidden)closePanel()}
+function hidePop(){$('overlay').hidden=true;activePopup=null}
+function elem(parent,tag,cls,html,click){let e=document.createElement(tag);e.className=cls;e.innerHTML=html;if(click)e.onclick=click;parent.append(e);return e}
+function para(t,a=panel){return elem(a,'p','',t)}
+function btn(t,fn,note='',hot=false,a=panel){
+ let e=elem(a,'button','option'+(hot?' hot':''),'<span>'+t+(note?'<small>'+note+'</small>':'')+'</span>'+icon('next'),()=>{
+ if(!e.disabled){e.disabled=true;fn();e.disabled=!fn}
+ });e.disabled=!fn;return e
+}
+
+function head(a,title,back,portraitId){
+ a.replaceChildren();a.scrollTop=0
+ let avatar=(a===panel&&!panel.classList.contains('messenger'))?(portraitId===undefined?npcFace(title):portraitId?face(portraitId):''):''
+ let inner=avatar?'<div class="dlgHead"><div class="dlgFace">'+avatar+'</div><div><span>'+title+'</span></div></div>':'<span>'+title+'</span>'
+ let h=elem(a,'div','',inner);h.id=a===panel?'speaker':'popTitle'
+ h.style.cssText='display:flex;justify-content:space-between;align-items:center;color:#ffda91;font-weight:bold;font-size:1.1em;gap:2cqw'
+ if(back)elem(h,'button','',icon('close'),back).setAttribute('aria-label','关闭')
+}
+function show(t,msg='',fn=null,locked=false,portraitId){
+ if(!$('restore').hidden)seeScene(false)
+ weekCleanup()
+ hidePop();viewFn=fn;keys={};route=[];goal='';$('cover').hidden=false;panel.className='';head(panel,t,locked?null:closePanel,portraitId)
+ if(msg)para(msg)
+}
+function popup(t,body,done=hidePop){keys={};route=[];goal='';$('overlay').hidden=false;head(pop,t,done);if(body)para(body,pop)}
+function intro(){
+ show('莫斯科　·　第一夜','我租了间房，今天搬进去。朋友问我，就认识几个字母，能自己找到家吗？\n\n刚刚我回了个“能”。')
+ elem(panel,'div','badge','22:47　·　АНЯ　/　2 条新消息')
+ travelerSwitch(intro)
+ btn('看室友的短信',phone,'俄语可以点开查词，首夜送 60 ₽ 翻译券',true)
+ btn('收起手机，先看看周围',closePanel)
+}
+function mission(){
+ if(s.scene>0){
+  const tips=['','补给和充电会走钟。回到广场还要步行 5 分钟到 ② 号站台，买票要 2 分钟。','点车门边的 STOP 查看沿途站牌。纸卡上的站名和车里写的一样。','公寓楼号对了。看看纸卡上的单元号，再找能刷门禁的入口。','钥匙和入住卡都在包里。猫的项圈和两扇门上有数字。',s.cat==='box'?'门外有人在找猫。看看纸箱，再去应门。':'总算进屋了。看看纸箱，或者点门口的月亮关灯休息。']
+  show(MoscowArt.scenes[nightScenes[s.scene]],tips[s.scene])
+  btn('查看入住卡',inspect)
+  btn('继续探索',closePanel,'',true)
+  return
+ }
+ show('今晚睡在哪儿？','来莫斯科合租的第一晚。房租已付，背包里有钥匙、门禁扣和纸质入住卡。\n\n点地面移动，点标记靠近。点俄文气泡查词，回复前可以先看意思。听不懂也能比手势、出示卡片。只有标了时间的动作会走钟。去站台、买票一共要留 7 分钟。')
+ btn('看入住卡',bag);btn('读室友消息',phone);btn('回到街上',closePanel)
+}
+function picture(parent=panel){elem(parent,'div','catPicture',assetTag('portraits',s.cat==='box'?'cat-box':'cat-stare','photo','小橘照片'))}
+function known(id){let p=phrases[id];return s.full[id]||p.parts.every(w=>s.words[w.k])}
+function nested(id,parent){
+ if(parent!==pop)return translate(id)
+ let old=[...pop.childNodes],scroll=pop.scrollTop
+ translate(id,-1,()=>{pop.replaceChildren(...old);pop.scrollTop=scroll})
+}
+function say(id,mine=false,a=panel){
+ const speaker={serve:'店员',tell:'我',taxi:'维克托 · 司机',fare:'维克托 · 司机',howmany:'公交司机',sure:'公交司机',ticket:'佐娅',direct:'乘客',after:'佐娅',next:'佐娅',now:'佐娅',past:'佐娅',ok:'佐娅',call:'奥列格',invite:'奥列格',lost:'奥列格',my:'奥列格',return:'奥列格',am:'安娜 · 短信'}
+ let spoken=a===panel&&!mine&&speaker[id]
+ if(spoken)elem(panel,'div','talkName',spoken+' 说')
+ let p=phrases[id],b=elem(a,'button','sentence'+(mine?' mine':'')+(known(id)?' read':''),p.ru,()=>nested(id,a))
+ if(spoken)b.classList.add('speech');b.dataset.ru=id;return b
+}
+function line(id,fn,cost='',send=false){
+ let way=['airport','center'].includes(id)
+ if(!panel.querySelector('.ruline'))elem(panel,'div','talkChoices',way?'选择方向 <small>点译查看路牌</small>':'你想怎么说？ <small>先预览，再开口</small>')
+ if(id==='ask')elem(panel,'div','talkChoices','或向路人问一句')
+ let r=elem(panel,'div','ruline','')
+ let b=btn(phrases[id].ru,()=>{
+ popup(way?'沿这个方向走？':send?'发送前确认':'说出这句？','')
+ say(id,true,pop)
+ btn(way?'走这边':send?'发送':'说这句',()=>{hidePop();fn()},cost,true,pop)
+ btn(way?'重新选':'换一句',hidePop,'',false,pop)
+ },cost,false,r)
+ b.dataset.choice=id
+ elem(r,'button','translate','译',()=>translate(id)).setAttribute('aria-label','翻译 '+phrases[id].ru)
+}
+function translate(id,index=-1,back=hidePop){
+ if(s.w?.flags.examActive)return examLock()
+ let p=phrases[id],w=p.parts[index],done=known(id),seen=p.parts.filter(q=>s.words[q.k]).length
+ let cost=done||w&&s.words[w.k]?0:w?20:Math.max(0,60-20*seen)
+ let coupon=Math.min(cost,s.credit),fee=cost-coupon
+ popup('翻译器　·　'+s.bat+'%','点一个词组，或查询整句。可免费听俄语发音。',back)
+ let sp=elem(pop,'div','row','');elem(sp,'button','option','🔊 朗读俄语',()=>speakRu(w?w.r:p.ru,.92));elem(sp,'button','option','🐢 慢速 0.7×',()=>speakRu(w?w.r:p.ru,.68))
+ let box=elem(pop,'div','chips','')
+ p.parts.forEach((q,i)=>elem(box,'button',(i===index?'sel':'')+(done||s.words[q.k]?' learned':''),q.r,()=>translate(id,i===index?-1:i,back)))
+ if(w)btn('切回整句',()=>translate(id,-1,back),'',false,pop)
+ if(cost===0){
+ elem(pop,'div','meaning',w?w.z:p.zh)
+ para('已经记录 · 本次免费',pop)
+ }else{
+ let low=!s.bat||s.money-fee<(!s.w&&s.scene<2?150:0)
+ elem(pop,'div','receipt',(w?'查词':'整句')+' '+cost+' ₽　抵券 '+coupon+' ₽<br>实付 <b>'+fee+' ₽</b>　电量 −1%<br>剩余 '+(s.money-fee)+' ₽　·　余券 '+(s.credit-coupon)+' ₽')
+ btn(!s.bat?'手机没电了':low?(s.w?'卢布不够':'留够车费再查'):'确认查询',low?null:()=>{
+ s.credit-=coupon;s.spend+=fee;s.money-=fee;s.bat--
+ if(w){s.words[w.k]=[w.r,w.z];s.entries.push([w.r,w.z]);if(seen+1>=3&&!known(id)){s.full[id]=true;s.entries.push([p.ru,p.zh])}}
+ else{s.full[id]=true;s.entries.push([p.ru,p.zh])}
+ if(known(id)&&!s.full[id])s.full[id]=true
+ if(id==='warn')s.looked=true
+ if(id==='d2_no_bread'&&s.d2&&known(id))s.d2.noBreadRead=true
+ if(['center','airport','station','mus','park','post','next','after','now'].includes(id))s.routeHelp=true
+ if(fee)s.log.push([time(),'查译　−'+fee+' ₽'])
+ s.queries=(s.queries||0)+1
+ if(s.queries>=10)unlockAch('scholar')
+ sync();document.querySelectorAll('[data-ru="'+id+'"]').forEach(q=>q.classList.toggle('read',!!known(id)))
+ translate(id,index,back)
+ },'只扣游戏内卢布',true,pop)
+ }
+ btn('返回',back,'',false,pop)
+}
+function book(){
+ if(s.w?.flags.examActive)return examLock()
+ show('纸质手记 · '+count(),'查过的词和学会的句子都会留下。点任意一条听发音。')
+ if(s.day===7&&s.w.flags.ending)btn('全季俄语回顾 · 120 句',()=>reviewSeason())
+ if(s.w&&s.day<7&&!s.w.flags.ending)btn('练习俄语 · '+W.words()+' 词',weekPractice,'听一句，选出中文意思',true)
+ for(let [r,z] of [...s.entries].reverse())elem(panel,'button','receipt week-entry','<b lang="ru">'+r+'</b><br>'+z,()=>speakRu(r))
+ btn('字母对照纸',()=>{popup('俄文字母','А а　Б б　В в　Г г　Д д　Е е\nЁ ё　Ж ж　З з　И и　Й й　К к\nЛ л　М м　Н н　О о　П п　Р р\nС с　Т т　У у　Ф ф　Х х　Ц ц\nЧ ч　Ш ш　Щ щ　Ъ ъ　Ы ы　Ь ь\nЭ э　Ю ю　Я я\n\n认路时试着比对大小写。Р р 像拉丁字母 P，读音接近 r。С с 像 C，读音接近 s。')})
+ btn('合上',closePanel)
+}
+function card(a){elem(a,'div','badge','КВАРТИРА　/　МОСКВА');for(let k of ['station','addr','unit'])say(k,false,a)}
+function inspect(){popup('入住卡',item('card'));card(pop);btn('收起',hidePop,'',false,pop)}
+function bag(){
+ show('随身背包','门禁扣　·　黄铜钥匙　·　蓝色行李箱'+(s.bread==='away'?'\n🥖 纸袋里装着一只面包（可吃 +25，或留着引猫）':'')+(s.water?'\n💧 便利店矿泉水（已喝）':'')+(s.tickets?'\n🎫 17 路车票 × '+(s.tickets-(s.gift?1:0)):'')+(s.food<=25?'\n<strong style="color:#ff9b8d">又冷又饿（饱腹 '+s.food+'），走路变慢了。</strong>':''))
+ if(s.bread==='away')btn('吃掉纸袋里的面包',()=>{s.bread='eaten';log('吃掉打包的面包',2,0,25);closePanel();hint('面包虽然微凉，但垫了肚子（饱腹 +25）')},'饱腹 +25 · 2 分钟',true)
+ itemTray(['key','card',s.bread==='away'&&'bread',s.tickets&&'bus-ticket',s.d2?.troika&&'troika'])
+ card(panel);btn('查看收支与足迹',ledger);btn('收好',closePanel)
+}
+function ledger(){show('本周收支与足迹','出发 5000 ₽　·　剩余 '+s.money+' ₽\n翻译共花 '+s.spend+' ₽，券余额 '+s.credit+' ₽。\n\n'+s.log.map(a=>a.join('　')).join('\n'));btn(s.end&&!s.w?'返回首夜结局':'收好',closePanel,'',!!s.end)}
+function menu(){if(s.w)return weekMenu();show((s.day===2?'第二天':'第一夜')+'　·　冬日篇',$('save').textContent+'\n'+historyEnds.join('　'))
+ travelerSwitch(menu)
+ btn('继续',s.day===2?()=>restoreDay2(true):closePanel,'',true);btn('手动存档 / 读档（3 槽位）',openSlots,'保存在本机浏览器',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn(muted?'声音与朗读：已关闭':'声音与朗读：已开启',()=>{muted=!muted;chooseAmbience(ambienceId);if(muted&&'speechSynthesis' in window)window.speechSynthesis.cancel();menu()});if(s.day===2)btn('俄语手记',book);else btn('玩法和目标',mission);btn('本局收支',ledger)
+ btn('第一季结局 · '+seasonEnds.length+' / 12',W.gallery)
+ if(s.day===2)btn('去机场提前回国',earlyFlight)
+ if(s.day!==2)btn('直接试玩第 02 天（星期六）',()=>startDay2(true),'预设送票、摸猫和市场邀约 · 余额 4,700 ₽')
+ if(before&&s.day!==2)btn('退回上个关键选择',undo,'回到 '+(before.log.at(-1)[0])+' 的存档，撤回此后的操作')
+ btn('重新开始',()=>{popup('重新开始？','当前进度会清空，保留达成过的结局。');btn('确认重开',reset,'',true,pop)})}
+nav.innerHTML=['手机','背包','手记','菜单'].map((t,i)=>'<button>'+icon(['phone','bag','book','menu'][i])+t+'</button>').join('')
+;[phone,bag,book,menu].forEach((f,i)=>nav.children[i].onclick=()=>f())
+function interact(k){actions[k]()}
+window.addEventListener('pagehide',save)
+
+// 文本消息、相片与未发送的回复分开显示。旧版本消息 ID 仍可读。
+const outgoing=['who','why','got','ok','pic','arrived','road','keys']
+const keyImage=assetTag('items','key','keyshot','钥匙照片')
+function send(a,b){
+ if(!s.bat||s.chat.includes(a))return phone()
+ s.stamps??={};s.stamps[s.chat.length]=time()
+ beep(620,.06,.025);s.bat=Math.max(0,s.bat-1);s.chat.push(a);if(b){s.stamps[s.chat.length]=time();s.chat.push(b)}
+ if(a==='who'||a==='pic')s.identified=true
+ sync()
+ if(s.bat)phone(true)
+ else{show('最后一格电','消息发出去了。手机随即黑屏。');btn('收好手机',closePanel)}
+}
+function phone(scroll=false){
+ if(!s.bat){show('手机已关机','按键没有反应。纸质入住卡和已经记下的词都能看。'+(s.scene<2?'便利店的座椅边有插座。':''));btn('看纸卡',inspect);btn('翻手记',book);return}
+ s.read=s.chat.length;sync()
+ show('安娜');panel.className='messenger'
+ let header=$('speaker')
+ header.innerHTML=''
+ elem(header,'button','leave','<span>‹</span> 返回',closePanel)
+ elem(header,'div','peer',portrait()+'<div>安娜 <span>Аня</span><small>合租室友</small></div>')
+ elem(header,'span','liveBat',icon('bat')+' '+s.bat+'%')
+ let thread=elem(panel,'div','thread','');thread.style.backgroundImage='linear-gradient(#10243aed,#132740dc),url('+asset('scenes','airport')+')'
+ thread.setAttribute('role','log')
+ elem(thread,'div','today',(s.min>=73?'昨天':'今天')+'　22:47')
+ let owner=''
+ for(let [idx,k] of s.chat.entries()){
+ let mine=outgoing.includes(k),name=mine?'我':'安娜',same=owner===name
+ let row=elem(thread,'div','msg'+(mine?' self':'')+(same?' continued':''),'')
+ if(!same)elem(row,'div','avatar',portrait(mine))
+ let body=elem(row,'div','body','')
+ if(!same)elem(body,'div','who',name+' <small>'+(s.stamps?.[idx]||(k==='home'?s.arrival||'':''))+'</small>')
+ if(k==='keys')elem(body,'div','attachment',keyImage)
+ else if(k==='pic')picture(body)
+ else{
+ let bubble=say(k,mine,body)
+ bubble.setAttribute('aria-label',name+'：'+phrases[k].ru+'，点按翻译')
+ if(k==='answer'||k==='am'||k==='am2')picture(body)
+ }
+ owner=name
+ }
+ let composer=elem(panel,'div','compose','')
+ function bottom(){thread.scrollTop=thread.scrollHeight}
+ function choose(id,response){
+ let prev=thread.scrollTop
+ composer.replaceChildren()
+ elem(composer,'div','chooseTitle','<b>我的回复 · 待发送</b><span>发送消耗 1% 电量</span>')
+ if(id==='keys')elem(composer,'div','draftPic',keyImage+'钥匙照片')
+ else if(id==='pic'){let draft=elem(composer,'div','draftPic','橘猫照片');picture(draft)}
+ else say(id,true,composer)
+ let row=elem(composer,'div','sendrow','')
+ elem(row,'button','back','重新选',()=>{options();thread.scrollTop=prev})
+ elem(row,'button','send','发送　➤',()=>send(id,response))
+ }
+ function options(){
+ composer.replaceChildren()
+ let groups=[]
+ if(s.scene===4&&s.cat==='hall'&&!s.chat.includes('pic')&&!s.identified)groups.push([['pic','photo']])
+ if(s.chat.includes('home')&&!s.chat.includes('arrived')){
+  if(s.scene===5)groups.push([['arrived']])
+  else if(!s.chat.includes('road'))groups.push([['road','care']])
+ }
+ if(!s.chat.includes('got')&&!s.chat.includes('keys'))groups.push([['got','great'],['keys','great']])
+ let more=[['who','answer'],['why','reason'],['ok','noted']].filter(([a])=>!s.chat.includes(a))
+ if(more.length)groups.push(more)
+ if(!groups.length){elem(composer,'button','doneChat','收起手机，继续探索',closePanel);return}
+ elem(composer,'div','chooseTitle','<b>你想怎么回？</b><span>点选预览，确认后发送</span>')
+ for(let group of groups){
+ let row=elem(composer,'div','quick','')
+ for(let [id,b] of group){
+ let label=id==='keys'?'▧　钥匙照片':id==='pic'?'▧　橘猫照片':phrases[id].ru
+ let button=elem(row,'button','replyChip',label,()=>choose(id,b));button.dataset.choice=id
+ }}
+ elem(composer,'button','smallprint','收起手机',closePanel);elem(composer,'span','micro','点气泡查词 · 发送耗电 1%')
+ }
+ options();bottom()
+}
+
+
+function schedule(a){
+ let next=s.min<=16,afterWake=s.min>=433
+ elem(a,'div','boardTimes','<div><b>17 路</b>　公交发车时刻表</div>'+(next?'<div><span>今晚末班车</span><b>23:10</b></div>':'')+'<div><span>'+(afterWake?'今早':'明早')+'首班车</span><b>06:20</b></div>')
+}
+
+function cost(m,n=0){return (n?n+' ₽ · ':'')+m+' 分钟 · '+time(m)}
+function confirmAct(title,body,action,text,desc){
+ popup(title,body);btn(text,()=>{hidePop();action()},desc,true,pop);btn('取消',hidePop,'',false,pop)
+}
+function giveDirections(){
+ s.routeHelp=true;sync()
+ show('站台的乘客','她看了一眼纸卡，指向右边的 ②。')
+ say('direct');btn('回到路口',actions.stop)
+}
+function meal(mode){
+ if(s.money<180){popup('卢布不够','买面包需要 180 ₽，你现在只剩 '+s.money+' ₽。');btn('知道了',hidePop,'',true,pop);return}
+ let m=mode==='here'?8:3
+ confirmAct('柜台 · 180 ₽',mode==='here'?'店员把盘子搁在桌上，拉开椅子。':'店员抖开一个纸袋，把面包装了起来。',()=>{
+ check();s.bread=mode;unlockAch('baker');log(mode==='here'?'在店里吃完热面包':'带走一只面包',m,180,mode==='here'?35:0);closePanel();hint(mode==='here'?'热面包下肚，饱腹 +35，暖和多了！':'纸袋放进了背包（可随时吃，或留到公寓用）。')},'付现金',cost(m,180)+(mode==='here'?' · 饱腹+35':''))
+}
+function taxi(){
+ show('Виктор　·　Такси','他在车窗的雾气上写下 1800。')
+ say('fare')
+ btn('付款上车',s.money>=1800?()=>confirmAct('确认上车','出租车直达入住卡上的地址。剩余 '+(s.money-1800)+' ₽。',()=>{
+ check();s.mode='taxi';log('乘车到楼下',35,1800);arrive()},'确认付款',cost(35,1800)):null,cost(35,1800),true)
+ btn('收好纸卡，暂时不坐',closePanel)
+}
+function quote(){
+ if(!s.quote){s.quote=true;log('询问出租车报价',2)}
+ taxi()
+}
+function morning(){
+ let msgId=s.identified?'am2':'am'
+ show('06:00　·　Аня',s.identified?'手机在充电座上亮了，安娜又发来一张门垫照片。':'手机在充电座上亮了，室友发来一张照片。',null,true)
+ picture();say(msgId);btn('收起手机，去赶早班车',()=>{s.sleeping=false;finish(0)})
+}
+const actions={
+ hall(){
+ show('Аэропорт　·　机场','室内暖气很足，电子屏显示室外 −20℃。有人把大衣盖在身上，旁边的长椅还空着。')
+ say('hall');schedule(panel)
+ if(!s.warmed)btn('在暖气边歇 5 分钟暖暖身子',()=>{s.warmed=true;log('在候车厅烤暖气歇脚',5,0,5);closePanel();hint('手脚暖和了一些（饱腹 +5）')},'免费 · 5 分钟 · 饱腹 +5')
+ btn('留在这里睡一晚',()=>confirmAct('今晚不进城？','明早还要从机场出发。饿着肚子睡一晚会扣 25 点饱腹。',()=>{
+ check();s.mode='hall';s.sleeping=true;s.bat=Math.min(100,s.bat+30);s.chat.push(s.identified?'am2':'am');log('在机场边充电边睡，醒来',Math.max(30,433-s.min),0,-25)
+ morning()
+ },'睡到早上 06:00','结束首夜 · 充电+30% · 饱腹−25'),'可在长椅旁充电')
+ btn('返回广场',closePanel)
+ },
+ store(){
+ if(s.shop)return moveTo(1)
+ show('КОФЕ','玻璃上起了一层白雾。柜台还有人排队，里头有个亮着闪电标志的座位。')
+ btn('进店排队',()=>{s.shop=true;log('走进便利店',2);moveTo(1)},cost(2),true)
+ },
+ exit(){moveTo(0,[148,385])},
+ anna(){actions.bread()},
+ bread(){
+ if(s.money<150&&!s.tickets&&s.scene<2){show('Касса · 口袋见底了','你翻遍口袋只剩 '+s.money+' ₽，连 150 ₽ 的公交票都买不起了。店员看着你冻红的鼻尖笑了笑：“要不帮我擦一晚桌子，我给你热面包和暖气？”');btn('答应打工擦桌子换宿',()=>{s.mode='broke';log('在便利店擦桌换宿');finish(6)},'触发隐藏结局',true);btn('我再想想办法',closePanel);return}
+ if(s.bread)return show('Касса',s.bread==='away'?'手里的纸袋还是热的。':'刚才那只面包已经吃完了。')
+ show('Касса　·　180 ₽','柜台上还剩一只面包。');say('coffee')
+ btn(item('bread')+'指一下这只面包',()=>{
+ show('Касса','店员拿起夹子，等着你。');say('serve')
+ line('here',()=>meal('here'));line('away',()=>meal('away'));btn('指一下纸袋',()=>meal('away'));btn('先不买',closePanel)})
+ if(!s.bread&&!s.tickets&&s.money>=4900)btn(item('gingerbread')+'买下整盒限量姜饼',()=>{
+  popup('花掉 4,900 ₽？','橱窗里的莫斯科大学是用姜饼搭的。这笔钱花出去，就连 150 ₽ 的车票也买不起了。')
+  btn('要这一整盒',()=>{check();s.gingerHouse=true;log('买了姜饼屋',2,4900);actions.bread()},'车费告急',true,pop)
+  btn('还是坐车要紧',hidePop,'',false,pop)
+ },'4,900 ₽ · 买完不够车费')
+ },
+ fridge(){
+ show('冷柜','隔着结霜的玻璃，最上层摆着矿泉水，玻璃角上还贴着一张手写便签：<b>17 · В центр → ②</b>。')
+ say('water')
+ if(!s.water)btn(item('water')+'买一瓶温热矿泉水',()=>{if(s.money<80){popup('卢布不够','买水需要 80 ₽，当前余额 '+s.money+' ₽。');btn('知道了',hidePop,'',true,pop);return}check();s.water=true;log('在冷柜买了矿泉水',1,80,10);closePanel();hint('喝了口水润润喉（饱腹 +10）')},'80 ₽ · 1 分钟 · 饱腹 +10',true)
+ else para('你已经买过水了。')
+ btn('转身看柜台',actions.bread)
+ },
+ plug(){
+ show('ϟ　'+s.bat+'%','插座旁贴着一张便签。');say('charge')
+ if(!s.power)btn('接上充电线',()=>{check();s.power=true;s.bat=Math.min(100,s.bat+30);beep(520,.1,.03);log('充电 +30%',10);closePanel();hint('手机电量 '+s.bat+'%')},cost(10)+' · +30%',true)
+ else para('已经充过一次了，座位让给了其他旅客。')
+ },
+ cab(){
+ if(s.quote)return taxi()
+ show('Виктор　·　Такси','司机掀开后备厢，等你给地址。');say('taxi')
+ line('tell',quote,cost(2));btn('出示纸质入住卡',quote,cost(2));btn('翻看纸卡',inspect)
+ },
+ stop(){
+ if(s.platform)return platform()
+ if(s.min>16)return fallback()
+ show('17 路　·　末班车 23:10 发车','路口有两块蓝色指示牌。一个人推着行李往左走，右边站着位老太太。')
+ if(!s.detour)line('airport',()=>{s.detour=true;log('走到下客区又折返',3);show('①　В аэропорт','所有人都在下车。司机把手一挥，车门在你面前关上了。');btn('折回岔路口',actions.stop)},'①　·　3 分钟')
+ line('center',()=>{check();s.platform=true;log('走到 ② 号站台',5);platform()},'②　·　'+cost(5))
+ line('ask',giveDirections);btn('给路人看入住卡',giveDirections);btn('自己看纸卡',inspect)
+ },
+ map(){
+ show('Маршрут　·　17','车窗上方贴着一张路线图。');for(let [i,id] of stops.entries()){elem(panel,'small','',i+1===s.station?'●　Сейчас':'0'+(i+1));say(id)}
+ btn('对照纸卡',inspect);btn('回到车门',station)
+ },
+ lady(){
+ show('Зоя','围着花围巾的老太太朝你挪了挪，腾出一个座位。')
+ if(s.tickets===2&&!s.gift)btn(item('bus-ticket')+'把多买的票递给她',gift)
+ line('museum',talk);btn('给她看入住卡',talk)
+ if(s.remind)para('她指指自己，又指指车门，点了点头。')
+ },
+ bell:station,
+ bench(){
+  show('❄️ 室外结霜长椅','长椅上积了厚厚一层雪，寒风像刀子一样刮过。扶手缝里夹着一张冻住的旧 17 路车票，上面隐约写着 <b>В центр</b>。')
+  if(!s.benchSat)btn('坐下来看两分钟雪景',()=>{s.benchSat=true;log('在室外长椅吹冷风',5,0,-8);closePanel();hint('冻得直打哆嗦（饱腹 −8），还好认清了 В центр 是去市中心')},'5 分钟 · 饱腹 −8')
+  btn('省钱！直接躺室外长椅睡一晚',()=>confirmAct('⚠️ 室外 −20℃！','你真的要在露天雪地长椅上睡一晚吗？建议先去菜单存个档！',()=>{
+   check();s.mode='ice';s.food=0;log('在 −20℃ 室外长椅硬睡',25,0,-45);unlockAch('ice');finish(4)
+  },'头铁，就躺这儿睡！','极高概率冻成冰雕'),'',false)
+  btn('太冷了，赶紧站起来',closePanel,'',true)
+ },
+ one(){entrance(1)},two(){entrance(2)},neighbor,room,cat:meetCat,carton,knock
+}
+function fallback(){
+ show('17 路　·　明早首班车',''+(s.min<23?(s.platform?'末班车还没发车，但已经没有 2 分钟买票了。':'现在走到站台再买票要 7 分钟，赶不上末班车了。'):'末班车已经开走。')+'明早首班车 06:20 发车。未收票款。')
+ if(s.platform)btn('沿连廊回广场',()=>{s.platform=false;log('返回广场',5);closePanel()},cost(5),true)
+ else{btn('走向黄车',()=>{closePanel();go('cab')});btn('走向玻璃门',()=>{closePanel();go('hall')})}
+}
+function platform(){
+ if(s.min+2>23)return fallback()
+ show('17 路　·　末班车 23:10 发车','车门打开了。票机显示 150 ₽ × ?',null,true);say('howmany')
+ line('one',()=>fare(1));line('two',()=>fare(2));btn('伸出一根手指',()=>fare(1));btn('返回广场',()=>{s.platform=false;log('返回广场',5);closePanel()},cost(5))
+}
+function fare(n){
+ show('17　·　'+time(),'150 ₽ × '+n+' = '+n*150+' ₽')
+ if(n===2){para('司机看了看你的身后，又看了看你。');say('sure')}
+ btn(item('bus-ticket')+'确认付款上车',s.money>=150*n?()=>{
+ check();s.tickets=n;s.mode='bus';s.platform=false;log('公交票 × '+n,2,150*n);log('末班车出发',23-s.min);moveTo(2)
+ show('23:10　·　17','车门在身后合上。'+(n===2?'你手里捏着两张票，旁边的老太太正在包里翻零钱。':'窗外的路灯一盏盏向后滑去。'))
+ if(n===2)btn(item('bus-ticket')+'把多买的票递给她',gift)
+ btn('在车里看看',closePanel)
+ }:null,cost(2,n*150)+' · 等到 23:10 发车',true)
+ btn('重选数量',platform)
+}
+const stops=['park','mus','post']
+function gift(){
+ if(s.gift)return
+ s.gift=true;s.remind=true;s.routeHelp=true;unlockAch('kind');log('送出第二张车票')
+ show('Зоя','她接过票，看了看你的入住卡，指了指自己。');say('ticket');btn('向她点头',talk);line('museum',talk)
+}
+function talk(){
+ s.routeHelp=true;sync()
+ show('Зоя',s.station===0?'她竖起一根手指，又点点下一格站名。':'她指着车窗上的路线图。')
+ say(['after','next','now','past'][s.station])
+ if(!s.remind&&s.station<2)line('remind',()=>{s.remind=true;log('佐娅答应提醒我');show('Зоя');say('ok');btn('回到车门',station)})
+ btn('看看车门',station)
+}
+function station(){
+ let i=s.station
+ show('17　·　'+time(),i?'车门打开，站牌就在窗外。':'车还在行驶，站名牌开始滚动。')
+ if(i)say(stops[i-1])
+ if(i===2&&s.remind){s.alerted=true;save();para('佐娅拉了拉你的袖子。');say('now')}
+ if(i)btn('在这里下车',()=>{check();s.off=i;save();walkFromStop(i)},'',true)
+ if(i<3){let d=[30,15,10][i];btn(i?'继续坐一站':'坐到下一站',()=>{check();s.station++;if(s.station===3)unlockAch('loop');log('抵达 '+phrases[stops[s.station-1]].ru,d);station()},cost(d))}
+ if(i===3)btn('太冷了，赖在暖气车厢里不下车',()=>{check();s.mode='loop';unlockAch('loop');log('跟着 17 路开回公交总站',30);finish(5)},'触发隐藏结局：环城夜游')
+ btn('看线路图',actions.map);btn('问问乘客',actions.lady);btn('对照入住卡',inspect)
+}
+function walkFromStop(i){
+ const baseWalk=[0,35,10,20][i],coldExtra=s.food<=25?10:0,walk=baseWalk+coldExtra,walkFood=-Math.round(walk*.45)
+ show('站台　·　'+time(),'你把入住卡和站牌并在一起。'+['','下早了一站。沿着公园外墙走，路还很长。','两个名字一样！过了路口就是博物馆街。','坐过了一站。得从邮局往回走。'][i]+''+(coldExtra?'\n<strong style="color:#ff9b8d">你又冷又饿，在 −20℃ 的雪地里步子变慢了（额外 +10 分钟）。</strong>':''),null,true);say(stops[i-1]);say('station')
+ btn('沿路标走到住处',()=>{if(coldExtra)unlockAch('walker');log('从 '+phrases[stops[i-1]].ru+' 步行回家',walk,0,walkFood);arrive()},cost(walk)+' · 饱腹 '+walkFood,true)
+}
+function homeMessage(){
+ s.stamps??={};s.stamps[s.chat.length]=time();s.chat.push('home')
+}
+function arrive(){if(s.min>=35&&!s.chat.includes('home'))homeMessage();s.arrival=time();moveTo(3);hint('两处入口 · 背包里有入住卡')}
+function entrance(n){
+ show('Подъезд '+n,'门禁灯在闪。旁边的对讲机贴着住户范围 '+(n===1?'1–36':'37–72')+'。')
+ btn(item('key')+'刷门禁扣',()=>{
+ if(n===1){sfxCard(false);show('●　红灯','短促的两声响。门没动。');btn('看纸卡',inspect);btn('退回院子',closePanel);return}
+ sfxCard(true);check();log('刷门禁进入 2 单元');moveTo(4);hint('楼道里传来一声很轻的喵。')},'',true)
+ btn('呼叫 42',()=>{show('对讲机',n===1?'面板闪了闪，屏幕显示 1–36。':'响了三次，无人应答。读卡区的符号和钥匙扣上的一样。');btn('返回',()=>entrance(n))})
+ btn('看入住卡',inspect)
+}
+function meetCat(){
+ if(s.cat!=='hall')return show('地垫','猫已经跟邻居回了 41 室。')
+ show('门垫上的橘猫','它没看你，眼睛一直盯着你手里的钥匙。'+(s.bread==='away'?'纸袋一响，它的耳朵就转了过来。':''))
+ btn('蹲下看项圈',()=>{
+ s.tag=true;sync();show('项圈背面','黄铜牌上刻着一个词和数字 41。');say('tag')
+ if(s.read&&s.bat){para('室友的短信里也有这个词。');say('warn')}
+ if(s.bat&&!s.identified)btn('拍照发给室友',()=>send('pic','photo'),'电量 −1%')
+ btn('走向 41',()=>{closePanel();go('neighbor')});btn('走向 42',()=>{closePanel();go('room')})})
+ btn('摸摸它',()=>{s.pet=true;sync();closePanel();hint('它翻了个身，爪子搭上你的鞋。')})
+ if(s.bat&&!s.identified)btn('拍照发给室友',()=>send('pic','photo'),'电量 −1%')
+ btn('打开短信',phone)
+}
+function neighbor(){
+ if(s.cat==='returned'){if(s.invite===undefined)return market();return show('41','隔壁已经安静下来了。')}
+ show('41','地上有一只吃空了的猫碗。')
+ btn('敲门',()=>{
+ check();s.cat='returned';catRun=performance.now();log('隔壁接回橘猫');refresh()
+ show('Олег','一个睡眼惺忪的男人拉开门。他冲橘猫招了招手。');say('call')
+ panel.style.maxHeight='';para('猫从你身边小跑过去，消失在他的拖鞋后面。')
+ btn('和他打个招呼',market,'',true)
+ })
+ btn('查看纸卡',inspect)
+}
+function market(){
+ show('Олег','他指了指窗外的市场，拿出手机打开日历。');say('invite')
+ for(let a of ['yes','no'])line(a,()=>{s.invite=a==='yes';log(s.invite?'答应明早相约':'婉拒了邀请');show('Олег',s.invite?'他在手机上设好明早九点的日程，给你看了看。':'他点点头，笑着道了晚安。');btn('回到 42 室',()=>{closePanel();go('room')})})
+}
+function room(){
+ if(s.cat==='returned'){
+ if(s.invite===undefined)return market()
+ show('42','现在门口只剩一块红色地垫。');btn(item('key')+'用钥匙开门',()=>inside('neighbor'),'',true);return}
+ show('42　·　钥匙转了半圈','锁舌弹开。'+(s.pet?'橘猫认出了你的手温，亲昵地蹭着你的脚踝，前爪抵在门下。':'猫突然站起来，前爪抵在门下。'))
+ btn('把门推到底',()=>{show('门开了一条缝','它压低了身子。');btn('继续推开',()=>inside('wide'));btn('用行李箱挡住缝隙',()=>inside('narrow'))})
+ btn('侧身进屋，用箱子挡门',()=>inside('narrow'))
+ if(s.bread==='away')btn('掰一小块面包引开它再进屋',()=>{s.bread='fed';if(s.pet)unlockAch('catfan');inside('bread')},'消耗纸袋里的面包')
+ line('ps',()=>inside('invite'))
+ btn('先检查项圈',meetCat)
+}
+function inside(style){
+ if(style!=='neighbor')check();s.style=style;s.cat=['invite','wide'].includes(style)?'box':'returned';log('打开 42 室');moveTo(5)
+ if(s.cat==='box'){jump=performance.now();setTimeout(sfxKnock,450);hint('纸箱抖了一下。门外有人敲门。');return}
+ show('42 室 · 玄关',style==='neighbor'?'隔壁响起一声猫叫，行李终于可以放下了。你可以先看看屋里，再点门口的 ☾ 关灯休息。':style==='bread'?'你丢出一块面包，橘猫追着香味跑向楼梯口。你闪身进屋，透过猫眼看见隔壁男人探出头叫回了它。':'你侧身挤进门缝关上门。透过猫眼看见隔壁的男人探出头，拍了拍膝盖。')
+ if(style!=='neighbor'){say('call');para('橘猫听见自己的名字，跑回了 41 室。')}
+ btn('先在玄关看看',closePanel,'可点纸箱或点 ☾ 睡觉',true)
+ btn('直接关灯睡觉',()=>sleepPrompt(style==='neighbor'?2:3),'结束首夜')
+}
+function sleepPrompt(endIdx){
+ show('42 室 · 准备休息','暖气片发出轻微的嘶嘶声，莫斯科的第一夜终于要结束了。'+(s.food<=25?'\n<strong style="color:#ff9b8d">肚子咕咕叫，饱腹只剩 '+s.food+'。</strong>':''))
+ if(s.bread==='away')btn('睡前把纸袋里的面包吃掉',()=>{s.bread='eaten';log('睡前吃掉面包',2,0,25);sleepPrompt(endIdx)},'饱腹 +25',true)
+ if(s.bat&&!s.chat.includes('arrived'))btn('给安娜发条“已到家”再睡',()=>{s.chat.push('arrived');s.bat=Math.max(0,s.bat-1);beep(620,.06,.025);finish(endIdx)},'电量 −1%',true)
+ btn('关灯睡觉',()=>finish(endIdx),'结束首夜',!(s.bat&&!s.chat.includes('arrived')))
+}
+function carton(){
+ if(s.cat!=='box'){
+  show('一只空纸箱','玄关角落摆着一只敞口的大纸箱。'+(s.chat.includes('reason')?'这就是安娜短信里提到的那个。':'四个角上全是浅浅的小牙印。'))
+  btn('去门口关灯休息',()=>sleepPrompt(s.style==='neighbor'?2:3),'',true)
+  btn('再看看',closePanel)
+  return
+ }
+ show('一只旧纸箱','两只耳朵从箱沿冒了出来。有人在门外轻轻敲了两下。')
+ btn('去开门',knock)
+}
+function knock(){
+ if(s.cat==='box'&&s.response)return expose(s.response)
+ if(s.cat!=='box'){
+ if(s.sentBox)return handover()
+ return sleepPrompt(s.style==='neighbor'?2:3)}
+ show('Олег　·　41','一个男人举着手机。屏幕上的猫怎么看都很眼熟。')
+ picture();say('lost')
+ for(let id of ['he','your','not'])line(id,()=>expose(id))
+ btn('指向纸箱',()=>expose('point'))
+}
+function expose(id){
+ s.response=id;if(id==='not')unlockAch('lie');shake=performance.now();sync()
+ show('Олег',id==='not'?'话音刚落，纸箱自己挪了十厘米。他看看箱子，又看看你。':'他顺着你的目光看过去，松了口气。')
+ say('my');btn('试着把猫抱出来',()=>{show('四只爪子，四个箱角','猫把箱子抱得比你还紧。奥列格默默挽起袖子。');btn('一人抬一边',handover)})
+ btn('连箱递给他',handover);btn('把箱子推到门口',handover)
+}
+function handover(){
+ if(!s.sentBox)carry=performance.now();s.sentBox=true;s.cat='returned';sync()
+ show('Олег','奥列格抱着纸箱走进 41 室。橘猫探出头，冲你慢慢眨了一下眼。',null,true);say('return')
+ let endCode=(s.pet&&s.style==='invite'&&s.response==='not')?7:1
+ if(s.bat&&!s.chat.includes('arrived'))btn('先给安娜发条“已到家”再睡',()=>{s.chat.push('arrived');s.bat=Math.max(0,s.bat-1);beep(620,.06,.025);finish(endCode)},'电量 −1% · 收拾玄关 10 分钟',true)
+ btn('关上门，直接睡觉',()=>finish(endCode),'收拾玄关 · 10 分钟',!(s.bat&&!s.chat.includes('arrived')))
+}
+const titles=['第一晚，住在机场','连猫带箱，打包回家','比室友先认识了邻居','门只开了十厘米','零下二十度的冰雕','莫斯科环城夜游','便利店夜班洗碗工','二号铲屎官']
+function finish(n){
+ if(!s.end){
+  s.end=titles[n];s.outcome=n
+  if(n>=4&&n<=6)recordSeason([n-3])
+  if(!historyEnds.includes(s.end))historyEnds.push(s.end)
+  if(s.off===2&&!s.routeHelp)unlockAch('pure')
+  if(!s.power&&n>0&&n!==4&&n!==5&&n!==6)unlockAch('bat12')
+  if(s.money>=4800&&n>0&&n!==4&&n!==5&&n!==6)unlockAch('rich')
+  if(historyEnds.length>=titles.length)unlockAch('master')
+  saveMeta();log('第一夜结束',[0,10,5,0,0,0,0,10][n]||0)
+ }
+ ending()
+}
+function ending(){
+ let n=s.outcome,arrival=n===0?'你留在机场候车厅睡了一晚，还没进城。':n===4?'你在 −20℃ 的室外雪地长椅上躺下，二十分钟后睫毛结霜，被巡逻保安裹着大棉袄抬进了机场急救站。':n===5?'你在 17 路终点邮局站死活不肯下车，被俄罗斯老司机一路拉回了冒着热气的公交总站调度室。':n===6?'你花光了买车票的钱，只好留在机场便利店帮店员擦了一宿咖啡桌。':(s.mode==='taxi'?'你打车进城':('你乘 17 路在 '+phrases[stops[s.off-1]].ru+' 下车'+(['','，提前一站，多走了 25 分钟','', '，坐过一站，折返多走了 10 分钟'][s.off])))+'，'+s.arrival+' 抵达住处。'
+ let cause=['', (s.style==='invite'?'你招手把猫请进了屋。':'你把门推到底，橘猫抢先钻进了屋。')+(s.response==='not'?'你刚否认见过它，纸箱就动了。':'')+'隔壁的奥列格把猫连箱带了回去。','你敲了 41 的门，奥列格当面接回了猫。', (s.style==='bread'?'你分出一块面包引开了它。':'你用行李箱挡住了门缝。')+'橘猫跟着隔壁的主人回去了。','保安大叔递来一杯滚烫的姜茶，哭笑不得地吐槽：“朋友，莫斯科的冬天可不是海南岛！”','老司机请你喝了一宿热红茶，还顺便教会了你三句地道的莫斯科俚语。','店员看你可怜，给了你两个刚出炉的热面包和一张暖气旁的折叠椅。','你摸过它、唤它进屋，还替它打了掩护。奥列格抱着纸箱宣布，从今天起你是小橘的二号铲屎官。'][n]+(s.pet?'\n楼道里的橘猫记住了你的手温，明天大概还会来打招呼。':'')+(s.food===0?'\n又冷又饿的你靠在暖气片边，连闹钟都没设就睡着了。':'')+([1,2,3,7].includes(n)&&s.bread==='away'?'\n纸袋里还有一只面包，明天可以分着吃。':'')
+ let tomorrow=['06:20 的班车还有二十分钟。','明天，奥列格还欠你一个纸箱。',s.invite?'明早九点，你跟邻居约好去市场。':'你谢绝了邀约，明早可以睡个懒觉。','明天早上，你终于能见到室友了。','下次千万别在零下二十度的室外挑战人类极限了。','明早搭第一班 17 路进城吧，司机已经记住你了。','天亮后安娜给你转了车费，总算能进城了。','明天开始，41 室和 42 室彻底成了一家人。'][n]
+ show('首夜结局　·　'+historyEnds.length+' / 8','<strong>《'+s.end+'》</strong>\n'+arrival+'\n'+cause+(s.identified||[1,2,3,7].includes(n)?(s.chat.includes('reason')||s.sentBox?'\n安娜说的 Рыжий 就是 41 室的橘猫。她怕猫赖在纸箱里不走。':'\n原来 Рыжий 是 41 室的那只橘猫。'):'')+'\n\n'+tomorrow,null,true)
+ elem(panel,'div','receipt',time()+'　·　剩余 <b>'+s.money+' ₽</b>　·　饱腹 <b>'+s.food+'</b><br>交通 '+(['bus','loop'].includes(s.mode)?s.tickets*150:s.mode==='taxi'?1800:0)+'　餐食 '+((s.bread?180:0)+(s.water?80:0)+(s.gingerHouse?4900:0))+'　翻译 '+s.spend+' ₽'+(s.gift?(s.alerted?'<br>你送出的车票换来了到站提醒。':s.off===1?'<br>你在佐娅提醒前就下车了。':'<br>你把多买的车票送给了佐娅。'):'')+(s.off===2&&!s.routeHelp?'<br>这一次，你没借助译文或乘客提醒就下对了站。':''))
+ if(n>=4&&n<=6)btn('以此结局印一份周报',()=>earlyReport(n-3),'结束本周 · 或继续进入第二天',true)
+ btn('进入第 02 天（星期六）',startDay2,'首次见室友 · 采买与合租晚餐',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn('读懂那条短信',review);btn('翻看本局足迹',ledger)
+ if(before)btn('从上个关键选择再试',undo);btn('换条路线重玩',W.restart)
+}
+function review(){
+ show('首夜复盘','假如明天又收到一条这样的消息，你会留意哪个词？')
+ let ids=['warn',s.bread?'serve':null,s.tickets?'howmany':null,s.tickets===2?'sure':null,s.mode==='taxi'?'fare':null,s.outcome===1?'lost':null,s.outcome===2?'invite':null].filter(Boolean)
+ for(let k of ids)elem(panel,'div','receipt','<b>'+phrases[k].ru+'</b><br>'+phrases[k].zh)
+ para('не пускай 是“别让进”。Рыжий 在这里是猫的昵称。\n\n换个场景试试：室友说 Хлеб не покупай. Хлеб у нас есть. 面包架上只剩最后一条。')
+ for(let v of ['买下来','把面包留在架子上'])btn(v,()=>{popup('明早的购物单',v==='买下来'?'刚回到家，安娜打开塞满面包的橱柜。\n“Мы открываем пекарню?”\n我们要开面包店吗？':'安娜把家里的面包切了两片，刚好够早餐。');para('Хлеб не покупай. Хлеб у нас есть.\n别买面包。家里有。\n这次的 не 也是否定。这里只是复盘，不修改存档。',pop);btn('回到结局',ending,'',true,pop)})
+ btn('回到结局',ending)
+}
+
+// ==================== DAY 02 (星期六 · 采购、办卡与合租晚餐) ====================
+function restoreDay2(resumePlace=false){
+ if(s.day2End){s.min=Math.max(s.min,1213);enter(5);return day2Ending()}
+ if(!s.d2?.budget){
+  enter(5)
+  return day2Morning()
+ }
+ if(resumePlace){
+  const place={super:day2Super,market:day2Market,metro:day2Metro,list:day2List}[s.d2.place]
+  if(place){if(s.d2.place==='list')enter(5);return place()}
+ }
+ day2Hub()
+}
+function startDay2(quickJump=false){
+ if(s.day===2 && s.day2Start){
+  const start=s.day2Start
+  s={...copy(start),traveler:traveler()}
+  quickJump=false
+ }
+ if(quickJump){
+  s={...blank(),traveler:traveler(),quickJump:true,mode:'bus',outcome:2,invite:true,gift:true,pet:true,off:2,tickets:2,cat:'returned',money:4700}
+  s.log.push(['23:10','试玩 · 买两张车票，送一张给佐娅　−300 ₽'],['00:15','和奥列格约好去市场'])
+ }
+ if(s.day!==2)s.day2Start=copy(s)
+ before=null;s.day=2;s.end='';s.day2End=false;s.sleeping=false;s.platform=false
+ s.min=583 // 次日 08:30
+ if([0,4,5,6].includes(s.outcome)){
+  const stranded=s.money<150||s.outcome===6
+  if(!stranded)s.money-=150
+  s.morningRide=stranded?'安娜替你买了车票':'你买了一张 150 ₽ 的车票'
+  s.log.push(['06:20',stranded?'安娜送来电子车票':'搭早班车进城　−150 ₽'])
+ }
+ s.bat=100;s.food=Math.max(40,s.food)
+ s.d2={budget:false,milk:false,salt:false,sugar:false,apples:false,bread:false,bagPaid:false,jam:false,troika:false,marketVisited:false,superVisited:false,olegVisited:false}
+ s.log.push([time(),'第 02 天 · 星期六清晨'])
+ s.food=Math.min(100,s.food+10+([1,7].includes(s.outcome)?15:0))
+ if(s.bread==='away'){
+  s.bread='shared';s.food=Math.min(100,s.food+20)
+ }
+ enter(5);day2Morning()
+}
+function day2Morning(){
+ let introMsg='清晨的雪光照进厨房。安娜刚下夜班，把对面那杯热茶推给你。'
+ if([0,4,5,6].includes(s.outcome)){
+  const wake={0:'候车厅里的广播把你叫醒了。',4:'天亮时，保安把你送到站台，叮嘱你下回睡在屋里。',5:'司机在调度室泡了最后一杯茶，亲自带你上了回程车。',6:'最后一张桌子擦好了。安娜把早班车票发到手机上，店员又塞给你两个面包。'}
+  const ride=s.outcome===6?'':(s.morningRide||'你坐上了早班车')+'。'
+  introMsg=wake[s.outcome]+ride+'\n07:30，安娜刚下夜班，在 2 单元门口接到拖着箱子的你。现在，你们终于坐在了同一张餐桌旁。'
+ }else if(s.outcome===1||s.outcome===7){
+  introMsg+='\n奥列格来还纸箱，还捎了蜂蜜姜饼。“'+(s.outcome===7?'二号铲屎官，看看门垫！':'这回真是空箱子。')+'”'
+  if(s.outcome===7)introMsg+='小橘把一只毛绒老鼠推到你脚边。'
+ }else if(s.outcome===2)introMsg+=s.invite?'\n奥列格发来消息，约你 09:00 在楼下碰头，一起去市场。':'\n隔壁传来一声猫叫。昨晚没约早市，今天可以慢慢逛了。'
+ if(s.bread==='shared')introMsg+='\n昨晚留的面包切成两半，正好一人一份。'
+ if(s.chat.includes('arrived'))introMsg+='\n“看到你那句‘到家了’，我才放心。”'
+ show('第 02 天 · 08:30 · 初见安娜',introMsg+'\n\n“清单贴在冰箱上。这 <b>800 ₽</b> 是咱俩的伙食费。晚上一起煮罗宋汤，好吗？”',null,true)
+ if([1,7].includes(s.outcome))itemTray(['gingerbread'])
+ btn(item('list')+'收下 800 ₽，安排今天的采购',()=>{s.money+=800;s.d2.budget=true;log('收下安娜的 800 ₽ 伙食费');day2Hub()},'卢布 +800 ₽',true)
+}
+
+function day2List(){
+ s.d2.place='list';save()
+ show('冰箱贴 · 安娜的购物单','点任意一行俄文可查词和听发音。买齐后回 42 室交给安娜。')
+ for(let id of ['d2_no_bread','d2_milk','d2_salt','d2_apples'])say(id)
+ let got=['牛奶：'+(s.d2.milk?'✅':'未买'),'调味：'+(s.d2.salt?'✅ 盐':s.d2.sugar?'❓ 已买一包白晶体':'未买'),'苹果：'+(s.d2.apples?'✅':'未买'),'面包：'+(s.d2.bread?'🥖 买了一条':'未买'),'交通卡：'+(s.d2.troika?'✅ 三套车卡':'未办')].join('\n')
+ elem(panel,'div','receipt',got)
+ itemTray(['milk','apples','bread','troika','jam'].filter(id=>s.d2[id]))
+ btn('回到白天行程',day2Hub,'',true)
+}
+
+function shoppingStatus(){
+ const d=s.d2
+ return ['milk','salt','apples'].map((id,i)=>(d[id]?'✓ ':id==='salt'&&d.sugar?'? ':'○ ')+['牛奶','调味','苹果'][i]).join('　')
+}
+function day2Hub(){
+ if(s.day2End)return day2Ending()
+ s.d2.place='hub';enter(5)
+ const d=s.d2
+ const cue=s.invite&&!d.marketVisited?(s.min<=623?'奥列格约你 09:00 在楼下见，等到 09:10。':'奥列格留了言，他先去买菜了。'):d.milk&&d.salt&&d.apples?'清单上的三样都齐了。安娜约你晚上七点开饭。':d.sugar?'调味袋上写着 Сахар。再跟清单核对一下？':'室外 −15℃。看看冰箱上的清单再出发吧。'
+ show('星期六 · 晚饭前的采购',cue,null,true)
+ elem(panel,'div','shop-progress',shoppingStatus())
+ btn(item('list')+'查看冰箱贴俄文购物单',day2List,'随时对照俄文词汇')
+ btn(item('milk')+'去楼下俄式超市（Продукты）',day2Super,'室内暖和不掉额外饱腹 · 全俄文货架',!s.d2.superVisited)
+ btn(item('apples')+'去露天市场（Рынок）',day2Market,(d.sharedTrip||s.invite&&!d.marketVisited&&s.min<=623?'奥列格带路 · ':'')+'可砍价 · 室外 −15℃ 掉饱腹',!s.d2.marketVisited)
+ btn(item('troika')+'去地铁站办三套车卡（Тройка）',day2Metro,s.d2.troika?'已办理（以后乘车仅 57 ₽）':'押金 150 ₽ + 充值 200 ₽ · 15 分钟')
+ btn(item('borscht')+'带着食材回家，做合租晚餐',day2Dinner,'19:00 和安娜一起吃晚餐',s.d2.milk&&s.d2.apples)
+}
+
+// Salt and sugar can share a shopping bag. Only the one picked for dinner affects the story.
+function bothSeasonings(){
+ const d=s.d2
+ return d.bothSeasonings||d.extraSugar
+}
+function chooseSeasoning(id,price,back){
+ const d=s.d2,other=id==='salt'?'sugar':'salt'
+ if(d[id])return
+ const fee=bothSeasonings()?0:price
+ if(s.money<fee)return popup('卢布不够','需要 '+fee+' ₽')
+ if(d[other])d.bothSeasonings=true
+ d[id]=true;d[other]=false
+ log((fee?'买了 ':'晚餐改用 ')+(id==='salt'?'Соль':'Сахар'),fee?4:0,fee)
+ back()
+}
+function swapSeasoning(back,parent=panel){
+ const id=s.d2.salt?'sugar':'salt'
+ btn(item(id)+'晚餐改用 '+(id==='salt'?'Соль':'Сахар'),()=>chooseSeasoning(id,0,back),'两包都在购物袋里 · 免费换用',false,parent)
+}
+function day2Super(){
+ s.d2.place='super';if(!s.d2.superVisited){s.d2.superVisited=true;log('下楼走到超市',5)}enter(1)
+ show('Продукты · 楼下俄式超市','暖气很足，货架上摆满纯俄文包装。收银台在门口。')
+ btn(item('milk')+'冷柜：Молоко（牛奶 1L）',()=>{
+  if(s.d2.milk)return show('已拿过牛奶','购物篮里已经有一盒牛奶了。',null)||btn('继续逛超市',day2Super)
+  show('冷柜 · 120 ₽','一盒蓝白包装的鲜奶。');say('d2_milk')
+  btn('放进篮子付款',()=>{if(s.money<120)return popup('卢布不够','需要 120 ₽');s.d2.milk=true;log('超市买牛奶',5,120);day2Super()},'120 ₽ · 5 分钟',true)
+  btn('先不买',day2Super)
+ },s.d2.milk?'已购':'120 ₽')
+
+ btn(item('salt')+'调味架：Соль 还是 Сахар？',()=>{
+  show('调味品货架','两包一模一样的白色纸袋紧挨着，只印着俄文。')
+  say('d2_salt');say('d2_sugar')
+  if(bothSeasonings()){
+   para('两包都买过了。现在准备下锅的是 '+(s.d2.salt?'Соль':'Сахар')+'。')
+   swapSeasoning(day2Super)
+  }else{
+   if(s.d2.salt||s.d2.sugar)para('已装进袋子的是 '+(s.d2.salt?'Соль':'Сахар')+'。再买一包就先用新买的，点上方清单可以改选。')
+   btn(item('salt')+(s.d2.salt?'已买 Соль':'买 Соль（60 ₽）'),s.d2.salt?null:()=>chooseSeasoning('salt',60,day2Super),'60 ₽ · 4 分钟')
+   btn(item('sugar')+(s.d2.sugar?'已买 Сахар':'买 Сахар（80 ₽）'),s.d2.sugar?null:()=>chooseSeasoning('sugar',80,day2Super),'80 ₽ · 4 分钟')
+  }
+  btn(bothSeasonings()?'就用这包':'先不买',day2Super)
+ },s.d2.salt||s.d2.sugar?'已选':'60–80 ₽')
+
+ btn(item('apples')+'水果区：Яблоки（苹果）',()=>{
+  if(s.d2.apples)return show('已买苹果','袋子里已经有苹果了。',null)||btn('继续逛超市',day2Super)
+  show('收银台 · 称重苹果 160 ₽','收银员把苹果放上秤，抬头问了一句。');say('d2_bag_q')
+  line('d2_no_bag',()=>{if(s.money<160)return popup('卢布不够','需要 160 ₽');s.d2.apples=true;s.d2.noBag=true;log('超市买苹果（自备袋）',5,160);day2Super()},'160 ₽ · 省 15 ₽')
+  line('d2_yes_bag',()=>{if(s.money<175)return popup('卢布不够','需要 175 ₽');s.d2.apples=true;s.d2.bagPaid=true;log('超市买苹果 + 塑料袋',5,175);day2Super()},'175 ₽')
+ },s.d2.apples?'已购':'160 ₽')
+
+ btn(item('bread')+'面包架：热腾腾的 Хлеб',()=>{
+  if(s.d2.bread)return show('已买面包','手里已经抱着一条大列巴了。',null)||btn('继续逛超市',day2Super)
+  show('面包架 · 90 ₽','刚出炉的黑麦面包香气扑鼻……等等，购物单上是不是提过面包？')
+  btn('不管了，买一条！',()=>{if(s.money<90)return popup('卢布不够','需要 90 ₽');s.d2.bread=true;unlockAch('baker');log('超市买了一条面包',3,90);day2Super()},'90 ₽ · 3 分钟')
+  btn('忍住，放回去',day2Super,'',true)
+ },s.d2.bread?'已购':'90 ₽')
+
+ btn('离开超市，回白天行程',day2Hub,'',true)
+}
+
+function day2Market(){
+ const d=s.d2
+ d.place='market'
+ if(!d.marketVisited){
+  d.sharedTrip=!!s.invite&&s.min<=623
+  if(d.sharedTrip&&s.min<613)log('在门厅等奥列格到九点',613-s.min,0,0)
+  if(s.invite&&!d.sharedTrip)log('收到奥列格从市场发来的照片')
+ }
+ d.marketVisited=true;enter(3)
+ if(!d.marketColdPaid){d.marketColdPaid=true;log('步行去露天市场',15,0,-12)}
+ const guide=d.sharedTrip?'奥列格领你绕到棚子背风的一边。“Соль。”他在手心比画着撒盐的动作，又指了指卖牛奶的摊子。':s.invite?'你迟了一步。奥列格发来了摊位照片，盐摊在红棚子下面。':'摊主往掌心呵了一口气，给炉子添了块炭。红棚子下还有几袋白色的调料。'
+ show('Рынок · 莫斯科露天市场',guide,null,false,s.gift&&!d.jam?'zoya-smile':d.sharedTrip?'oleg-smile':'')
+ if(s.gift&&!s.d2.jam){
+  elem(panel,'div','receipt','<b>偶遇佐娅奶奶！</b>\n昨晚公交车上的老太太提着菜篮认出了你：“好孩子！”她塞给你一罐自家熬的草莓果酱。')
+  say('d2_jam')
+  btn(item('jam')+'道谢并收下草莓酱',()=>{s.d2.jam=true;log('收到佐娅的自制草莓酱');day2Market()},'免费 · 晚餐大加分',true)
+ }
+ if(!s.d2.apples)btn(item('apples')+'摊位买苹果（可砍价）',()=>{
+  show('水果摊 · 140 ₽','大妈报了 140 ₽。你可以直接买，或者试试砍价！');say('d2_price')
+  line('d2_cheap',()=>{if(s.money<110)return popup('卢布不够','需要 110 ₽');s.d2.apples=true;s.d2.discount=true;log('市场砍价买苹果',6,110);show('大妈笑了','“会说俄语打折！110 卢布拿走吧！”');btn('继续逛市场',day2Market,'',true)},'砍价成功 → 110 ₽')
+  btn('直接按 140 ₽ 买',()=>{if(s.money<140)return popup('卢布不够','需要 140 ₽');s.d2.apples=true;log('市场买苹果',4,140);day2Market()},'140 ₽')
+ },'110–140 ₽')
+ if(!s.d2.milk)btn(item('milk')+'摊位买鲜牛奶（90 ₽）',()=>{if(s.money<90)return popup('卢布不够','需要 90 ₽');s.d2.milk=true;log('市场买牛奶',5,90);day2Market()},'90 ₽ · 比超市便宜')
+ if(bothSeasonings())swapSeasoning(day2Market)
+ else if(!d.salt)btn(item('salt')+'买一包盐 Соль（45 ₽）',()=>chooseSeasoning('salt',45,day2Market),'45 ₽')
+ btn('太冷了，回白天行程',day2Hub,'',true)
+}
+
+function day2Metro(){
+ s.d2.place='metro';if(!s.d2.metroVisited){s.d2.metroVisited=true;log('从公寓走到地铁站',10)}enter(0)
+ if(s.d2.troika)return show('Метро · 地铁站','你已经办好三套车交通卡（Тройка）了，以后坐地铁公交每程只要 57 ₽。')||btn('返回行程',day2Hub,'',true)
+ show('Метро · Касса（地铁售票窗）','排在你前面的俄罗斯人刷卡进站只要 57 ₽。办张卡以后能省一大笔交通费！')
+ line('d2_troika',()=>{
+  if(s.money<350)return popup('卢布不够','办卡押金 150 ₽ + 首次充值 200 ₽，共需 350 ₽。')
+  s.d2.troika=true;log('办理三套车交通卡（含 200 ₽ 余额）',15,350)
+  show('拿到蓝色的 Тройка！','窗口递出一张印着三匹骏马的蓝色卡片。你终于像个真正的莫斯科居民了！')
+  btn(item('troika')+'收好卡片，返回行程',day2Hub,'',true)
+ },'350 ₽（含 200 车费）· 15 分钟')
+ btn('先不办了',day2Hub)
+}
+
+function day2Dinner(){
+ s.d2.place='dinner'
+ s.min=Math.max(s.min,24*60+19*60-1367-15)
+ enter(5);log('回到 42 室准备合租晚餐',15)
+ let title='',story=''
+ if(s.d2.sugar){
+  title='《焦糖风味罗宋汤》'
+  story='安娜舀了一勺刚出锅的罗宋汤，表情瞬间凝固，然后爆笑出声。她举起那包白色纸袋晃了晃：\n你把 <b>Сахар（糖）</b> 当成了 <b>Соль（盐）</b>！两人只好一边笑一边把甜罗宋汤当甜品喝了。'
+  s.food=Math.min(100,s.food+25)
+ }else if(s.d2.bread){
+  title='《我们要开面包店吗？》'
+  story='你把那条热腾腾的面包摆上桌。安娜默默拉开橱柜——里面整整齐齐躺着四条还没拆封的大列巴。\n她回头憋着笑问你：“Мы открываем пекарню?”（我们要开面包店吗？）'
+  s.food=Math.min(100,s.food+40)
+ }else if(s.d2.milk&&s.d2.salt&&s.d2.apples){
+  title='《完美的莫斯科合租晚餐》'
+  story='所有食材分毫不差！热气腾腾的罗宋汤配上刚煎好的俄式薄饼（Блины）'+(s.d2.jam?'，抹上<b>佐娅奶奶送的自制草莓酱</b>，香得连隔壁的小橘都在门外挠门！':'。')+'\n安娜靠在椅子上，第一次聊起她的梦想：攒够钱，在博物馆街拐角开一家自己的插画咖啡馆。'
+  s.food=100
+ }else{
+  title='《冰箱里的凑合晚餐》'
+  story='采购单没买齐，但安娜一点也没介意，翻出家里存的荞麦粥（Гречка）热了一锅，两人伴着窗外飘落的雪花吃了个暖和。'
+  s.food=Math.min(100,s.food+30)
+ }
+ if(s.invite&&!s.d2.marketVisited)story+='\n手机亮了一下。奥列格发来一张空凳子的照片。“早市给你留的座。”你赶紧回了一句抱歉。'
+ if(bothSeasonings()&&s.d2.salt)story+='\n幸好换了那包调料。多出来的糖收进铁罐，明早配茶。'
+ if(bothSeasonings()&&s.d2.sugar)story+='\n洗碗的时候，你摸到购物袋里那包没拆封的盐。安娜笑得差点拿不住盘子。'
+ if(s.d2.jam&&(s.d2.sugar||s.d2.bread||dinnerArt(s.d2)==='porridge'))story+='\n佐娅那罐草莓酱留到明早，正好抹面包。'
+ s.d2Title=title;s.d2Story=story;s.day2End=true;setBackdrop(5);hud();save()
+ show('第 02 天夜晚 · 合租晚餐',story,null,true)
+ if(s.d2.sugar)say('d2_sweet')
+ if(s.d2.bread)say('d2_bakery')
+ if(!s.d2.sugar&&dinnerArt(s.d2)==='dinner')itemTray(['borscht','pancakes',s.d2.jam&&'jam'])
+ btn(item({dinner:'borscht',bakery:'bread',porridge:'tea'}[dinnerArt(s.d2)])+'查看第 02 天生存报告',day2Ending,'',true)
+}
+
+function day2Ending(){
+ const d=s.d2
+ const full=dinnerArt(d)==='dinner'&&!d.sugar
+ const memory=d.sugar?'安娜在糖罐上画了一只大大的笑脸。“明天去帮忙可别再拿错了。”':d.bread?'安娜把新面包塞进橱柜。“第五条。明早你挑一条，我来切。”':full?'安娜翻开速写本。博物馆街拐角，一家还没开张的小店已经画好了灯箱。':'安娜把最后一口热茶分给你。“明天要是不用做饭，咱们可以试着挣顿饭钱。”'
+ const oleg=d.sharedTrip?'早上一起买菜的奥列格也发来一张照片，说明书上全是中文。':s.outcome===1||s.outcome===7?'隔壁又来敲门了。这次要翻译的是一本中文说明书。':'隔壁的邻居在住户群里问，有没有人能看懂中文说明书。'
+ show('洗完碗以后',memory+'\n\n安娜的朋友明早缺人看咖啡馆。'+oleg,null,true,full?'anna-smile':'anna-laugh')
+ elem(panel,'div','receipt','<b>'+s.d2Title+'</b><br>今日余款 '+s.money+' ₽　·　'+(d.troika?'卡内余额 200 ₽':'没办交通卡')+(d.jam?'<br>佐娅的草莓酱已收好':''))
+ btn('进入第 03 天（星期日）',()=>weekNext(3),'第一份工作 · 暴雪停电',true)
+ btn('重新体验第 02 天',()=>startDay2(true))
+ btn('从第 01 夜完整重玩',W.restart)
+ btn('翻看俄语手记',book)
+}

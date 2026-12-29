@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>莫斯科生存指南 · 冬日篇</title>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="art.css">
+<link rel="stylesheet" href="week.css">
+<link rel="stylesheet" href="day3.css">
+<link rel="stylesheet" href="day45.css">
+<link rel="stylesheet" href="day6.css">
+<link rel="stylesheet" href="day7.css">
+<div id="sky"></div>
+<div id="layout">
+<aside><div class="brand"><div class="ticket">МОСКВА <span>✦</span> 01</div>
+<h1>莫斯科<br>生存指南</h1>
+<div class="sub">第 01 夜　/　新室友</div>
+<div class="rule"></div>
+<p>来莫斯科合租的第一天。<br>我只记得几个俄文字母。</p>
+<blockquote>“一个人能找到家吗？”<br>刚才，我跟朋友说能。</blockquote>
+<div class="guide">点击地面移动 · 点击标记互动<br>方向键行走　空格互动　Esc 返回</div></div></aside>
+<main id="stage">
+<div id="world"><img id="bg" alt=""><canvas id="field" width="720" height="1280"></canvas><canvas id="weather" width="360" height="640" aria-hidden="true" hidden></canvas><div id="pins"></div><div id="scenePoints"></div></div>
+<header><div id="bar"></div><button id="task" onclick="mission()"></button></header>
+<footer><div id="hint"></div><nav></nav></footer>
+<div id="dayTools"><button id="dayMenu">菜单</button><button id="chapter" onclick="dayQuickView()"></button><button id="peek">查看场景</button></div>
+<button id="detailsButton" hidden></button>
+<button id="restore" hidden>返回对话</button>
+<div id="cover" hidden><article role="dialog" aria-modal="true" aria-labelledby="speaker"></article><button id="moreActions" hidden aria-label="向下查看更多选项">向下看 ↓</button></div><div id="overlay" hidden><article id="pop" role="dialog"></article></div><div id="achToast"></div>
+</main>
+<aside><section><div class="sub">今晚的足迹</div><div id="log"></div>
+<div class="rule"></div><button id="tape" onclick="book()"></button><div id="ticks"></div><div class="guide" id="save"></div></section></aside></div>
+<script src="../assets/manifest.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script src="data.js"></script>
+<script src="scene.js"></script>
+<script src="week.js"></script>
+<script src="day3.js"></script>
+<script src="day45.js"></script>
+<script src="day6.js"></script>
+<script src="day7.js"></script>
+<script src="boot.js"></script>
+</html>
