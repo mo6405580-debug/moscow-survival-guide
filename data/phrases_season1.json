@@ -1,0 +1,2362 @@
+[
+  {
+    "id": "d1_hello",
+    "day": 1,
+    "scene": "plaza",
+    "speaker": "me",
+    "ru_parts": [
+      "Привет."
+    ],
+    "zh_parts": [
+      "你好"
+    ],
+    "ru_full": "Привет.",
+    "zh_full": "你好。",
+    "trap_note": "唯一会说的俄语",
+    "audio": "audio/d1_hello.mp3"
+  },
+  {
+    "id": "d1_shift",
+    "day": 1,
+    "scene": "phone",
+    "speaker": "anna",
+    "ru_parts": [
+      "Я",
+      "на ночной смене.",
+      "Ключи",
+      "у тебя?"
+    ],
+    "zh_parts": [
+      "我",
+      "在上夜班",
+      "钥匙",
+      "在你那儿吗"
+    ],
+    "ru_full": "Я на ночной смене. Ключи у тебя?",
+    "zh_full": "我上夜班。钥匙在你那儿吗？",
+    "trap_note": "",
+    "audio": "audio/d1_shift.mp3"
+  },
+  {
+    "id": "d1_warn",
+    "day": 1,
+    "scene": "phone",
+    "speaker": "anna",
+    "ru_parts": [
+      "Если",
+      "придёт",
+      "Рыжий,",
+      "не пускай",
+      "его",
+      "в квартиру."
+    ],
+    "zh_parts": [
+      "如果",
+      "来了",
+      "小红毛",
+      "别让进",
+      "他或它",
+      "进公寓"
+    ],
+    "ru_full": "Если придёт Рыжий, не пускай его в квартиру.",
+    "zh_full": "如果“小红毛”来了，别让他进屋。",
+    "trap_note": "Рыжий 既可指红发人也可指橘猫",
+    "audio": "audio/d1_warn.mp3"
+  },
+  {
+    "id": "d1_got",
+    "day": 1,
+    "scene": "phone",
+    "speaker": "me",
+    "ru_parts": [
+      "Да,",
+      "у меня."
+    ],
+    "zh_parts": [
+      "是的",
+      "在我这里"
+    ],
+    "ru_full": "Да, у меня.",
+    "zh_full": "嗯，钥匙在我这儿。",
+    "trap_note": "",
+    "audio": "audio/d1_got.mp3"
+  },
+  {
+    "id": "d1_who",
+    "day": 1,
+    "scene": "phone",
+    "speaker": "me",
+    "ru_parts": [
+      "А",
+      "кто",
+      "это?"
+    ],
+    "zh_parts": [
+      "那",
+      "谁",
+      "这"
+    ],
+    "ru_full": "А кто это?",
+    "zh_full": "那是谁？",
+    "trap_note": "",
+    "audio": "audio/d1_who.mp3"
+  },
+  {
+    "id": "d1_why",
+    "day": 1,
+    "scene": "phone",
+    "speaker": "me",
+    "ru_parts": [
+      "Почему?"
+    ],
+    "zh_parts": [
+      "为什么"
+    ],
+    "ru_full": "Почему?",
+    "zh_full": "为什么？",
+    "trap_note": "",
+    "audio": "audio/d1_why.mp3"
+  },
+  {
+    "id": "d1_answer",
+    "day": 1,
+    "scene": "phone",
+    "speaker": "anna",
+    "ru_parts": [
+      "Кот",
+      "из соседней квартиры."
+    ],
+    "zh_parts": [
+      "公猫",
+      "从隔壁那户来的"
+    ],
+    "ru_full": "Кот из соседней квартиры.",
+    "zh_full": "隔壁家的猫。",
+    "trap_note": "",
+    "audio": "audio/d1_answer.mp3"
+  },
+  {
+    "id": "d1_reason",
+    "day": 1,
+    "scene": "phone",
+    "speaker": "anna",
+    "ru_parts": [
+      "Потом",
+      "его",
+      "не вытащишь",
+      "из коробки."
+    ],
+    "zh_parts": [
+      "到时候",
+      "它",
+      "弄不出来",
+      "从纸箱里"
+    ],
+    "ru_full": "Потом его не вытащишь из коробки.",
+    "zh_full": "到时候就没法把它从纸箱里弄出来了。",
+    "trap_note": "",
+    "audio": "audio/d1_reason.mp3"
+  },
+  {
+    "id": "d1_center",
+    "day": 1,
+    "scene": "stop",
+    "speaker": "sign",
+    "ru_parts": [
+      "В центр"
+    ],
+    "zh_parts": [
+      "去市中心"
+    ],
+    "ru_full": "В центр",
+    "zh_full": "开往市中心",
+    "trap_note": "辨别方向核心词",
+    "audio": "audio/d1_center.mp3"
+  },
+  {
+    "id": "d1_airport",
+    "day": 1,
+    "scene": "stop",
+    "speaker": "sign",
+    "ru_parts": [
+      "В аэропорт"
+    ],
+    "zh_parts": [
+      "去机场"
+    ],
+    "ru_full": "В аэропорт",
+    "zh_full": "开往机场",
+    "trap_note": "下客区陷阱",
+    "audio": "audio/d1_airport.mp3"
+  },
+  {
+    "id": "d1_ask_stop",
+    "day": 1,
+    "scene": "stop",
+    "speaker": "me",
+    "ru_parts": [
+      "Где",
+      "остановка?"
+    ],
+    "zh_parts": [
+      "哪里",
+      "车站"
+    ],
+    "ru_full": "Где остановка?",
+    "zh_full": "车站在哪儿？",
+    "trap_note": "",
+    "audio": "audio/d1_ask_stop.mp3"
+  },
+  {
+    "id": "d1_direct",
+    "day": 1,
+    "scene": "stop",
+    "speaker": "passer",
+    "ru_parts": [
+      "В центр?",
+      "Вам",
+      "туда."
+    ],
+    "zh_parts": [
+      "去市中心",
+      "您要",
+      "往那边"
+    ],
+    "ru_full": "В центр? Вам туда.",
+    "zh_full": "去市中心？您往那边走。",
+    "trap_note": "",
+    "audio": "audio/d1_direct.mp3"
+  },
+  {
+    "id": "d1_hall",
+    "day": 1,
+    "scene": "hall",
+    "speaker": "sign",
+    "ru_parts": [
+      "Зал ожидания"
+    ],
+    "zh_parts": [
+      "候车厅"
+    ],
+    "ru_full": "Зал ожидания",
+    "zh_full": "候车厅",
+    "trap_note": "",
+    "audio": "audio/d1_hall.mp3"
+  },
+  {
+    "id": "d1_bun",
+    "day": 1,
+    "scene": "store",
+    "speaker": "sign",
+    "ru_parts": [
+      "Булочка"
+    ],
+    "zh_parts": [
+      "小面包"
+    ],
+    "ru_full": "Булочка",
+    "zh_full": "小面包",
+    "trap_note": "",
+    "audio": "audio/d1_bun.mp3"
+  },
+  {
+    "id": "d1_water",
+    "day": 1,
+    "scene": "store",
+    "speaker": "sign",
+    "ru_parts": [
+      "Вода"
+    ],
+    "zh_parts": [
+      "水"
+    ],
+    "ru_full": "Вода",
+    "zh_full": "水",
+    "trap_note": "",
+    "audio": "audio/d1_water.mp3"
+  },
+  {
+    "id": "d1_charge",
+    "day": 1,
+    "scene": "store",
+    "speaker": "sign",
+    "ru_parts": [
+      "Зарядка",
+      "бесплатно"
+    ],
+    "zh_parts": [
+      "充电",
+      "免费"
+    ],
+    "ru_full": "Зарядка бесплатно",
+    "zh_full": "免费充电",
+    "trap_note": "",
+    "audio": "audio/d1_charge.mp3"
+  },
+  {
+    "id": "d1_serve",
+    "day": 1,
+    "scene": "store",
+    "speaker": "clerk",
+    "ru_parts": [
+      "Вам",
+      "здесь",
+      "или",
+      "с собой?"
+    ],
+    "zh_parts": [
+      "您要",
+      "在这里",
+      "还是",
+      "带走"
+    ],
+    "ru_full": "Вам здесь или с собой?",
+    "zh_full": "您在这里吃还是带走？",
+    "trap_note": "堂食 vs 打包关键选择",
+    "audio": "audio/d1_serve.mp3"
+  },
+  {
+    "id": "d1_here",
+    "day": 1,
+    "scene": "store",
+    "speaker": "me",
+    "ru_parts": [
+      "Здесь."
+    ],
+    "zh_parts": [
+      "在这里"
+    ],
+    "ru_full": "Здесь.",
+    "zh_full": "在这儿吃。",
+    "trap_note": "",
+    "audio": "audio/d1_here.mp3"
+  },
+  {
+    "id": "d1_away",
+    "day": 1,
+    "scene": "store",
+    "speaker": "me",
+    "ru_parts": [
+      "С собой."
+    ],
+    "zh_parts": [
+      "带走"
+    ],
+    "ru_full": "С собой.",
+    "zh_full": "打包带走。",
+    "trap_note": "",
+    "audio": "audio/d1_away.mp3"
+  },
+  {
+    "id": "d1_taxi",
+    "day": 1,
+    "scene": "cab",
+    "speaker": "viktor",
+    "ru_parts": [
+      "Куда",
+      "едем?"
+    ],
+    "zh_parts": [
+      "去哪里",
+      "乘车去"
+    ],
+    "ru_full": "Куда едем?",
+    "zh_full": "咱们去哪儿？",
+    "trap_note": "",
+    "audio": "audio/d1_taxi.mp3"
+  },
+  {
+    "id": "d1_fare",
+    "day": 1,
+    "scene": "cab",
+    "speaker": "viktor",
+    "ru_parts": [
+      "До дома",
+      "1800 рублей."
+    ],
+    "zh_parts": [
+      "到家",
+      "1800 卢布"
+    ],
+    "ru_full": "До дома 1800 рублей.",
+    "zh_full": "到您家楼下，1800 卢布。",
+    "trap_note": "",
+    "audio": "audio/d1_fare.mp3"
+  },
+  {
+    "id": "d1_howmany",
+    "day": 1,
+    "scene": "bus",
+    "speaker": "driver",
+    "ru_parts": [
+      "Сколько",
+      "билетов?"
+    ],
+    "zh_parts": [
+      "多少",
+      "票"
+    ],
+    "ru_full": "Сколько билетов?",
+    "zh_full": "要几张票？",
+    "trap_note": "",
+    "audio": "audio/d1_howmany.mp3"
+  },
+  {
+    "id": "d1_one",
+    "day": 1,
+    "scene": "bus",
+    "speaker": "me",
+    "ru_parts": [
+      "Один,",
+      "пожалуйста."
+    ],
+    "zh_parts": [
+      "一张",
+      "请"
+    ],
+    "ru_full": "Один, пожалуйста.",
+    "zh_full": "请给我一张。",
+    "trap_note": "",
+    "audio": "audio/d1_one.mp3"
+  },
+  {
+    "id": "d1_two",
+    "day": 1,
+    "scene": "bus",
+    "speaker": "me",
+    "ru_parts": [
+      "Два,",
+      "пожалуйста."
+    ],
+    "zh_parts": [
+      "两张",
+      "请"
+    ],
+    "ru_full": "Два, пожалуйста.",
+    "zh_full": "请给我两张。",
+    "trap_note": "触发送票给佐娅彩蛋",
+    "audio": "audio/d1_two.mp3"
+  },
+  {
+    "id": "d1_museum",
+    "day": 1,
+    "scene": "bus",
+    "speaker": "me",
+    "ru_parts": [
+      "Мне",
+      "до музея."
+    ],
+    "zh_parts": [
+      "我要",
+      "到博物馆"
+    ],
+    "ru_full": "Мне до музея.",
+    "zh_full": "我要去博物馆。",
+    "trap_note": "",
+    "audio": "audio/d1_museum.mp3"
+  },
+  {
+    "id": "d1_remind",
+    "day": 1,
+    "scene": "bus",
+    "speaker": "me",
+    "ru_parts": [
+      "Подскажите,",
+      "когда",
+      "выходить."
+    ],
+    "zh_parts": [
+      "请告诉我",
+      "什么时候",
+      "下车"
+    ],
+    "ru_full": "Подскажите, когда выходить.",
+    "zh_full": "请到站时提醒我。",
+    "trap_note": "",
+    "audio": "audio/d1_remind.mp3"
+  },
+  {
+    "id": "d1_lost",
+    "day": 1,
+    "scene": "room",
+    "speaker": "oleg",
+    "ru_parts": [
+      "У вас",
+      "нет",
+      "рыжего кота?"
+    ],
+    "zh_parts": [
+      "在您这儿",
+      "没有",
+      "橘猫"
+    ],
+    "ru_full": "У вас нет рыжего кота?",
+    "zh_full": "您这儿有没有一只橘猫？",
+    "trap_note": "",
+    "audio": "audio/d1_lost.mp3"
+  },
+  {
+    "id": "d1_return",
+    "day": 1,
+    "scene": "room",
+    "speaker": "oleg",
+    "ru_parts": [
+      "Спасибо.",
+      "Коробку",
+      "завтра",
+      "верну."
+    ],
+    "zh_parts": [
+      "谢谢",
+      "纸箱",
+      "明天",
+      "我会归还"
+    ],
+    "ru_full": "Спасибо. Коробку завтра верну.",
+    "zh_full": "谢谢，明天把箱子还给你。",
+    "trap_note": "",
+    "audio": "audio/d1_return.mp3"
+  },
+  {
+    "id": "d2_morning",
+    "day": 2,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Доброе",
+      "утро!",
+      "Чай",
+      "будешь?"
+    ],
+    "zh_parts": [
+      "早安",
+      "早晨",
+      "茶",
+      "要喝吗"
+    ],
+    "ru_full": "Доброе утро! Чай будешь?",
+    "zh_full": "早上好！喝点热茶吗？",
+    "trap_note": "",
+    "audio": "audio/d2_morning.mp3"
+  },
+  {
+    "id": "d2_no_bread",
+    "day": 2,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Хлеб",
+      "не покупай!"
+    ],
+    "zh_parts": [
+      "面包",
+      "别买"
+    ],
+    "ru_full": "Хлеб не покупай!",
+    "zh_full": "别买面包！",
+    "trap_note": "否定词 не 陷阱",
+    "audio": "audio/d2_no_bread.mp3"
+  },
+  {
+    "id": "d2_milk",
+    "day": 2,
+    "scene": "market",
+    "speaker": "sign",
+    "ru_parts": [
+      "Молоко,",
+      "один",
+      "литр"
+    ],
+    "zh_parts": [
+      "牛奶",
+      "一",
+      "升"
+    ],
+    "ru_full": "Молоко, один литр",
+    "zh_full": "牛奶，一升",
+    "trap_note": "",
+    "audio": "audio/d2_milk.mp3"
+  },
+  {
+    "id": "d2_salt",
+    "day": 2,
+    "scene": "super",
+    "speaker": "sign",
+    "ru_parts": [
+      "Соль"
+    ],
+    "zh_parts": [
+      "盐"
+    ],
+    "ru_full": "Соль",
+    "zh_full": "盐",
+    "trap_note": "易与 Сахар 混淆",
+    "audio": "audio/d2_salt.mp3"
+  },
+  {
+    "id": "d2_sugar",
+    "day": 2,
+    "scene": "super",
+    "speaker": "sign",
+    "ru_parts": [
+      "Сахар"
+    ],
+    "zh_parts": [
+      "糖"
+    ],
+    "ru_full": "Сахар",
+    "zh_full": "糖",
+    "trap_note": "买错会做出甜罗宋汤",
+    "audio": "audio/d2_sugar.mp3"
+  },
+  {
+    "id": "d2_apples",
+    "day": 2,
+    "scene": "super",
+    "speaker": "sign",
+    "ru_parts": [
+      "Яблоки,",
+      "без пакета"
+    ],
+    "zh_parts": [
+      "苹果",
+      "不要塑料袋"
+    ],
+    "ru_full": "Яблоки, без пакета",
+    "zh_full": "苹果，不要塑料袋",
+    "trap_note": "",
+    "audio": "audio/d2_apples.mp3"
+  },
+  {
+    "id": "d2_bag_q",
+    "day": 2,
+    "scene": "super",
+    "speaker": "clerk",
+    "ru_parts": [
+      "Пакет",
+      "нужен?"
+    ],
+    "zh_parts": [
+      "塑料袋",
+      "需要吗"
+    ],
+    "ru_full": "Пакет нужен?",
+    "zh_full": "需要塑料袋吗？",
+    "trap_note": "俄国超市袋子另收费",
+    "audio": "audio/d2_bag_q.mp3"
+  },
+  {
+    "id": "d2_no_bag",
+    "day": 2,
+    "scene": "super",
+    "speaker": "me",
+    "ru_parts": [
+      "Нет,",
+      "без пакета."
+    ],
+    "zh_parts": [
+      "不用",
+      "不要塑料袋"
+    ],
+    "ru_full": "Нет, без пакета.",
+    "zh_full": "不用，不要塑料袋。",
+    "trap_note": "",
+    "audio": "audio/d2_no_bag.mp3"
+  },
+  {
+    "id": "d2_yes_bag",
+    "day": 2,
+    "scene": "super",
+    "speaker": "me",
+    "ru_parts": [
+      "Да,",
+      "один пакет."
+    ],
+    "zh_parts": [
+      "要",
+      "一个塑料袋"
+    ],
+    "ru_full": "Да, один пакет.",
+    "zh_full": "要，给我一个塑料袋。",
+    "trap_note": "",
+    "audio": "audio/d2_yes_bag.mp3"
+  },
+  {
+    "id": "d2_price",
+    "day": 2,
+    "scene": "market",
+    "speaker": "me",
+    "ru_parts": [
+      "Сколько",
+      "стоит?"
+    ],
+    "zh_parts": [
+      "多少",
+      "价格"
+    ],
+    "ru_full": "Сколько стоит?",
+    "zh_full": "多少钱？",
+    "trap_note": "",
+    "audio": "audio/d2_price.mp3"
+  },
+  {
+    "id": "d2_cheap",
+    "day": 2,
+    "scene": "market",
+    "speaker": "me",
+    "ru_parts": [
+      "Дорого!",
+      "Скидка",
+      "есть?"
+    ],
+    "zh_parts": [
+      "太贵了",
+      "折扣",
+      "有吗"
+    ],
+    "ru_full": "Дорого! Скидка есть?",
+    "zh_full": "太贵了！能便宜点吗？",
+    "trap_note": "露天市场砍价神句",
+    "audio": "audio/d2_cheap.mp3"
+  },
+  {
+    "id": "d2_ok_deal",
+    "day": 2,
+    "scene": "market",
+    "speaker": "vendor",
+    "ru_parts": [
+      "Хорошо,",
+      "бери",
+      "за сто десять."
+    ],
+    "zh_parts": [
+      "好吧",
+      "拿走",
+      "按一百一十"
+    ],
+    "ru_full": "Хорошо, бери за сто десять.",
+    "zh_full": "好吧，110 卢布拿走吧。",
+    "trap_note": "",
+    "audio": "audio/d2_ok_deal.mp3"
+  },
+  {
+    "id": "d2_jam",
+    "day": 2,
+    "scene": "market",
+    "speaker": "zoya",
+    "ru_parts": [
+      "Возьми",
+      "варенье,",
+      "к чаю."
+    ],
+    "zh_parts": [
+      "拿着",
+      "果酱",
+      "配茶"
+    ],
+    "ru_full": "Возьми варенье, к чаю.",
+    "zh_full": "拿着这罐果酱，配茶吃。",
+    "trap_note": "首夜送票回收",
+    "audio": "audio/d2_jam.mp3"
+  },
+  {
+    "id": "d2_troika",
+    "day": 2,
+    "scene": "metro",
+    "speaker": "me",
+    "ru_parts": [
+      "Карту",
+      "«Тройка»,",
+      "пожалуйста."
+    ],
+    "zh_parts": [
+      "卡片",
+      "三套车",
+      "请"
+    ],
+    "ru_full": "Карту «Тройка», пожалуйста.",
+    "zh_full": "请给我办一张三套车交通卡。",
+    "trap_note": "交通经济闭环",
+    "audio": "audio/d2_troika.mp3"
+  },
+  {
+    "id": "d2_topup",
+    "day": 2,
+    "scene": "metro",
+    "speaker": "me",
+    "ru_parts": [
+      "Положить",
+      "двести",
+      "рублей."
+    ],
+    "zh_parts": [
+      "充值",
+      "两百",
+      "卢布"
+    ],
+    "ru_full": "Положить двести рублей.",
+    "zh_full": "充两百卢布。",
+    "trap_note": "",
+    "audio": "audio/d2_topup.mp3"
+  },
+  {
+    "id": "d2_bakery",
+    "day": 2,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Мы",
+      "открываем",
+      "пекарню?"
+    ],
+    "zh_parts": [
+      "我们",
+      "要开",
+      "面包店吗"
+    ],
+    "ru_full": "Мы открываем пекарню?",
+    "zh_full": "我们要开面包店吗？",
+    "trap_note": "多买面包喜剧名场面",
+    "audio": "audio/d2_bakery.mp3"
+  },
+  {
+    "id": "d2_sweet",
+    "day": 2,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Это",
+      "сахар,",
+      "а не соль!"
+    ],
+    "zh_parts": [
+      "这是",
+      "糖",
+      "而不是盐"
+    ],
+    "ru_full": "Это сахар, а не соль!",
+    "zh_full": "这是糖，不是盐啊！",
+    "trap_note": "甜罗宋汤名场面",
+    "audio": "audio/d2_sweet.mp3"
+  },
+  {
+    "id": "d2_tasty",
+    "day": 2,
+    "scene": "kitchen",
+    "speaker": "me",
+    "ru_parts": [
+      "Очень",
+      "вкусно!"
+    ],
+    "zh_parts": [
+      "非常",
+      "好吃"
+    ],
+    "ru_full": "Очень вкусно!",
+    "zh_full": "太好吃了！",
+    "trap_note": "",
+    "audio": "audio/d2_tasty.mp3"
+  },
+  {
+    "id": "d2_dream",
+    "day": 2,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Я",
+      "мечтаю",
+      "открыть",
+      "кафе."
+    ],
+    "zh_parts": [
+      "我",
+      "梦想",
+      "开一家",
+      "咖啡馆"
+    ],
+    "ru_full": "Я мечтаю открыть кафе.",
+    "zh_full": "我梦想开一家自己的咖啡馆。",
+    "trap_note": "安娜个人线开启",
+    "audio": "audio/d2_dream.mp3"
+  },
+  {
+    "id": "d2_goodnight",
+    "day": 2,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Спокойной",
+      "ночи!"
+    ],
+    "zh_parts": [
+      "安宁的",
+      "夜晚"
+    ],
+    "ru_full": "Спокойной ночи!",
+    "zh_full": "晚安！",
+    "trap_note": "",
+    "audio": "audio/d2_goodnight.mp3"
+  },
+  {
+    "id": "d3_work",
+    "day": 3,
+    "scene": "cafe",
+    "speaker": "anna",
+    "ru_parts": [
+      "Сегодня",
+      "нужна",
+      "помощь",
+      "в кафе."
+    ],
+    "zh_parts": [
+      "今天",
+      "需要",
+      "帮忙",
+      "在咖啡馆"
+    ],
+    "ru_full": "Сегодня нужна помощь в кафе.",
+    "zh_full": "今天咖啡馆需要个帮手。",
+    "trap_note": "",
+    "audio": "audio/d3_work.mp3"
+  },
+  {
+    "id": "d3_hot_coffee",
+    "day": 3,
+    "scene": "cafe",
+    "speaker": "guest",
+    "ru_parts": [
+      "Мне",
+      "горячий",
+      "кофе,",
+      "без сахара."
+    ],
+    "zh_parts": [
+      "我要",
+      "热的",
+      "咖啡",
+      "不要糖"
+    ],
+    "ru_full": "Мне горячий кофе, без сахара.",
+    "zh_full": "我要一杯热咖啡，不要糖。",
+    "trap_note": "咖啡馆听力点单",
+    "audio": "audio/d3_hot_coffee.mp3"
+  },
+  {
+    "id": "d3_cold_tea",
+    "day": 3,
+    "scene": "cafe",
+    "speaker": "guest",
+    "ru_parts": [
+      "Холодный",
+      "чай",
+      "с лимоном."
+    ],
+    "zh_parts": [
+      "冰的",
+      "茶",
+      "加柠檬"
+    ],
+    "ru_full": "Холодный чай с лимоном.",
+    "zh_full": "一杯冰柠檬茶。",
+    "trap_note": "",
+    "audio": "audio/d3_cold_tea.mp3"
+  },
+  {
+    "id": "d3_milk_coffee",
+    "day": 3,
+    "scene": "cafe",
+    "speaker": "guest",
+    "ru_parts": [
+      "Кофе",
+      "с молоком,",
+      "с собой."
+    ],
+    "zh_parts": [
+      "咖啡",
+      "加奶",
+      "带走"
+    ],
+    "ru_full": "Кофе с молоком, с собой.",
+    "zh_full": "一杯加奶咖啡，带走。",
+    "trap_note": "",
+    "audio": "audio/d3_milk_coffee.mp3"
+  },
+  {
+    "id": "d3_ready",
+    "day": 3,
+    "scene": "cafe",
+    "speaker": "me",
+    "ru_parts": [
+      "Вот",
+      "ваш",
+      "заказ!"
+    ],
+    "zh_parts": [
+      "这是",
+      "您的",
+      "订单"
+    ],
+    "ru_full": "Вот ваш заказ!",
+    "zh_full": "这是您的饮品！",
+    "trap_note": "",
+    "audio": "audio/d3_ready.mp3"
+  },
+  {
+    "id": "d3_tip",
+    "day": 3,
+    "scene": "cafe",
+    "speaker": "guest",
+    "ru_parts": [
+      "Спасибо!",
+      "Сдачи",
+      "не надо."
+    ],
+    "zh_parts": [
+      "谢谢",
+      "找零",
+      "不用了"
+    ],
+    "ru_full": "Спасибо! Сдачи не надо.",
+    "zh_full": "谢谢！不用找零了。",
+    "trap_note": "获得小费",
+    "audio": "audio/d3_tip.mp3"
+  },
+  {
+    "id": "d3_box_cn",
+    "day": 3,
+    "scene": "hallway",
+    "speaker": "oleg",
+    "ru_parts": [
+      "Помоги",
+      "перевести",
+      "инструкцию!"
+    ],
+    "zh_parts": [
+      "帮帮我",
+      "翻译",
+      "说明书"
+    ],
+    "ru_full": "Помоги перевести инструкцию!",
+    "zh_full": "帮我翻译一下这份说明书吧！",
+    "trap_note": "中国自动喂猫器支线",
+    "audio": "audio/d3_box_cn.mp3"
+  },
+  {
+    "id": "d3_cat_eat",
+    "day": 3,
+    "scene": "hallway",
+    "speaker": "oleg",
+    "ru_parts": [
+      "Рыжий,",
+      "иди",
+      "кушать!"
+    ],
+    "zh_parts": [
+      "小橘",
+      "过来",
+      "吃饭"
+    ],
+    "ru_full": "Рыжий, иди кушать!",
+    "zh_full": "小橘，来吃饭啦！",
+    "trap_note": "吓跳小橘名场面",
+    "audio": "audio/d3_cat_eat.mp3"
+  },
+  {
+    "id": "d3_no_light",
+    "day": 3,
+    "scene": "kitchen",
+    "speaker": "me",
+    "ru_parts": [
+      "Ой,",
+      "света",
+      "нет!"
+    ],
+    "zh_parts": [
+      "哎呀",
+      "电灯",
+      "没有了"
+    ],
+    "ru_full": "Ой, света нет!",
+    "zh_full": "哎呀，停电了！",
+    "trap_note": "暴雪停电危机",
+    "audio": "audio/d3_no_light.mp3"
+  },
+  {
+    "id": "d3_cold_rad",
+    "day": 3,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Батарея",
+      "стала",
+      "холодной."
+    ],
+    "zh_parts": [
+      "暖气片",
+      "变得",
+      "冰凉"
+    ],
+    "ru_full": "Батарея стала холодной.",
+    "zh_full": "暖气片开始变凉了。",
+    "trap_note": "",
+    "audio": "audio/d3_cold_rad.mp3"
+  },
+  {
+    "id": "d3_landlord",
+    "day": 3,
+    "scene": "room",
+    "speaker": "ivan",
+    "ru_parts": [
+      "Я",
+      "пришёл",
+      "проверить",
+      "счётчик."
+    ],
+    "zh_parts": [
+      "我",
+      "来了",
+      "检查",
+      "水表电表"
+    ],
+    "ru_full": "Я пришёл проверить счётчик.",
+    "zh_full": "我来查一下水表电表。",
+    "trap_note": "房东伊万大爷登场",
+    "audio": "audio/d3_landlord.mp3"
+  },
+  {
+    "id": "d3_flash",
+    "day": 3,
+    "scene": "room",
+    "speaker": "me",
+    "ru_parts": [
+      "Вот",
+      "фонарик,",
+      "смотрите."
+    ],
+    "zh_parts": [
+      "这是",
+      "手电筒",
+      "请看"
+    ],
+    "ru_full": "Вот фонарик, смотрите.",
+    "zh_full": "给您手电筒，请看。",
+    "trap_note": "",
+    "audio": "audio/d3_flash.mp3"
+  },
+  {
+    "id": "d3_chess",
+    "day": 3,
+    "scene": "room",
+    "speaker": "ivan",
+    "ru_parts": [
+      "Сыграем",
+      "в шахматы?"
+    ],
+    "zh_parts": [
+      "咱们下一盘",
+      "国际象棋吗"
+    ],
+    "ru_full": "Сыграем в шахматы?",
+    "zh_full": "要不要下一盘国际象棋？",
+    "trap_note": "缓和房东关系",
+    "audio": "audio/d3_chess.mp3"
+  },
+  {
+    "id": "d3_candle",
+    "day": 3,
+    "scene": "room",
+    "speaker": "ivan",
+    "ru_parts": [
+      "Возьмите",
+      "свечи.",
+      "Не замёрзните."
+    ],
+    "zh_parts": [
+      "拿着",
+      "蜡烛",
+      "别冻着了"
+    ],
+    "ru_full": "Возьмите свечи. Не замёрзните.",
+    "zh_full": "拿着蜡烛，别冻着了。",
+    "trap_note": "大爷嘴硬心软",
+    "audio": "audio/d3_candle.mp3"
+  },
+  {
+    "id": "d3_rent",
+    "day": 3,
+    "scene": "room",
+    "speaker": "ivan",
+    "ru_parts": [
+      "Главное,",
+      "платите",
+      "вовремя."
+    ],
+    "zh_parts": [
+      "最重要的是",
+      "付房租",
+      "按时"
+    ],
+    "ru_full": "Главное, платите вовремя.",
+    "zh_full": "最重要的是按时交房租。",
+    "trap_note": "",
+    "audio": "audio/d3_rent.mp3"
+  },
+  {
+    "id": "d3_light_on",
+    "day": 3,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Ура,",
+      "свет",
+      "дали!"
+    ],
+    "zh_parts": [
+      "太棒了",
+      "电",
+      "来了"
+    ],
+    "ru_full": "Ура, свет дали!",
+    "zh_full": "太棒了，来电了！",
+    "trap_note": "",
+    "audio": "audio/d3_light_on.mp3"
+  },
+  {
+    "id": "d3_warm_tea",
+    "day": 3,
+    "scene": "kitchen",
+    "speaker": "oleg",
+    "ru_parts": [
+      "Давайте",
+      "пить",
+      "горячий чай!"
+    ],
+    "zh_parts": [
+      "咱们一起",
+      "喝",
+      "热茶吧"
+    ],
+    "ru_full": "Давайте пить горячий чай!",
+    "zh_full": "咱们一起喝热茶吧！",
+    "trap_note": "",
+    "audio": "audio/d3_warm_tea.mp3"
+  },
+  {
+    "id": "d3_coin",
+    "day": 3,
+    "scene": "hallway",
+    "speaker": "cat",
+    "ru_parts": [
+      "Старая",
+      "монета",
+      "1980."
+    ],
+    "zh_parts": [
+      "古老的",
+      "硬币",
+      "1980年"
+    ],
+    "ru_full": "Старая монета 1980.",
+    "zh_full": "1980 年奥运纪念币。",
+    "trap_note": "小橘神秘快递 #1",
+    "audio": "audio/d3_coin.mp3"
+  },
+  {
+    "id": "d4_metro_busy",
+    "day": 4,
+    "scene": "metro",
+    "speaker": "me",
+    "ru_parts": [
+      "Как",
+      "много",
+      "людей!"
+    ],
+    "zh_parts": [
+      "多么",
+      "多",
+      "人啊"
+    ],
+    "ru_full": "Как много людей!",
+    "zh_full": "人真多啊！",
+    "trap_note": "莫斯科早高峰",
+    "audio": "audio/d4_metro_busy.mp3"
+  },
+  {
+    "id": "d4_transfer",
+    "day": 4,
+    "scene": "metro",
+    "speaker": "sign",
+    "ru_parts": [
+      "Пересадка",
+      "на красную",
+      "линию"
+    ],
+    "zh_parts": [
+      "换乘",
+      "到红色",
+      "线路"
+    ],
+    "ru_full": "Пересадка на красную линию",
+    "zh_full": "换乘红线",
+    "trap_note": "地铁换乘解谜",
+    "audio": "audio/d4_transfer.mp3"
+  },
+  {
+    "id": "d4_straight",
+    "day": 4,
+    "scene": "metro",
+    "speaker": "passer",
+    "ru_parts": [
+      "Идите",
+      "прямо,",
+      "потом",
+      "налево."
+    ],
+    "zh_parts": [
+      "请走",
+      "直走",
+      "然后",
+      "向左转"
+    ],
+    "ru_full": "Идите прямо, потом налево.",
+    "zh_full": "直走，然后左转。",
+    "trap_note": "",
+    "audio": "audio/d4_straight.mp3"
+  },
+  {
+    "id": "d4_right",
+    "day": 4,
+    "scene": "metro",
+    "speaker": "passer",
+    "ru_parts": [
+      "Выход",
+      "в город",
+      "направо."
+    ],
+    "zh_parts": [
+      "出口",
+      "去市区",
+      "向右"
+    ],
+    "ru_full": "Выход в город направо.",
+    "zh_full": "出站口在右边。",
+    "trap_note": "",
+    "audio": "audio/d4_right.mp3"
+  },
+  {
+    "id": "d4_postcard",
+    "day": 4,
+    "scene": "market",
+    "speaker": "anna",
+    "ru_parts": [
+      "Посмотри",
+      "мои",
+      "открытки!"
+    ],
+    "zh_parts": [
+      "看看",
+      "我的",
+      "明信片"
+    ],
+    "ru_full": "Посмотри мои открытки!",
+    "zh_full": "看看我画的明信片！",
+    "trap_note": "插画咖啡摊筹备",
+    "audio": "audio/d4_postcard.mp3"
+  },
+  {
+    "id": "d4_camera",
+    "day": 4,
+    "scene": "flea",
+    "speaker": "vendor",
+    "ru_parts": [
+      "Советский",
+      "фотоаппарат",
+      "«Зенит»!"
+    ],
+    "zh_parts": [
+      "苏联的",
+      "照相机",
+      "泽尼特"
+    ],
+    "ru_full": "Советский фотоаппарат «Зенит»!",
+    "zh_full": "苏联老式泽尼特相机！",
+    "trap_note": "跳蚤市场淘金",
+    "audio": "audio/d4_camera.mp3"
+  },
+  {
+    "id": "d4_too_much",
+    "day": 4,
+    "scene": "flea",
+    "speaker": "me",
+    "ru_parts": [
+      "Пятьсот",
+      "рублей,",
+      "идёт?"
+    ],
+    "zh_parts": [
+      "五百",
+      "卢布",
+      "成交吗"
+    ],
+    "ru_full": "Пятьсот рублей, идёт?",
+    "zh_full": "五百卢布，成交吗？",
+    "trap_note": "砍价神句",
+    "audio": "audio/d4_too_much.mp3"
+  },
+  {
+    "id": "d4_deal",
+    "day": 4,
+    "scene": "flea",
+    "speaker": "vendor",
+    "ru_parts": [
+      "Договорились!",
+      "Бери."
+    ],
+    "zh_parts": [
+      "成交",
+      "拿去吧"
+    ],
+    "ru_full": "Договорились! Бери.",
+    "zh_full": "成交！拿去吧。",
+    "trap_note": "",
+    "audio": "audio/d4_deal.mp3"
+  },
+  {
+    "id": "d4_beautiful",
+    "day": 4,
+    "scene": "flea",
+    "speaker": "me",
+    "ru_parts": [
+      "Очень",
+      "красиво!"
+    ],
+    "zh_parts": [
+      "非常",
+      "漂亮"
+    ],
+    "ru_full": "Очень красиво!",
+    "zh_full": "太漂亮了！",
+    "trap_note": "",
+    "audio": "audio/d4_beautiful.mp3"
+  },
+  {
+    "id": "d4_yarn",
+    "day": 4,
+    "scene": "hallway",
+    "speaker": "zoya",
+    "ru_parts": [
+      "Ой,",
+      "мой",
+      "клубок",
+      "нашёлся!"
+    ],
+    "zh_parts": [
+      "哎呀",
+      "我的",
+      "毛线球",
+      "找到了"
+    ],
+    "ru_full": "Ой, мой клубок нашёлся!",
+    "zh_full": "哎呀，我的毛线球找到了！",
+    "trap_note": "小橘神秘快递 #2",
+    "audio": "audio/d4_yarn.mp3"
+  },
+  {
+    "id": "d4_grandd",
+    "day": 4,
+    "scene": "park",
+    "speaker": "zoya",
+    "ru_parts": [
+      "Моя",
+      "внучка",
+      "учится",
+      "в Китае."
+    ],
+    "zh_parts": [
+      "我的",
+      "孙女",
+      "学习",
+      "在中国"
+    ],
+    "ru_full": "Моя внучка учится в Китае.",
+    "zh_full": "我孙女在中国留学呢。",
+    "trap_note": "",
+    "audio": "audio/d4_grandd.mp3"
+  },
+  {
+    "id": "d4_scarf",
+    "day": 4,
+    "scene": "park",
+    "speaker": "zoya",
+    "ru_parts": [
+      "Надень",
+      "шарф,",
+      "будет",
+      "тепло."
+    ],
+    "zh_parts": [
+      "戴上",
+      "围巾",
+      "就会",
+      "暖和"
+    ],
+    "ru_full": "Надень шарф, будет тепло.",
+    "zh_full": "戴上围巾，会暖和很多。",
+    "trap_note": "获得保暖装备",
+    "audio": "audio/d4_scarf.mp3"
+  },
+  {
+    "id": "d4_tourist",
+    "day": 4,
+    "scene": "metro",
+    "speaker": "me",
+    "ru_parts": [
+      "Я",
+      "могу",
+      "помочь",
+      "с переводом."
+    ],
+    "zh_parts": [
+      "我",
+      "可以",
+      "帮忙",
+      "翻译"
+    ],
+    "ru_full": "Я могу помочь с переводом.",
+    "zh_full": "我可以帮忙翻译。",
+    "trap_note": "中俄翻译小奇遇",
+    "audio": "audio/d4_tourist.mp3"
+  },
+  {
+    "id": "d4_thanks",
+    "day": 4,
+    "scene": "metro",
+    "speaker": "passer",
+    "ru_parts": [
+      "Большое",
+      "спасибо!"
+    ],
+    "zh_parts": [
+      "大大的",
+      "谢谢"
+    ],
+    "ru_full": "Большое спасибо!",
+    "zh_full": "太感谢了！",
+    "trap_note": "",
+    "audio": "audio/d4_thanks.mp3"
+  },
+  {
+    "id": "d4_chopstick",
+    "day": 4,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Научи",
+      "меня",
+      "есть",
+      "палочками!"
+    ],
+    "zh_parts": [
+      "教教",
+      "我",
+      "吃",
+      "用筷子"
+    ],
+    "ru_full": "Научи меня есть палочками!",
+    "zh_full": "教我用筷子吧！",
+    "trap_note": "安娜互动升温",
+    "audio": "audio/d4_chopstick.mp3"
+  },
+  {
+    "id": "d4_try_cn",
+    "day": 4,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Ни хао!",
+      "Правильно?"
+    ],
+    "zh_parts": [
+      "你好",
+      "对吗"
+    ],
+    "ru_full": "Ни хао! Правильно?",
+    "zh_full": "你好！我发音对吗？",
+    "trap_note": "",
+    "audio": "audio/d4_try_cn.mp3"
+  },
+  {
+    "id": "d5_fever",
+    "day": 5,
+    "scene": "room",
+    "speaker": "me",
+    "ru_parts": [
+      "Кажется,",
+      "у меня",
+      "температура."
+    ],
+    "zh_parts": [
+      "好像",
+      "我",
+      "发烧了"
+    ],
+    "ru_full": "Кажется, у меня температура.",
+    "zh_full": "我好像发烧了。",
+    "trap_note": "中盘危机开启",
+    "audio": "audio/d5_fever.mp3"
+  },
+  {
+    "id": "d5_headache",
+    "day": 5,
+    "scene": "pharmacy",
+    "speaker": "me",
+    "ru_parts": [
+      "У меня",
+      "болит",
+      "голова."
+    ],
+    "zh_parts": [
+      "我",
+      "疼",
+      "头"
+    ],
+    "ru_full": "У меня болит голова.",
+    "zh_full": "我头疼。",
+    "trap_note": "药店核心句",
+    "audio": "audio/d5_headache.mp3"
+  },
+  {
+    "id": "d5_pharmacy",
+    "day": 5,
+    "scene": "pharmacy",
+    "speaker": "sign",
+    "ru_parts": [
+      "АПТЕКА"
+    ],
+    "zh_parts": [
+      "药店"
+    ],
+    "ru_full": "АПТЕКА",
+    "zh_full": "药店",
+    "trap_note": "",
+    "audio": "audio/d5_pharmacy.mp3"
+  },
+  {
+    "id": "d5_cold_med",
+    "day": 5,
+    "scene": "pharmacy",
+    "speaker": "me",
+    "ru_parts": [
+      "Дайте",
+      "что-нибудь",
+      "от простуды."
+    ],
+    "zh_parts": [
+      "请给我",
+      "某种药",
+      "治感冒的"
+    ],
+    "ru_full": "Дайте что-нибудь от простуды.",
+    "zh_full": "请给我拿点治感冒的药。",
+    "trap_note": "避开买错胃药陷阱",
+    "audio": "audio/d5_cold_med.mp3"
+  },
+  {
+    "id": "d5_stomach",
+    "day": 5,
+    "scene": "pharmacy",
+    "speaker": "sign",
+    "ru_parts": [
+      "От желудка"
+    ],
+    "zh_parts": [
+      "治胃病的"
+    ],
+    "ru_full": "От желудка",
+    "zh_full": "胃药",
+    "trap_note": "干扰选项",
+    "audio": "audio/d5_stomach.mp3"
+  },
+  {
+    "id": "d5_vitamin",
+    "day": 5,
+    "scene": "pharmacy",
+    "speaker": "sign",
+    "ru_parts": [
+      "Витамины"
+    ],
+    "zh_parts": [
+      "维生素"
+    ],
+    "ru_full": "Витамины",
+    "zh_full": "维生素",
+    "trap_note": "干扰选项",
+    "audio": "audio/d5_vitamin.mp3"
+  },
+  {
+    "id": "d5_dose",
+    "day": 5,
+    "scene": "pharmacy",
+    "speaker": "clerk",
+    "ru_parts": [
+      "Пить",
+      "два раза",
+      "в день."
+    ],
+    "zh_parts": [
+      "服用",
+      "两次",
+      "每天"
+    ],
+    "ru_full": "Пить два раза в день.",
+    "zh_full": "每天喝两次。",
+    "trap_note": "",
+    "audio": "audio/d5_dose.mp3"
+  },
+  {
+    "id": "d5_water_warm",
+    "day": 5,
+    "scene": "pharmacy",
+    "speaker": "clerk",
+    "ru_parts": [
+      "Пейте",
+      "больше",
+      "тёплой воды."
+    ],
+    "zh_parts": [
+      "多喝",
+      "更多",
+      "温水"
+    ],
+    "ru_full": "Пейте больше тёплой воды.",
+    "zh_full": "多喝点温水。",
+    "trap_note": "",
+    "audio": "audio/d5_water_warm.mp3"
+  },
+  {
+    "id": "d5_rest",
+    "day": 5,
+    "scene": "room",
+    "speaker": "anna",
+    "ru_parts": [
+      "Лежи,",
+      "я",
+      "принесла",
+      "мёд и лимон."
+    ],
+    "zh_parts": [
+      "躺着吧",
+      "我",
+      "带来了",
+      "蜂蜜和柠檬"
+    ],
+    "ru_full": "Лежи, я принесла мёд и лимон.",
+    "zh_full": "躺着别动，我带了蜂蜜和柠檬。",
+    "trap_note": "安娜冒雪请假照顾",
+    "audio": "audio/d5_rest.mp3"
+  },
+  {
+    "id": "d5_worry",
+    "day": 5,
+    "scene": "room",
+    "speaker": "anna",
+    "ru_parts": [
+      "Почему",
+      "ты",
+      "сразу",
+      "не сказал?"
+    ],
+    "zh_parts": [
+      "为什么",
+      "你",
+      "立刻",
+      "没告诉我"
+    ],
+    "ru_full": "Почему ты сразу не сказал?",
+    "zh_full": "你怎么不早点告诉我？",
+    "trap_note": "",
+    "audio": "audio/d5_worry.mp3"
+  },
+  {
+    "id": "d5_soup",
+    "day": 5,
+    "scene": "room",
+    "speaker": "oleg",
+    "ru_parts": [
+      "Вот",
+      "куриный",
+      "суп,",
+      "ешь!"
+    ],
+    "zh_parts": [
+      "这是",
+      "鸡肉",
+      "汤",
+      "吃吧"
+    ],
+    "ru_full": "Вот куриный суп, ешь!",
+    "zh_full": "这是热鸡汤，趁热喝！",
+    "trap_note": "奥列格送汤",
+    "audio": "audio/d5_soup.mp3"
+  },
+  {
+    "id": "d5_heater",
+    "day": 5,
+    "scene": "room",
+    "speaker": "ivan",
+    "ru_parts": [
+      "Я",
+      "прибавил",
+      "отопление."
+    ],
+    "zh_parts": [
+      "我",
+      "调大了",
+      "暖气"
+    ],
+    "ru_full": "Я прибавил отопление.",
+    "zh_full": "我把暖气调到最大了。",
+    "trap_note": "房东大爷反哺",
+    "audio": "audio/d5_heater.mp3"
+  },
+  {
+    "id": "d5_cat_warm",
+    "day": 5,
+    "scene": "room",
+    "speaker": "me",
+    "ru_parts": [
+      "Рыжий,",
+      "ты",
+      "как",
+      "грелка."
+    ],
+    "zh_parts": [
+      "小橘",
+      "你",
+      "就像",
+      "暖手宝"
+    ],
+    "ru_full": "Рыжий, ты как грелка.",
+    "zh_full": "小橘，你简直像个暖手宝。",
+    "trap_note": "",
+    "audio": "audio/d5_cat_warm.mp3"
+  },
+  {
+    "id": "d5_better",
+    "day": 5,
+    "scene": "room",
+    "speaker": "me",
+    "ru_parts": [
+      "Мне",
+      "уже",
+      "лучше."
+    ],
+    "zh_parts": [
+      "我",
+      "已经",
+      "好多了"
+    ],
+    "ru_full": "Мне уже лучше.",
+    "zh_full": "我已经好多了。",
+    "trap_note": "",
+    "audio": "audio/d5_better.mp3"
+  },
+  {
+    "id": "d5_thank_all",
+    "day": 5,
+    "scene": "room",
+    "speaker": "me",
+    "ru_parts": [
+      "Спасибо",
+      "вам",
+      "всем."
+    ],
+    "zh_parts": [
+      "谢谢",
+      "你们",
+      "大家"
+    ],
+    "ru_full": "Спасибо вам всем.",
+    "zh_full": "谢谢你们大家。",
+    "trap_note": "",
+    "audio": "audio/d5_thank_all.mp3"
+  },
+  {
+    "id": "d5_not_alone",
+    "day": 5,
+    "scene": "room",
+    "speaker": "anna",
+    "ru_parts": [
+      "Ты",
+      "здесь",
+      "не один."
+    ],
+    "zh_parts": [
+      "你",
+      "在这里",
+      "不是一个人"
+    ],
+    "ru_full": "Ты здесь не один.",
+    "zh_full": "你在这里不是一个人。",
+    "trap_note": "情绪核心句",
+    "audio": "audio/d5_not_alone.mp3"
+  },
+  {
+    "id": "d6_ticket_bar",
+    "day": 6,
+    "scene": "hallway",
+    "speaker": "cat",
+    "ru_parts": [
+      "Подвал 17",
+      "·",
+      "Джаз"
+    ],
+    "zh_parts": [
+      "地下室17",
+      "·",
+      "爵士"
+    ],
+    "ru_full": "Подвал 17 · Джаз",
+    "zh_full": "17号地下爵士酒吧入场券",
+    "trap_note": "小橘神秘快递 #3",
+    "audio": "audio/d6_ticket_bar.mp3"
+  },
+  {
+    "id": "d6_popup_open",
+    "day": 6,
+    "scene": "market",
+    "speaker": "anna",
+    "ru_parts": [
+      "Мы",
+      "открылись!",
+      "Подходите!"
+    ],
+    "zh_parts": [
+      "我们",
+      "开业了",
+      "快过来看看"
+    ],
+    "ru_full": "Мы открылись! Подходите!",
+    "zh_full": "我们开业啦！快过来看看！",
+    "trap_note": "快闪摊试营业",
+    "audio": "audio/d6_popup_open.mp3"
+  },
+  {
+    "id": "d6_try_latte",
+    "day": 6,
+    "scene": "market",
+    "speaker": "me",
+    "ru_parts": [
+      "Попробуйте",
+      "латте",
+      "с османтусом!"
+    ],
+    "zh_parts": [
+      "尝尝看",
+      "拿铁",
+      "加桂花的"
+    ],
+    "ru_full": "Попробуйте латте с османтусом!",
+    "zh_full": "尝尝桂花拿铁吧！",
+    "trap_note": "",
+    "audio": "audio/d6_try_latte.mp3"
+  },
+  {
+    "id": "d6_sold_out",
+    "day": 6,
+    "scene": "market",
+    "speaker": "anna",
+    "ru_parts": [
+      "Всё",
+      "раскупили!",
+      "Мы",
+      "молодцы!"
+    ],
+    "zh_parts": [
+      "全都",
+      "卖光了",
+      "我们",
+      "真棒"
+    ],
+    "ru_full": "Всё раскупили! Мы молодцы!",
+    "zh_full": "全都卖光了！我们真棒！",
+    "trap_note": "",
+    "audio": "audio/d6_sold_out.mp3"
+  },
+  {
+    "id": "d6_viktor_hi",
+    "day": 6,
+    "scene": "cab",
+    "speaker": "viktor",
+    "ru_parts": [
+      "О,",
+      "знакомое",
+      "лицо!",
+      "За полцены!"
+    ],
+    "zh_parts": [
+      "哦",
+      "熟悉的",
+      "面孔",
+      "半价"
+    ],
+    "ru_full": "О, знакомое лицо! За полцены!",
+    "zh_full": "哦，老熟人！今晚给你打对折！",
+    "trap_note": "维克托重逢",
+    "audio": "audio/d6_viktor_hi.mp3"
+  },
+  {
+    "id": "d6_night_view",
+    "day": 6,
+    "scene": "hills",
+    "speaker": "anna",
+    "ru_parts": [
+      "Какой",
+      "красивый",
+      "вечер!"
+    ],
+    "zh_parts": [
+      "多么",
+      "美丽的",
+      "夜晚"
+    ],
+    "ru_full": "Какой красивый вечер!",
+    "zh_full": "今晚的夜色真美啊！",
+    "trap_note": "麻雀山雪夜",
+    "audio": "audio/d6_night_view.mp3"
+  },
+  {
+    "id": "d6_next_winter",
+    "day": 6,
+    "scene": "hills",
+    "speaker": "anna",
+    "ru_parts": [
+      "Следующей",
+      "зимой",
+      "тоже",
+      "вместе?"
+    ],
+    "zh_parts": [
+      "下一个",
+      "冬天",
+      "也",
+      "一起吗"
+    ],
+    "ru_full": "Следующей зимой тоже вместе?",
+    "zh_full": "明年冬天，也一起吃罗宋汤吗？",
+    "trap_note": "爱情线核心表白",
+    "audio": "audio/d6_next_winter.mp3"
+  },
+  {
+    "id": "d6_stay",
+    "day": 6,
+    "scene": "hills",
+    "speaker": "me",
+    "ru_parts": [
+      "Да,",
+      "я",
+      "хочу",
+      "остаться."
+    ],
+    "zh_parts": [
+      "是的",
+      "我",
+      "想",
+      "留下来"
+    ],
+    "ru_full": "Да, я хочу остаться.",
+    "zh_full": "嗯，我想留下来。",
+    "trap_note": "锁定恋爱结局",
+    "audio": "audio/d6_stay.mp3"
+  },
+  {
+    "id": "d6_partner",
+    "day": 6,
+    "scene": "hills",
+    "speaker": "me",
+    "ru_parts": [
+      "Мы",
+      "лучшая",
+      "команда!"
+    ],
+    "zh_parts": [
+      "我们是",
+      "最好的",
+      "拍档"
+    ],
+    "ru_full": "Мы лучшая команда!",
+    "zh_full": "我们是最佳拍档！",
+    "trap_note": "锁定创业/挚友结局",
+    "audio": "audio/d6_partner.mp3"
+  },
+  {
+    "id": "d6_leave_soon",
+    "day": 6,
+    "scene": "hills",
+    "speaker": "me",
+    "ru_parts": [
+      "Я",
+      "скоро",
+      "уеду,",
+      "но не забуду."
+    ],
+    "zh_parts": [
+      "我",
+      "很快",
+      "要离开",
+      "但不会忘记"
+    ],
+    "ru_full": "Я скоро уеду, но не забуду.",
+    "zh_full": "我很快要回去了，但我绝不会忘记这里。",
+    "trap_note": "锁定旅人结局",
+    "audio": "audio/d6_leave_soon.mp3"
+  },
+  {
+    "id": "d6_jazz_pass",
+    "day": 6,
+    "scene": "bar",
+    "speaker": "guard",
+    "ru_parts": [
+      "Пароль?",
+      "Проходите,",
+      "друг."
+    ],
+    "zh_parts": [
+      "暗号",
+      "请进吧",
+      "朋友"
+    ],
+    "ru_full": "Пароль? Проходите, друг.",
+    "zh_full": "暗号对了，请进吧，朋友。",
+    "trap_note": "隐藏地下酒吧",
+    "audio": "audio/d6_jazz_pass.mp3"
+  },
+  {
+    "id": "d6_cheers",
+    "day": 6,
+    "scene": "bar",
+    "speaker": "oleg",
+    "ru_parts": [
+      "За",
+      "Москву",
+      "и новых",
+      "друзей!"
+    ],
+    "zh_parts": [
+      "为了",
+      "莫斯科",
+      "和新的",
+      "朋友"
+    ],
+    "ru_full": "За Москву и новых друзей!",
+    "zh_full": "敬莫斯科，也敬新朋友！",
+    "trap_note": "",
+    "audio": "audio/d6_cheers.mp3"
+  },
+  {
+    "id": "d7_exam_start",
+    "day": 7,
+    "scene": "kitchen",
+    "speaker": "me",
+    "ru_parts": [
+      "Сегодня",
+      "без",
+      "переводчика!"
+    ],
+    "zh_parts": [
+      "今天",
+      "不用",
+      "翻译器"
+    ],
+    "ru_full": "Сегодня без переводчика!",
+    "zh_full": "今天彻底不用翻译器！",
+    "trap_note": "第 7 天全俄语实战考",
+    "audio": "audio/d7_exam_start.mp3"
+  },
+  {
+    "id": "d7_two_coffee",
+    "day": 7,
+    "scene": "cafe",
+    "speaker": "me",
+    "ru_parts": [
+      "Два",
+      "кофе,",
+      "один",
+      "без сахара."
+    ],
+    "zh_parts": [
+      "两杯",
+      "咖啡",
+      "一杯",
+      "不要糖"
+    ],
+    "ru_full": "Два кофе, один без сахара.",
+    "zh_full": "两杯咖啡，其中一杯不要糖。",
+    "trap_note": "俄语成长回放压轴句",
+    "audio": "audio/d7_two_coffee.mp3"
+  },
+  {
+    "id": "d7_no_problem",
+    "day": 7,
+    "scene": "cafe",
+    "speaker": "clerk",
+    "ru_parts": [
+      "Вы",
+      "отлично",
+      "говорите",
+      "по-русски!"
+    ],
+    "zh_parts": [
+      "您",
+      "非常好地",
+      "说",
+      "俄语"
+    ],
+    "ru_full": "Вы отлично говорите по-русски!",
+    "zh_full": "您的俄语说得真棒！",
+    "trap_note": "",
+    "audio": "audio/d7_no_problem.mp3"
+  },
+  {
+    "id": "d7_one_week",
+    "day": 7,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Уже",
+      "прошла",
+      "целая",
+      "неделя."
+    ],
+    "zh_parts": [
+      "已经",
+      "过去了",
+      "整整",
+      "一周"
+    ],
+    "ru_full": "Уже прошла целая неделя.",
+    "zh_full": "一转眼已经过去整整一周了。",
+    "trap_note": "",
+    "audio": "audio/d7_one_week.mp3"
+  },
+  {
+    "id": "d7_gift_cat",
+    "day": 7,
+    "scene": "kitchen",
+    "speaker": "oleg",
+    "ru_parts": [
+      "Рыжий",
+      "выбрал",
+      "тебя."
+    ],
+    "zh_parts": [
+      "小橘",
+      "选择了",
+      "你"
+    ],
+    "ru_full": "Рыжий выбрал тебя.",
+    "zh_full": "小橘已经把你当家人了。",
+    "trap_note": "",
+    "audio": "audio/d7_gift_cat.mp3"
+  },
+  {
+    "id": "d7_photo_all",
+    "day": 7,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Улыбнитесь!",
+      "На память."
+    ],
+    "zh_parts": [
+      "笑一笑",
+      "留个纪念"
+    ],
+    "ru_full": "Улыбнитесь! На память.",
+    "zh_full": "笑一笑！拍张合影留念。",
+    "trap_note": "",
+    "audio": "audio/d7_photo_all.mp3"
+  },
+  {
+    "id": "d7_see_you",
+    "day": 7,
+    "scene": "kitchen",
+    "speaker": "me",
+    "ru_parts": [
+      "До",
+      "новых",
+      "встреч!"
+    ],
+    "zh_parts": [
+      "直到",
+      "新的",
+      "相见"
+    ],
+    "ru_full": "До новых встреч!",
+    "zh_full": "后会有期！",
+    "trap_note": "",
+    "audio": "audio/d7_see_you.mp3"
+  },
+  {
+    "id": "d7_home_now",
+    "day": 7,
+    "scene": "kitchen",
+    "speaker": "me",
+    "ru_parts": [
+      "Теперь",
+      "это",
+      "мой",
+      "второй дом."
+    ],
+    "zh_parts": [
+      "现在",
+      "这里",
+      "是我的",
+      "第二故乡"
+    ],
+    "ru_full": "Теперь это мой второй дом.",
+    "zh_full": "这里现在是我的第二故乡了。",
+    "trap_note": "",
+    "audio": "audio/d7_home_now.mp3"
+  },
+  {
+    "id": "d7_thanks_moscow",
+    "day": 7,
+    "scene": "kitchen",
+    "speaker": "me",
+    "ru_parts": [
+      "Москва,",
+      "спасибо",
+      "за эту",
+      "зиму."
+    ],
+    "zh_parts": [
+      "莫斯科",
+      "谢谢你",
+      "为了这个",
+      "冬天"
+    ],
+    "ru_full": "Москва, спасибо за эту зиму.",
+    "zh_full": "莫斯科，谢谢你给我的这个冬天。",
+    "trap_note": "第一季收尾金句",
+    "audio": "audio/d7_thanks_moscow.mp3"
+  },
+  {
+    "id": "d7_spring",
+    "day": 7,
+    "scene": "kitchen",
+    "speaker": "anna",
+    "ru_parts": [
+      "Увидимся",
+      "весной!"
+    ],
+    "zh_parts": [
+      "我们再见",
+      "在春天"
+    ],
+    "ru_full": "Увидимся весной!",
+    "zh_full": "春天见！",
+    "trap_note": "第二季预告",
+    "audio": "audio/d7_spring.mp3"
+  }
+]
