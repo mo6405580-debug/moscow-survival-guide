@@ -353,9 +353,56 @@ function voiceBlobUrl(file){
   return url
  }catch{return dataUri}
 }
-function speakRu(txt,rate=.95){
+const VOICE_CAST={
+ anna:{rate:1.03,keepPitch:true},
+ zoya:{rate:0.86,keepPitch:false},
+ oleg:{rate:0.84,keepPitch:false},
+ ivan:{rate:0.76,keepPitch:false},
+ viktor:{rate:0.80,keepPitch:false},
+ driver:{rate:0.81,keepPitch:false},
+ clerk:{rate:1.00,keepPitch:true},
+ female:{rate:1.04,keepPitch:true},
+ male:{rate:0.85,keepPitch:false}
+}
+const TEXT_SPEAKER={}
+const NIGHT_SPEAKER={
+ shift:'anna',warn:'anna',answer:'anna',reason:'anna',photo:'anna',home:'anna',am:'anna',am2:'anna',care:'anna',great:'anna',noted:'anna',
+ serve:'clerk',taxi:'viktor',fare:'viktor',howmany:'driver',sure:'driver',
+ ticket:'zoya',after:'zoya',next:'zoya',now:'zoya',past:'zoya',ok:'zoya',
+ call:'oleg',invite:'oleg',lost:'oleg',my:'oleg',return:'oleg',
+ got:'me',who:'me',why:'me',arrived:'me',road:'me',ask:'me',here:'me',away:'me',tell:'me',one:'me',two:'me',museum:'me',remind:'me',yes:'me',no:'me',ps:'me',he:'me',your:'me',not:'me'
+}
+function registerSpeakers(){
+ for(const [id,who] of Object.entries(NIGHT_SPEAKER)){
+  if(phrases[id])TEXT_SPEAKER[phrases[id].ru.trim()]=who
+ }
+ if(typeof seasonPhrases!=='undefined'){
+  for(const p of seasonPhrases){
+   const id=p.id||''
+   let who=id.startsWith('d1_')||id.startsWith('d2_')||id.startsWith('d3_')||id.startsWith('d4_')||id.startsWith('d5_')||id.startsWith('d6_')||id.startsWith('d7_')?'':''
+   if(/d2_morning|d2_no_bread|d2_bakery|d2_sweet|d2_dream|d2_goodnight|d3_work|d3_cold_rad|d3_light_on|d4_postcard|d4_chopstick|d4_try_cn|d5_rest|d5_worry|d5_not_alone|d6_popup_open|d6_sold_out|d6_night_view|d6_next_winter|d7_one_week|d7_photo_all|d7_spring/.test(id))who='anna'
+   else if(/d2_jam|d4_yarn|d4_grandd|d4_scarf/.test(id))who='zoya'
+   else if(/d3_box_cn|d3_cat_eat|d3_warm_tea|d5_soup|d6_cheers|d7_gift_cat/.test(id))who='oleg'
+   else if(/d3_landlord|d3_chess|d3_candle|d3_rent|d5_heater/.test(id))who='ivan'
+   else if(/d6_viktor_hi|d4_camera|d4_deal|d6_jazz_pass/.test(id))who='viktor'
+   else if(/d2_bag_q|d5_dose|d5_water_warm|d7_no_problem/.test(id))who='clerk'
+   else if(/d1_hello|d2_no_bag|d2_yes_bag|d2_price|d2_cheap|d2_troika|d2_topup|d2_tasty|d3_ready|d3_no_light|d3_flash|d4_metro_busy|d4_too_much|d4_beautiful|d4_tourist|d5_fever|d5_headache|d5_cold_med|d5_cat_warm|d5_better|d5_thank_all|d6_try_latte|d6_stay|d6_partner|d6_leave_soon|d7_exam_start|d7_two_coffee|d7_see_you|d7_home_now|d7_thanks_moscow/.test(id))who='me'
+   if(who)TEXT_SPEAKER[p.ru_full.trim()]=who
+  }
+ }
+}
+function voiceProfileFor(txt,whoHint){
+ if(!Object.keys(TEXT_SPEAKER).length)registerSpeakers()
+ let who=whoHint||TEXT_SPEAKER[String(txt||'').trim()]||''
+ if(who==='me')who=typeof traveler==='function'?traveler():'female'
+ return VOICE_CAST[who]||{rate:0.96,keepPitch:true}
+}
+function speakRu(txt,rate=null,whoHint=''){
  if(muted||!txt)return
  window.Sound?.duck(2200)
+ const prof=voiceProfileFor(txt,whoHint)
+ const isSlow=typeof rate==='number'&&rate<0.8
+ const finalRate=isSlow?Math.max(0.62,prof.rate*0.74):prof.rate
  const file=findVoiceFile(txt)
  const blobUrl=file?voiceBlobUrl(file):''
  if(blobUrl){
@@ -366,19 +413,21 @@ function speakRu(txt,rate=.95){
     voicePlayer.setAttribute('playsinline','')
    }
    voicePlayer.pause()
-   voicePlayer.onerror=()=>{voicePlayer.onerror=null;speakFallback(txt,rate)}
+   voicePlayer.onerror=()=>{voicePlayer.onerror=null;speakFallback(txt,finalRate,prof)}
    voicePlayer.src=blobUrl
    voicePlayer.load()
-   voicePlayer.playbackRate=rate
+   voicePlayer.preservesPitch=prof.keepPitch
+   voicePlayer.webkitPreservesPitch=prof.keepPitch
+   voicePlayer.mozPreservesPitch=prof.keepPitch
+   voicePlayer.playbackRate=finalRate
    const p=voicePlayer.play()
-   if(p&&p.catch)p.catch(()=>speakFallback(txt,rate))
+   if(p&&p.catch)p.catch(()=>speakFallback(txt,finalRate,prof))
    return
   }catch{}
  }
- // When inlineVoice is absent (e.g. split /game/ build), invoke speechSynthesis synchronously inside click gesture!
- speakFallback(txt,rate)
+ speakFallback(txt,finalRate,prof)
 }
-function speakFallback(txt,rate=.95){
+function speakFallback(txt,rate=.95,prof=null){
  if(!('speechSynthesis' in window)){
   if(!ruVoiceWarned){ruVoiceWarned=true;hint('当前浏览器不支持俄语朗读，可对照文字或开启字幕')}
   return
@@ -388,6 +437,7 @@ function speakFallback(txt,rate=.95){
   synth.cancel()
   const u=new SpeechSynthesisUtterance(txt)
   u.lang='ru-RU';u.rate=rate
+  if(prof&&!prof.keepPitch)u.pitch=Math.max(0.65,prof.rate)
   const voices=synth.getVoices?.()||[]
   const ruVoice=voices.find(v=>/^ru\b/i.test(v.lang))
   if(ruVoice)u.voice=ruVoice
