@@ -69,21 +69,27 @@ function selectTraveler(back){
   btn('返回',back)
 }
 const loops={airport:'snow',courtyard:'snow',market:'snow',metro:'metro',cellar:'snow',stall:'snow',sparrow:'snow',flea:'snow'}
+const ambiencePool={}
 let ambience=null, ambienceId='', audioEnabled=false
+function getAmbience(id){
+  if(!id)return null
+  if(!ambiencePool[id]){
+    const a=new Audio(asset('audio',id))
+    a.loop=true
+    a.volume=.17
+    ambiencePool[id]=a
+  }
+  return ambiencePool[id]
+}
 function chooseAmbience(id){
   if(ambienceId!==id){
     if(ambience)ambience.pause()
     ambienceId=id
-    ambience=null
+    ambience=getAmbience(id)
   }
-  if(!audioEnabled || muted || document.hidden || !id){
+  if(!audioEnabled || muted || document.hidden || !ambience){
     ambience?.pause()
     return
-  }
-  if(!ambience){
-    ambience=new Audio(asset('audio',id))
-    ambience.loop=true
-    ambience.volume=.17
   }
   if(ambience.paused)ambience.play().catch(()=>{})
 }

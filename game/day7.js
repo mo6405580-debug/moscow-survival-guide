@@ -497,6 +497,17 @@
     a.download='莫斯科生存周报-'+two(id)+'-'+W.titles[id]+'.png'
   }
 
+  function ensureReportArt() {
+    if(typeof reportArt!=='undefined' || location.protocol!=='file:')return Promise.resolve()
+    return new Promise(resolve=>{
+      const sc=document.createElement('script')
+      sc.src='report-art.js'
+      sc.onload=()=>resolve()
+      sc.onerror=()=>resolve()
+      document.head.append(sc)
+    })
+  }
+
   function weekReport(id) {
     const {scene,text,photo}=endingStory(id)
     const face=traveler()+(id<4?'-cold':'-happy')
@@ -507,8 +518,8 @@
     const [name,pic]=id>=5?pickedNote():[]
     const company=id===10 ? notes().filter(([who])=>who!==name).map(([,pic])=>pic) :
       id===7&&name!=='小橘'?['cat-box']:[]
-    Promise.all([readImage('scenes',photo),readImage('portraits',face),
-      pic?readImage('portraits',pic):null,...company.map(p=>readImage('portraits',p))]).then(([picture,portrait,guest,...others])=>{
+    ensureReportArt().then(()=>Promise.all([readImage('scenes',photo),readImage('portraits',face),
+      pic?readImage('portraits',pic):null,...company.map(p=>readImage('portraits',p))])).then(([picture,portrait,guest,...others])=>{
       if(closed || !block.isConnected)return
       const src=newspaper(id,picture,portrait,guest,others)
       block.replaceChildren()
@@ -516,10 +527,13 @@
         dialog=elem(document.body,'dialog','d7-enlarged','')
         dialog.setAttribute('aria-label','莫斯科生存周报')
         const frame=elem(dialog,'div','d7-print','')
-        frame.append(image.cloneNode())
+        const bigImg=image.cloneNode()
+        bigImg.style.cssText='user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default'
+        frame.append(bigImg)
         const controls=elem(frame,'div','d7-row','')
         downloadLink(controls,src,id)
         const back=elem(controls,'button','','返回',()=>dialog.close())
+        elem(frame,'small','','手机端可长按上方周报图片直接保存到相册')
         back.autofocus=true
         dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
         dialog.onkeydown=e=>{if(e.key==='Escape')e.stopPropagation()}
@@ -530,6 +544,7 @@
       const image=new Image()
       image.src=src
       image.alt='莫斯科生存周报 · '+W.titles[id]
+      image.style.cssText='user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default'
       enlarge.append(image)
       const info=elem(block,'div','d7-info','<b>莫斯科生存周报</b><small>第 '+two(s.day||1)+' 天　·　'+W.words()+' 词<br>'+s.money+' ₽　·　'+achUnlocked.length+' 枚徽章</small>')
       downloadLink(info,src,id)

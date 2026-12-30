@@ -138,7 +138,7 @@ const W={
   return weekRu(id)
  },
  words:()=>wordSet().size,
- onLeave:fn=>weekLeaving.push(fn), exportArt:(type,id)=>reportArt[artFile(type,id)],
+ onLeave:fn=>weekLeaving.push(fn), exportArt:(type,id)=>typeof reportArt!=='undefined'?reportArt[artFile(type,id)]:undefined,
  gallery:weekGallery, restart(){
   popup('重新启程？','当前自动存档会被替换。手动存档、结局和成就会保留。')
   btn('从机场重新出发',reset,'',true,pop)

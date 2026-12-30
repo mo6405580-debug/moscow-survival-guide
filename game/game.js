@@ -314,9 +314,24 @@ function beep(h,d=.07,v=.022,type='triangle'){
 function step(){beep(105+Math.random()*45,.06,.028)}
 function sfxKnock(){beep(120,.08,.06,'sine');setTimeout(()=>beep(115,.08,.055,'sine'),160)}
 function sfxCard(ok){if(ok){beep(880,.08,.03);setTimeout(()=>beep(1180,.1,.03),90)}else{beep(220,.12,.04,'sawtooth');setTimeout(()=>beep(180,.14,.04,'sawtooth'),130)}}
+let ruVoiceWarned=false
 function speakRu(txt,rate=.92){
- if(muted||!('speechSynthesis' in window))return
- try{window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(txt);u.lang='ru-RU';u.rate=rate;window.speechSynthesis.speak(u)}catch{}
+ if(muted)return
+ if(!('speechSynthesis' in window)){
+  if(!ruVoiceWarned){ruVoiceWarned=true;hint('当前浏览器不支持俄语朗读，可对照文字或开启字幕')}
+  return
+ }
+ try{
+  const synth=window.speechSynthesis
+  synth.cancel()
+  const u=new SpeechSynthesisUtterance(txt)
+  u.lang='ru-RU';u.rate=rate
+  const voices=synth.getVoices?.()||[]
+  const ruVoice=voices.find(v=>/^ru\b/i.test(v.lang))
+  if(ruVoice)u.voice=ruVoice
+  u.onerror=()=>{if(!ruVoiceWarned){ruVoiceWarned=true;hint('当前设备缺少俄语语音包，可对照文字或开启字幕')}}
+  synth.speak(u)
+ }catch{}
 }
 const time=(dt=0)=>{let n=(s.w?s.w.minutes:1367+s.min)+dt;return (!s.w&&n>=1440&&s.day!==2?'次日 ':'')+String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function log(label,dt=0,fee=0,foodDelta=null){
