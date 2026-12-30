@@ -1,39 +1,49 @@
-// Season 1 Soundscape Engine: 7-surface footsteps, suitcase roll, dynamic ambience details, 5 mood BGMs, and voice ducking.
+// Clean, restrained Season 1 Soundscape Engine:
+// - Throttled human-pace footsteps (min 310ms/step, never rapid-fire)
+// - 7 distinct, crisp, low-fatigue surface textures (no muddy low-end hum)
+// - Gentle procedural mood BGM (ducked during Russian voice)
+// - Clean event SFX (doorbell, shutter, chess, box shake, cat purr)
 ;(() => {
-  let ctx = null, noiseBuf = null, bgmGain = null, ambGain = null, sfxGain = null
+  let ctx = null, noiseBuf = null, bgmGain = null, sfxGain = null
   let currentScene = 'airport', currentMood = '', bgmTimer = null, detailTimer = null
-  let chordStep = 0, stepCounter = 0, duckTimer = null
-  let bgmMuted = false, sfxMuted = false
+  let chordStep = 0, stepCounter = 0, lastStepMs = 0, duckTimer = null
+  let bgmMuted = false
 
   try {
     const pref = JSON.parse(localStorage.getItem('m17.sound.pref') || '{}')
     if (pref.bgmMuted) bgmMuted = true
-    if (pref.sfxMuted) sfxMuted = true
   } catch {}
 
   function savePref() {
-    try { localStorage.setItem('m17.sound.pref', JSON.stringify({ bgmMuted, sfxMuted })) } catch {}
+    try { localStorage.setItem('m17.sound.pref', JSON.stringify({ bgmMuted })) } catch {}
+  }
+
+  function isAllMuted() {
+    return typeof muted !== 'undefined' && muted
   }
 
   function ensure() {
-    if (typeof muted !== 'undefined' && muted) return null
+    if (isAllMuted()) return null
     if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
       const AC = window.AudioContext || window.webkitAudioContext
       ctx = new AC()
-      bgmGain = ctx.createGain(); bgmGain.gain.value = bgmMuted ? 0 : 0.16; bgmGain.connect(ctx.destination)
-      ambGain = ctx.createGain(); ambGain.gain.value = sfxMuted ? 0 : 0.22; ambGain.connect(ctx.destination)
-      sfxGain = ctx.createGain(); sfxGain.gain.value = sfxMuted ? 0 : 0.45; sfxGain.connect(ctx.destination)
-      // Pre-build 2s pink-ish noise buffer for snow, slush, steam, wind
-      const len = ctx.sampleRate * 2
+      bgmGain = ctx.createGain()
+      bgmGain.gain.value = bgmMuted ? 0 : 0.06
+      bgmGain.connect(ctx.destination)
+
+      sfxGain = ctx.createGain()
+      sfxGain.gain.value = 0.28
+      sfxGain.connect(ctx.destination)
+
+      // 1.5s soft filtered white/pink noise buffer for delicate snow & brush sounds
+      const len = Math.floor(ctx.sampleRate * 1.5)
       noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate)
       const data = noiseBuf.getChannelData(0)
-      let b0 = 0, b1 = 0, b2 = 0
+      let prev = 0
       for (let i = 0; i < len; i++) {
-        const white = Math.random() * 2 - 1
-        b0 = 0.997 * b0 + white * 0.029
-        b1 = 0.985 * b1 + white * 0.032
-        b2 = 0.950 * b2 + white * 0.048
-        data[i] = (b0 + b1 + b2 + white * 0.18) * 0.65
+        const w = Math.random() * 2 - 1
+        prev = 0.7 * prev + 0.3 * w
+        data[i] = prev
       }
     }
     if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {})
@@ -70,10 +80,10 @@
     flt.Q.setValueAtTime(q, t)
     const g = c.createGain()
     g.gain.setValueAtTime(0.0001, t)
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + Math.min(0.018, dur * 0.25))
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + Math.min(0.012, dur * 0.25))
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
     src.connect(flt); flt.connect(g); g.connect(dest || sfxGain)
-    src.start(t, Math.random() * 1.2, dur + 0.02)
+    src.start(t, Math.random() * 0.9, dur + 0.02)
   }
 
   function playTone(freq, dur, vol, type = 'sine', dest = null, delay = 0, endFreq = null) {
@@ -86,97 +96,74 @@
     o.frequency.setValueAtTime(freq, t)
     if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur)
     g.gain.setValueAtTime(0.0001, t)
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + Math.min(0.02, dur * 0.2))
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + Math.min(0.015, dur * 0.2))
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
     o.connect(g); g.connect(dest || sfxGain)
     o.start(t); o.stop(t + dur + 0.02)
   }
 
-  // 1. 7-surface footsteps + suitcase wheel + cold hunger weight
+  // Human-paced footsteps (throttled to >= 310ms so it NEVER buzzes like a tractor)
   function footstep() {
-    if ((typeof muted !== 'undefined' && muted) || sfxMuted) return
+    if (isAllMuted()) return
+    const now = performance.now()
+    const coldSlow = typeof s !== 'undefined' && s.food <= 25
+    const minGap = coldSlow ? 390 : 310
+    if (now - lastStepMs < minGap) return
+    lastStepMs = now
+
     const c = ensure()
     if (!c) return
     stepCounter++
     const sceneId = document.getElementById('bg')?.dataset.scene || currentScene || 'airport'
     const surf = surfaceOf(sceneId)
-    const coldSlow = typeof s !== 'undefined' && s.food <= 25
-    const pitch = (0.92 + Math.random() * 0.16) * (coldSlow ? 0.88 : 1)
-    const vol = coldSlow ? 0.22 : 0.18
+    const pitch = (0.94 + Math.random() * 0.12) * (coldSlow ? 0.9 : 1)
 
     if (surf === 'snow_deep') {
-      // Crisp double-crunch of winter boot in -20°C dry snow
-      playNoise(1850 * pitch, 2.2, 0.075, vol * 1.15, sfxGain, 0)
-      playNoise(2900 * pitch, 3.0, 0.065, vol * 0.85, sfxGain, 0.028)
-      playTone(95 * pitch, 0.055, vol * 0.55, 'sine', sfxGain, 0, 52)
+      // Soft, crisp high-frequency snow crunch (no muddy bass)
+      playNoise(2600 * pitch, 2.4, 0.055, 0.14, sfxGain, 0)
+      playNoise(3800 * pitch, 3.0, 0.04, 0.09, sfxGain, 0.022)
     } else if (surf === 'snow_slush') {
-      playNoise(1200 * pitch, 1.4, 0.09, vol * 0.95, sfxGain, 0)
-      playNoise(2200 * pitch, 2.0, 0.07, vol * 0.5, sfxGain, 0.02)
+      playNoise(1800 * pitch, 1.8, 0.06, 0.12, sfxGain, 0)
     } else if (surf === 'tile_shop') {
-      playTone(320 * pitch, 0.032, vol * 0.55, 'triangle', sfxGain, 0, 140)
-      playNoise(2600 * pitch, 4.0, 0.025, vol * 0.45, sfxGain, 0)
+      // Crisp, light indoor shop tile tap
+      playTone(460 * pitch, 0.026, 0.09, 'triangle', sfxGain, 0, 220)
+      playNoise(3200 * pitch, 4.5, 0.018, 0.06, sfxGain, 0)
     } else if (surf === 'marble_echo') {
-      playTone(380 * pitch, 0.035, vol * 0.55, 'triangle', sfxGain, 0, 170)
-      playNoise(3100 * pitch, 4.5, 0.028, vol * 0.45, sfxGain, 0)
-      // Hall echo
-      playTone(350 * pitch, 0.04, vol * 0.2, 'triangle', sfxGain, 0.08, 160)
-      playNoise(2400 * pitch, 3.0, 0.035, vol * 0.16, sfxGain, 0.085)
+      playTone(520 * pitch, 0.028, 0.09, 'triangle', sfxGain, 0, 240)
+      playTone(480 * pitch, 0.03, 0.035, 'triangle', sfxGain, 0.075, 220)
     } else if (surf === 'concrete_hall') {
-      playTone(230 * pitch, 0.042, vol * 0.6, 'triangle', sfxGain, 0, 110)
-      playNoise(1500 * pitch, 2.5, 0.03, vol * 0.35, sfxGain, 0)
-      playTone(210 * pitch, 0.038, vol * 0.22, 'triangle', sfxGain, 0.06, 100)
+      playTone(300 * pitch, 0.032, 0.095, 'triangle', sfxGain, 0, 150)
+      playTone(270 * pitch, 0.028, 0.032, 'triangle', sfxGain, 0.055, 140)
     } else if (surf === 'bus_rubber') {
-      playTone(115 * pitch, 0.06, vol * 0.65, 'sine', sfxGain, 0, 62)
-      playNoise(580 * pitch, 1.5, 0.045, vol * 0.3, sfxGain, 0)
+      playTone(170 * pitch, 0.038, 0.09, 'sine', sfxGain, 0, 95)
     } else {
-      // wood_creak: warm wooden floorboard + occasional subtle creak
-      playTone(145 * pitch, 0.055, vol * 0.65, 'sine', sfxGain, 0, 72)
-      playNoise(900 * pitch, 2.0, 0.03, vol * 0.25, sfxGain, 0)
-      if (stepCounter % 5 === 0) {
-        playTone(420 * pitch, 0.09, vol * 0.16, 'sawtooth', sfxGain, 0.02, 310)
+      // Warm wooden floorboard tap
+      playTone(210 * pitch, 0.036, 0.10, 'sine', sfxGain, 0, 110)
+      if (stepCounter % 6 === 0) {
+        playTone(480 * pitch, 0.065, 0.03, 'triangle', sfxGain, 0.015, 360)
       }
-    }
-
-    // Suitcase rolling wheel subtle overlay during Night 1 before entering Room 42
-    if (typeof s !== 'undefined' && !s.w && s.day !== 2 && s.scene < 5 && stepCounter % 2 === 0) {
-      playNoise(680 * pitch, 2.8, 0.08, 0.065, sfxGain, 0.04)
     }
   }
 
-  // 2. Dynamic scene detail sounds (airport chime, bus air brake, blackout wind gust, vinyl crackle)
+  // Subtle occasional environmental accents (never muddy, never overlaps with footsteps)
   function scheduleDetail() {
     clearTimeout(detailTimer)
     detailTimer = setTimeout(() => {
-      if (!document.hidden && !(typeof muted !== 'undefined' && muted) && !sfxMuted && ctx && ctx.state === 'running') {
+      if (!document.hidden && !isAllMuted() && ctx && ctx.state === 'running') {
         if (currentScene === 'airport') {
-          // Distant Sheremetyevo PA 3-note chime + soft crowd murmur
-          playTone(587.3, 0.45, 0.045, 'sine', ambGain, 0)
-          playTone(739.9, 0.45, 0.045, 'sine', ambGain, 0.24)
-          playTone(880.0, 0.75, 0.05, 'sine', ambGain, 0.48)
-          playNoise(420, 1.2, 1.6, 0.055, ambGain, 0.1, 'bandpass')
-        } else if (currentScene === 'bus') {
-          // Bus pneumatic air brake hiss
-          playNoise(1600, 1.8, 0.45, 0.07, ambGain, 0, 'highpass')
-        } else if (currentScene === 'blackout') {
-          // Fierce blizzard gust rattling the window
-          playNoise(520, 2.4, 1.5, 0.14, ambGain, 0, 'bandpass')
-        } else if (['store', 'grocery', 'pharmacy'].includes(currentScene)) {
-          // Faint distant cashier beep
-          playTone(1760, 0.07, 0.025, 'sine', ambGain, 0)
+          // Very soft distant airport PA 3-note chime
+          playTone(587.3, 0.4, 0.035, 'sine', sfxGain, 0)
+          playTone(739.9, 0.4, 0.035, 'sine', sfxGain, 0.22)
+          playTone(880.0, 0.65, 0.04, 'sine', sfxGain, 0.44)
         } else if (currentScene === 'jazz') {
-          // Subtle glass clink
-          playTone(2350, 0.12, 0.025, 'sine', ambGain, 0)
-          playTone(2820, 0.09, 0.018, 'sine', ambGain, 0.05)
-        } else if (['market', 'flea', 'stall'].includes(currentScene)) {
-          // Bustling outdoor crowd murmur puff
-          playNoise(650, 1.4, 1.2, 0.06, ambGain, 0, 'bandpass')
+          playTone(2400, 0.1, 0.025, 'sine', sfxGain, 0)
         }
       }
       scheduleDetail()
-    }, 15000 + Math.random() * 14000)
+    }, 24000 + Math.random() * 16000)
   }
 
-  // 3. 5 Procedural Moscow Mood BGMs (ultra-gentle Rhodes / music box / jazz chords)
+  // Ultra-gentle Moscow winter chords
   const PROGRESSIONS = {
     cold:   [[220, 261.6, 329.6, 493.9], [174.6, 220, 261.6, 329.6], [146.8, 220, 261.6, 329.6], [164.8, 246.9, 293.7, 329.6]],
     warm:   [[261.6, 329.6, 392.0, 493.9], [220, 261.6, 329.6, 392.0], [174.6, 220, 261.6, 329.6], [196.0, 246.9, 329.6, 392.0]],
@@ -187,39 +174,40 @@
 
   function tickBgm() {
     clearTimeout(bgmTimer)
-    const interval = currentMood === 'lively' ? 2400 : currentMood === 'starry' ? 4200 : 3400
+    const interval = currentMood === 'lively' ? 2800 : currentMood === 'starry' ? 4400 : 3800
     bgmTimer = setTimeout(() => {
-      if (!document.hidden && !(typeof muted !== 'undefined' && muted) && !bgmMuted && ctx && ctx.state === 'running' && currentMood) {
+      if (!document.hidden && !isAllMuted() && !bgmMuted && ctx && ctx.state === 'running' && currentMood) {
         const prog = PROGRESSIONS[currentMood] || PROGRESSIONS.cold
         const chord = prog[chordStep % prog.length]
         chordStep++
-        const wave = currentMood === 'jazz' ? 'triangle' : 'sine'
         chord.forEach((freq, idx) => {
-          playTone(freq, interval / 1000 * 1.15, 0.032 / Math.sqrt(idx + 1), wave, bgmGain, idx * 0.08)
+          playTone(freq, interval / 1000 * 1.1, 0.025 / Math.sqrt(idx + 1), 'sine', bgmGain, idx * 0.09)
         })
       }
       tickBgm()
     }, interval)
   }
 
-  // 4. Ducking when Russian voice plays
-  function duck(ms = 2400) {
-    if (!ctx || !bgmGain || !ambGain) return
+  function syncMute() {
+    if (!ctx) return
     const t = ctx.currentTime
-    if (!bgmMuted) bgmGain.gain.setTargetAtTime(0.04, t, 0.08)
-    if (!sfxMuted) ambGain.gain.setTargetAtTime(0.06, t, 0.08)
-    if (typeof ambience !== 'undefined' && ambience) ambience.volume = 0.05
+    const off = isAllMuted()
+    if (bgmGain) bgmGain.gain.setTargetAtTime(off || bgmMuted ? 0 : 0.06, t, 0.04)
+    if (sfxGain) sfxGain.gain.setTargetAtTime(off ? 0 : 0.28, t, 0.04)
+  }
+
+  function duck(ms = 2200) {
+    if (!ctx || !bgmGain || isAllMuted() || bgmMuted) return
+    const t = ctx.currentTime
+    bgmGain.gain.setTargetAtTime(0.015, t, 0.06)
     clearTimeout(duckTimer)
     duckTimer = setTimeout(() => {
-      if (!ctx) return
-      const now = ctx.currentTime
-      if (!bgmMuted) bgmGain.gain.setTargetAtTime(0.16, now, 0.25)
-      if (!sfxMuted) ambGain.gain.setTargetAtTime(0.22, now, 0.25)
-      if (typeof ambience !== 'undefined' && ambience) ambience.volume = 0.17
+      if (ctx && bgmGain && !isAllMuted() && !bgmMuted) {
+        bgmGain.gain.setTargetAtTime(0.06, ctx.currentTime, 0.2)
+      }
     }, ms)
   }
 
-  // 5. Scene switch + Event SFX
   function setScene(sceneId) {
     if (!sceneId) return
     const prev = currentScene
@@ -237,46 +225,39 @@
   }
 
   function sfxBell() {
-    if ((typeof muted !== 'undefined' && muted) || sfxMuted) return
-    playTone(1318.5, 0.35, 0.12, 'sine', sfxGain, 0)
-    playTone(1568.0, 0.45, 0.10, 'sine', sfxGain, 0.09)
+    if (isAllMuted()) return
+    playTone(1318.5, 0.28, 0.09, 'sine', sfxGain, 0)
+    playTone(1568.0, 0.36, 0.075, 'sine', sfxGain, 0.08)
   }
   function sfxShutter() {
-    if ((typeof muted !== 'undefined' && muted) || sfxMuted) return
-    playNoise(3400, 3.0, 0.04, 0.28, sfxGain, 0)
-    playNoise(2200, 2.5, 0.05, 0.20, sfxGain, 0.055)
+    if (isAllMuted()) return
+    playNoise(3400, 3.0, 0.035, 0.18, sfxGain, 0)
+    playNoise(2200, 2.5, 0.04, 0.12, sfxGain, 0.05)
   }
   function sfxBoxShake() {
-    if ((typeof muted !== 'undefined' && muted) || sfxMuted) return
-    playNoise(420, 1.5, 0.22, 0.24, sfxGain, 0)
-    playNoise(360, 1.6, 0.18, 0.20, sfxGain, 0.16)
+    if (isAllMuted()) return
+    playNoise(520, 1.8, 0.16, 0.16, sfxGain, 0)
+    playNoise(420, 1.8, 0.14, 0.12, sfxGain, 0.14)
   }
   function sfxChess() {
-    if ((typeof muted !== 'undefined' && muted) || sfxMuted) return
-    playTone(260, 0.05, 0.22, 'triangle', sfxGain, 0, 130)
-    playNoise(1800, 3.5, 0.03, 0.15, sfxGain, 0)
+    if (isAllMuted()) return
+    playTone(280, 0.04, 0.14, 'triangle', sfxGain, 0, 140)
   }
   function sfxPurr() {
-    if ((typeof muted !== 'undefined' && muted) || sfxMuted) return
-    for (let i = 0; i < 4; i++) playTone(56 + (i % 2) * 8, 0.14, 0.14, 'triangle', sfxGain, i * 0.14)
+    if (isAllMuted()) return
+    for (let i = 0; i < 3; i++) playTone(68 + (i % 2) * 6, 0.12, 0.08, 'sine', sfxGain, i * 0.13)
   }
 
   function toggleBgm() {
     bgmMuted = !bgmMuted
     savePref()
-    if (bgmGain && ctx) bgmGain.gain.setTargetAtTime(bgmMuted ? 0 : 0.16, ctx.currentTime, 0.05)
+    syncMute()
     return bgmMuted
-  }
-  function toggleSfx() {
-    sfxMuted = !sfxMuted
-    savePref()
-    if (ambGain && ctx) ambGain.gain.setTargetAtTime(sfxMuted ? 0 : 0.22, ctx.currentTime, 0.05)
-    if (sfxGain && ctx) sfxGain.gain.setTargetAtTime(sfxMuted ? 0 : 0.45, ctx.currentTime, 0.05)
-    return sfxMuted
   }
 
   document.addEventListener('pointerdown', () => {
     ensure()
+    syncMute()
     if (!bgmTimer) tickBgm()
     if (!detailTimer) scheduleDetail()
   }, { passive: true })
@@ -285,14 +266,13 @@
     step: footstep,
     setScene,
     duck,
+    syncMute,
     bell: sfxBell,
     shutter: sfxShutter,
     boxShake: sfxBoxShake,
     chess: sfxChess,
     purr: sfxPurr,
     toggleBgm,
-    toggleSfx,
-    isBgmMuted: () => bgmMuted,
-    isSfxMuted: () => sfxMuted
+    isBgmMuted: () => bgmMuted
   }
 })()

@@ -76,7 +76,7 @@ function getAmbience(id){
   if(!ambiencePool[id]){
     const a=new Audio(asset('audio',id))
     a.loop=true
-    a.volume=.17
+    a.volume=.10
     ambiencePool[id]=a
   }
   return ambiencePool[id]

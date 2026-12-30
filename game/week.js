@@ -235,7 +235,7 @@ function weekMenu(){
   btn('首夜图鉴与成就徽章',openGallery)
  }
  btn(muted?'开启声音与朗读':'关闭声音与朗读',()=>{
-  muted=!muted;chooseAmbience(ambienceId)
+  muted=!muted;chooseAmbience(ambienceId);window.Sound?.syncMute()
   if(muted)window.speechSynthesis?.cancel()
   weekMenu()
  })

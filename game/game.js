@@ -319,7 +319,7 @@ function beep(h,d=.07,v=.022,type='triangle'){
 function step(){if(window.Sound)Sound.step();else beep(105+Math.random()*45,.06,.028)}
 function sfxKnock(){beep(120,.08,.06,'sine');setTimeout(()=>beep(115,.08,.055,'sine'),160)}
 function sfxCard(ok){if(ok){beep(880,.08,.03);setTimeout(()=>beep(1180,.1,.03),90)}else{beep(220,.12,.04,'sawtooth');setTimeout(()=>beep(180,.14,.04,'sawtooth'),130)}}
-let ruVoiceWarned=false, voicePlayer=null
+let ruVoiceWarned=false, voicePlayer=null, voiceBlobCache={}
 function findVoiceFile(txt){
  if(typeof voiceMap==='undefined'||!txt)return ''
  const clean=String(txt).trim()
@@ -328,23 +328,41 @@ function findVoiceFile(txt){
  if(voiceMap[stripped])return voiceMap[stripped]
  return ''
 }
+function voiceBlobUrl(file){
+ if(voiceBlobCache[file])return voiceBlobCache[file]
+ const dataUri=typeof inlineVoice!=='undefined'&&inlineVoice[file]
+ if(!dataUri)return ''
+ try{
+  const b64=dataUri.split(',')[1], bin=atob(b64), arr=new Uint8Array(bin.length)
+  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i)
+  const url=URL.createObjectURL(new Blob([arr],{type:'audio/mp4'}))
+  voiceBlobCache[file]=url
+  return url
+ }catch{return dataUri}
+}
 function speakRu(txt,rate=.95){
  if(muted||!txt)return
- window.Sound?.duck(2400)
+ window.Sound?.duck(2200)
  const file=findVoiceFile(txt)
- if(file){
+ const blobUrl=file?voiceBlobUrl(file):''
+ if(blobUrl){
   try{
    if('speechSynthesis' in window)window.speechSynthesis.cancel()
-   const src=typeof inlineVoice!=='undefined'&&inlineVoice[file]?inlineVoice[file]:'../assets/voice/'+file
-   if(!voicePlayer)voicePlayer=new Audio()
+   if(!voicePlayer){
+    voicePlayer=new Audio()
+    voicePlayer.setAttribute('playsinline','')
+   }
    voicePlayer.pause()
    voicePlayer.onerror=()=>{voicePlayer.onerror=null;speakFallback(txt,rate)}
-   voicePlayer.src=src
+   voicePlayer.src=blobUrl
+   voicePlayer.load()
    voicePlayer.playbackRate=rate
-   voicePlayer.play().catch(()=>speakFallback(txt,rate))
+   const p=voicePlayer.play()
+   if(p&&p.catch)p.catch(()=>speakFallback(txt,rate))
    return
   }catch{}
  }
+ // When inlineVoice is absent (e.g. split /game/ build), invoke speechSynthesis synchronously inside click gesture!
  speakFallback(txt,rate)
 }
 function speakFallback(txt,rate=.95){
@@ -569,7 +587,7 @@ function bag(){
 function ledger(){show('本周收支与足迹','出发 5000 ₽　·　剩余 '+s.money+' ₽\n翻译共花 '+s.spend+' ₽，券余额 '+s.credit+' ₽。\n\n'+s.log.map(a=>a.join('　')).join('\n'));btn(s.end&&!s.w?'返回首夜结局':'收好',closePanel,'',!!s.end)}
 function menu(){if(s.w)return weekMenu();show((s.day===2?'第二天':'第一夜')+'　·　冬日篇',$('save').textContent+'\n'+historyEnds.join('　'))
  travelerSwitch(menu)
- btn('继续',s.day===2?()=>restoreDay2(true):closePanel,'',true);btn('手动存档 / 读档（3 槽位）',openSlots,'保存在本机浏览器',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn(muted?'总声音：已关闭':'总声音：已开启',()=>{muted=!muted;chooseAmbience(ambienceId);if(muted&&'speechSynthesis' in window)window.speechSynthesis.cancel();menu()});if(window.Sound)btn(Sound.isBgmMuted()?'氛围 BGM：已关闭':'氛围 BGM：已开启',()=>{Sound.toggleBgm();menu()});if(s.day===2)btn('俄语手记',book);else btn('玩法和目标',mission);btn('本局收支',ledger)
+ btn('继续',s.day===2?()=>restoreDay2(true):closePanel,'',true);btn('手动存档 / 读档（3 槽位）',openSlots,'保存在本机浏览器',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn(muted?'总声音：已关闭':'总声音：已开启',()=>{muted=!muted;chooseAmbience(ambienceId);window.Sound?.syncMute();if(muted){voicePlayer?.pause();if('speechSynthesis' in window)window.speechSynthesis.cancel()}menu()});if(window.Sound)btn(Sound.isBgmMuted()?'氛围 BGM：已关闭':'氛围 BGM：已开启',()=>{Sound.toggleBgm();menu()});if(s.day===2)btn('俄语手记',book);else btn('玩法和目标',mission);btn('本局收支',ledger)
  btn('第一季结局 · '+seasonEnds.length+' / 12',W.gallery)
  if(s.day===2)btn('去机场提前回国',earlyFlight)
  if(s.day!==2)btn('直接试玩第 02 天（星期六）',()=>startDay2(true),'预设送票、摸猫和市场邀约 · 余额 4,700 ₽')
