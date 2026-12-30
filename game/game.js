@@ -280,6 +280,7 @@ function openSlots(){
  btn('返回菜单',menu)
 }
 function openGallery(tab='ends'){
+ if(typeof tab!=='string')tab='ends'
  show('🏆 成就与结局图鉴','首夜结局 <b>'+historyEnds.length+' / '+titles.length+'</b>　·　成就徽章 <b>'+achUnlocked.length+' / '+ACH_LIST.length+'</b>（重开不清空）')
  let tabs=elem(panel,'div','ui-tabs','')
  elem(tabs,'button',tab==='ends'?'on':'','首夜结局 ('+historyEnds.length+'/'+titles.length+')',()=>openGallery('ends'))
@@ -336,12 +337,16 @@ function speakRu(txt,rate=.95){
    const src=typeof inlineVoice!=='undefined'&&inlineVoice[file]?inlineVoice[file]:'../assets/voice/'+file
    if(!voicePlayer)voicePlayer=new Audio()
    voicePlayer.pause()
+   voicePlayer.onerror=()=>{voicePlayer.onerror=null;speakFallback(txt,rate)}
    voicePlayer.src=src
    voicePlayer.playbackRate=rate
-   voicePlayer.play().catch(()=>{})
+   voicePlayer.play().catch(()=>speakFallback(txt,rate))
    return
   }catch{}
  }
+ speakFallback(txt,rate)
+}
+function speakFallback(txt,rate=.95){
  if(!('speechSynthesis' in window)){
   if(!ruVoiceWarned){ruVoiceWarned=true;hint('当前浏览器不支持俄语朗读，可对照文字或开启字幕')}
   return
@@ -519,6 +524,7 @@ const RU_ALPHA=[
  ['Ээ','e'],['Юю','yu'],['Яя','ya']
 ]
 function book(tab='notes'){
+ if(typeof tab!=='string')tab='notes'
  if(s.w?.flags.examActive)return examLock()
  show('纸质手记','已收录 <b>'+s.entries.length+'</b> 条俄语笔记 · 随时可点右侧播放原速或慢速。')
  let tabs=elem(panel,'div','ui-tabs','')
