@@ -551,34 +551,49 @@ function line(id,fn,cost='',send=false){
 }
 function translate(id,index=-1,back=hidePop){
  if(s.w?.flags.examActive)return examLock()
- let p=phrases[id],w=p.parts[index],done=known(id),seen=p.parts.filter(q=>s.words[q.k]).length
- let cost=done||w&&s.words[w.k]?0:w?20:Math.max(0,60-20*seen)
- let coupon=Math.min(cost,s.credit),fee=cost-coupon
- popup('翻译器　·　'+s.bat+'%','点词组或整句查义，上方可免费听俄语发音。',back)
- let sp=elem(pop,'div','tts-bar','');elem(sp,'button','',icon('play')+' 朗读俄语',()=>speakRu(w?w.r:p.ru,.95));elem(sp,'button','','🐢 慢速 0.7×',()=>speakRu(w?w.r:p.ru,.68))
- let box=elem(pop,'div','chips','')
- p.parts.forEach((q,i)=>elem(box,'button',(i===index?'sel':'')+(done||s.words[q.k]?' learned':''),q.r,()=>translate(id,i===index?-1:i,back)))
- if(w)btn('切回整句',()=>translate(id,-1,back),'',false,pop)
+ let p=phrases[id], multi=p.parts.length>1
+ if(!multi)index=0
+ let w=multi?p.parts[index]:p.parts[0]
+ let isWord=multi?!!w:true
+ let done=known(id), seen=p.parts.filter(q=>s.words[q.k]).length
+ let already=done||(isWord&&w&&s.words[w.k])
+ let cost=already?0:isWord?20:Math.max(0,60-20*seen)
+ let coupon=Math.min(cost,s.credit), fee=cost-coupon
+ popup('手机翻译器　·　🔋 '+s.bat+'%','',back)
+ let targetRu=isWord&&w?w.r:p.ru
+ let srcBox=elem(pop,'div','trans-src','')
+ elem(srcBox,'div','trans-tag',!multi?'单词翻译':(w?'已选单词（更省钱）':'整句翻译'))
+ elem(srcBox,'div','ru-main',targetRu)
+ let sp=elem(pop,'div','tts-bar','');elem(sp,'button','',icon('play')+' 朗读',()=>speakRu(targetRu,.95));elem(sp,'button','','🐢 慢速 0.7×',()=>speakRu(targetRu,.68))
+ if(multi){
+  elem(pop,'div','trans-sub','点某个词只查单词（20 ₽），再点取消查整句：')
+  let box=elem(pop,'div','chips','')
+  p.parts.forEach((q,i)=>elem(box,'button',(i===index?'sel':'')+(done||s.words[q.k]?' learned':''),q.r,()=>translate(id,i===index?-1:i,back)))
+ }
  if(cost===0){
- elem(pop,'div','meaning',w?w.z:p.zh)
- para('已经记录 · 本次免费',pop)
+  elem(pop,'div','meaning',isWord&&w?w.z:p.zh)
+  elem(pop,'div','trans-cost','<span>✓ 已收录进手记</span><small>本次查看免费</small>')
  }else{
- let low=!s.bat||s.money-fee<(!s.w&&s.scene<2?150:0)
- elem(pop,'div','cost-box',(w?'查词':'整句')+' '+cost+' ₽　·　抵券 '+coupon+' ₽<br>实付 <b>'+fee+' ₽</b>　·　电量 −1%<br>剩余 '+(s.money-fee)+' ₽　·　余券 '+(s.credit-coupon)+' ₽')
- btn(!s.bat?'手机没电了':low?(s.w?'卢布不够':'留够车费再查'):'确认查询',low?null:()=>{
- s.credit-=coupon;s.spend+=fee;s.money-=fee;s.bat--
- if(w){s.words[w.k]=[w.r,w.z];s.entries.push([w.r,w.z]);if(seen+1>=3&&!known(id)){s.full[id]=true;s.entries.push([p.ru,p.zh])}}
- else{s.full[id]=true;s.entries.push([p.ru,p.zh])}
- if(known(id)&&!s.full[id])s.full[id]=true
- if(id==='warn')s.looked=true
- if(id==='d2_no_bread'&&s.d2&&known(id))s.d2.noBreadRead=true
- if(['center','airport','station','mus','park','post','next','after','now'].includes(id))s.routeHelp=true
- if(fee)s.log.push([time(),'查译　−'+fee+' ₽'])
- s.queries=(s.queries||0)+1
- if(s.queries>=10)unlockAch('scholar')
- sync();document.querySelectorAll('[data-ru="'+id+'"]').forEach(q=>q.classList.toggle('read',!!known(id)))
- translate(id,index,back)
- },'只扣游戏内卢布',true,pop)
+  let low=!s.bat||s.money-fee<(!s.w&&s.scene<2?150:0)
+  let summary=fee===0?'<span>用翻译券免费</span><small>抵扣 '+coupon+' ₽（余券 '+(s.credit-coupon)+' ₽）· 电量 −1%</small>':'<b>需付 '+fee+' ₽</b><small>'+(coupon?'已抵券 '+coupon+' ₽ · ':'')+'电量 −1% · 余 '+s.money+' ₽</small>'
+  elem(pop,'div','trans-cost',summary)
+  let btnLabel=!s.bat?'手机没电了，无法翻译':low?(s.w?'卢布不够':'先留够 150 ₽ 车费再查'):fee===0?'免费翻译'+(isWord?'这个词':'整句'):'花 '+fee+' ₽ 翻译'+(isWord?'这个词':'整句')
+  btn(btnLabel,low?null:()=>{
+   s.credit-=coupon;s.spend+=fee;s.money-=fee;s.bat--
+   if(isWord&&w){
+    s.words[w.k]=[w.r,w.z];s.entries.push([w.r,w.z])
+    if((!multi||seen+1>=3)&&!known(id)){s.full[id]=true;if(multi)s.entries.push([p.ru,p.zh])}
+   }else{s.full[id]=true;s.entries.push([p.ru,p.zh])}
+   if(known(id)&&!s.full[id])s.full[id]=true
+   if(id==='warn')s.looked=true
+   if(id==='d2_no_bread'&&s.d2&&known(id))s.d2.noBreadRead=true
+   if(['center','airport','station','mus','park','post','next','after','now'].includes(id))s.routeHelp=true
+   if(fee)s.log.push([time(),'查译　−'+fee+' ₽'])
+   s.queries=(s.queries||0)+1
+   if(s.queries>=10)unlockAch('scholar')
+   sync();document.querySelectorAll('[data-ru="'+id+'"]').forEach(q=>q.classList.toggle('read',!!known(id)))
+   translate(id,index,back)
+  },low?'':(fee===0?'消耗翻译券 · 电量 −1%':'消耗游戏内卢布 · 电量 −1%'),true,pop)
  }
  btn('返回',back,'',false,pop)
 }
