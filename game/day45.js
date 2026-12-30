@@ -221,6 +221,7 @@
       entry('桂花拿铁',swapped?wine:latte)
       entry('俄式热红酒',swapped?latte:wine)
       W.line('Латте с османтусом, пожалуйста.','请给我一杯桂花拿铁。')
+      W.line('Глинтвейн','俄式热红酒。')
       route('上下对调两张标签','4.menu',{flags:{swapped4:!swapped}})
       if (swapped) route('确认印刷','4.typo',flag().proofed4 ? {} : {
         label:'把拿铁印成了热红酒',mishap:'拿铁里没有奶，原来我把它印成了热红酒。',mins:5,flags:{proofed4:true}

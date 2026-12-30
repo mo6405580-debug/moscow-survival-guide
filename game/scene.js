@@ -44,7 +44,7 @@ function placeScene(id){
   snowAt(id)
   if(!calmWeather.matches&&bg.animate)bg.animate([{opacity:.63},{opacity:1}],{duration:230,easing:'ease-out'})
  }
- chooseAmbience(loops[id]||'home')
+ chooseAmbience(loops[id]||'')
  window.Sound?.setScene(id)
 }
 document.addEventListener('visibilitychange',()=>snowAt($('bg').dataset.scene))

@@ -127,6 +127,9 @@
     const status = note(instruction())
     status.setAttribute('aria-live','polite')
     for(const k of [2,0,1]){
+      const fid='d3_feeder_'+k
+      if(!phrases[fid])enterPhrase(fid,feeder[k][2],feeder[k][0])
+      const r=elem(panel,'div','ruline','')
       const choice=btn(feeder[k][2],()=>{
         speakRu(feeder[k][2],.82)
         if(k!==i){
@@ -137,7 +140,9 @@
           return
         }
         W.go(i===2?'3.voice':'3.feeder',{label:'喂猫器 · '+label,mins:25,flags:{feederStep:i+1,feederMisses:[]}})
-      })
+      },'',false,r)
+      elem(r,'button','speak-btn',icon('play'),()=>speakRu(feeder[k][2],.82)).setAttribute('aria-label','朗读 '+feeder[k][2])
+      elem(r,'button','translate','译',()=>translate(fid)).setAttribute('aria-label','翻译 '+feeder[k][2])
       function markMiss(){
         choice.querySelector('span').textContent=feeder[k][2]+'　·　'+feeder[k][0]
         choice.classList.add('d3-used')
@@ -174,15 +179,22 @@
     const mistake=n=>{prompt.innerHTML='他写下 <b>'+readings[n][1]+'</b>，又擦掉了。'+(n===1?'четыре 是四，семь 是七。':'ноль 是零，один 是一。')}
     prompt.setAttribute('aria-live','polite')
     if(readings[W.f().reading3])mistake(W.f().reading3)
-    for(const i of [1,0,2])btn(readings[i][0],()=>{
-      speakRu(readings[i][0], .8)
-      if(i!==0){
-        mistake(i)
-        remember({reading3:i})
-        return
-      }
-      W.go('3.visit',{label:'替伊万抄好水表',mins:10,learned:['d3_flash','d3_landlord'],bonds:{ivan:1},flags:{meterRead:true,visitBeat:'read'}})
-    })
+    for(const i of [1,0,2]){
+      const mid='d3_meter_'+i
+      if(!phrases[mid])enterPhrase(mid,readings[i][0],'读作 '+readings[i][1])
+      const r=elem(panel,'div','ruline','')
+      btn(readings[i][0],()=>{
+        speakRu(readings[i][0], .8)
+        if(i!==0){
+          mistake(i)
+          remember({reading3:i})
+          return
+        }
+        W.go('3.visit',{label:'替伊万抄好水表',mins:10,learned:['d3_flash','d3_landlord'],bonds:{ivan:1},flags:{meterRead:true,visitBeat:'read'}})
+      },'',false,r)
+      elem(r,'button','speak-btn',icon('play'),()=>speakRu(readings[i][0], .8)).setAttribute('aria-label','朗读 '+readings[i][0])
+      elem(r,'button','translate','译',()=>translate(mid)).setAttribute('aria-label','翻译 '+readings[i][0])
+    }
     btn('把手电递给他，换个话题',()=>W.go('3.visit',{mins:5,label:'请伊万自己抄表',flags:{meterPassed:true,visitBeat:'passed'},learned:['d3_flash']}))
   }
 

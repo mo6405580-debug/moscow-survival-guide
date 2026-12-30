@@ -22,7 +22,7 @@
   for(let k=0;k<3;k++)elem(strip,'div',k<=n?'lit':'', (k<n?'✓ ':'')+(stall?['揽客','试饮','收摊']:['车站','饮品','餐桌'])[k])
   const help=elem(panel,'div','wed-help',stall?'挑一句俄语，替安娜招呼客人。':'选出客人要说的话。首次答对每题多得 500 ₽。')
   if(f().missed6.includes(n)){help.textContent=hint;help.classList.add('miss')}
-  for(const id of choices)btn(W.text(id),()=>{
+  for(const id of choices)line(id,()=>{
    speakRu(W.text(id))
    if(answer!==id){
     help.textContent=hint
