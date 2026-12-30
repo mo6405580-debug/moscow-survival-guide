@@ -149,13 +149,14 @@ function setBackdrop(index){
     $('stage').classList.remove('week');delete $('bg').dataset.scene
   }
   const day=s.day===2
+  const walkDay2=day && s.d2?.budget && !s.day2End
   const id=day?(s.day2End?dinnerArt(s.d2):dayScenes[index]||'kitchen'):nightScenes[index]
+  $('stage').classList.toggle('daytime',day && !walkDay2)
   if($('bg').dataset.scene!==id){
-    $('stage').classList.toggle('daytime',day)
     document.querySelector('.brand .sub').textContent=day?'第 02 天　/　合租生活':'第 01 夜　/　新室友'
     document.querySelector('.brand p').innerHTML=day?'安娜留下一张俄文购物单。<br>今晚，我们一起做饭。':'来莫斯科合租的第一天。<br>我只记得几个俄文字母。'
     document.querySelector('.brand blockquote').innerHTML=day?'“买盐，别买糖。”<br>我盯着两个几乎一样的纸袋。':'“一个人能找到家吗？”<br>刚才，我跟朋友说能。'
-    document.querySelector('.brand .guide').innerHTML=day?'点击俄文查词 · 选择行程<br>点画面上方可收起对话，欣赏场景':'点击地面移动 · 点击标记互动<br>方向键行走　空格互动　Esc 返回'
+    document.querySelector('.brand .guide').innerHTML=day?'点击地面行走 · 点击货架与小摊互动<br>对照俄文清单买菜 · 别拿错调料！':'点击地面移动 · 点击标记互动<br>方向键行走　空格互动　Esc 返回'
     document.querySelector('section .sub').textContent=day?'今天的足迹':'今晚的足迹'
     document.querySelector('.ticket').lastChild.textContent=day?' 02':' 01'
   }
@@ -186,14 +187,14 @@ function hero(t,moving){
   if(!sheet.complete||!sheet.naturalWidth)return
   const side=dir==='left'||dir==='right', row=side?1:dir==='up'?2:0
   const col=moving?[0,1,0,2][Math.floor(dist/12)%4]:0
-  const scale=s.scene===0?.72+y/1300:1.04
+  const scale=s.day===2?.78+y/1600:(s.scene===0?.72+y/1300:1.04)
   ctx.save()
   ctx.translate(Math.round(x),Math.round(y))
   ctx.scale(dir==='left'?-scale:scale,scale)
   ctx.fillStyle='#260f3c55'
   ctx.beginPath();ctx.ellipse(0,0,17,4,0,0,Math.PI*2);ctx.fill()
   ctx.imageSmoothingEnabled=true
-  if(s.scene<5 && bag.complete && bag.naturalWidth)ctx.drawImage(bag,side?-31:14,-36,16,36)
+  if(!s.day && s.scene<5 && bag.complete && bag.naturalWidth)ctx.drawImage(bag,side?-31:14,-36,16,36)
   const bob=moving?(col?1:0):Math.round(Math.sin(t/450)*.6)
   ctx.drawImage(sheet,col*128,row*160,128,160,-30,-73-bob,60,74)
   ctx.restore()

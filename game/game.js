@@ -18,22 +18,29 @@ walk:(x,y)=>y>151&&y<=550&&x>72&&x<287&&!(y<187&&(x<118||x>198))&&!(x<97&&y<242)
 {start:[169,511],points:{one:['1 · 1–36',119,168,127,333,72,126],two:['2 · 37–72',236,168,224,333,72,126]},walk:(x,y)=>y>296&&y<535&&x>80&&x<282&&!(y<345&&(x<102||x>251))},
 {start:[184,510],points:{neighbor:['41',115,133,113,349,77,125],room:['42',244,133,217,347,71,124],cat:['…',253,316,216,399,54,65]},walk:(x,y)=>x>49&&x<309&&y>=342&&y<540&&!(x>236&&y>334&&y<395)},
 {start:[158,490],points:{knock:['…',101,141,133,322,70,132],carton:['?',246,289,199,391,55,99]},walk:(x,y)=>x>87&&x<267&&y>309&&y<540&&!(x>209&&y<411)&&!(x>150&&y<327)}]
+const day2Maps={
+ 5:{start:[178,470],points:{fridge_note:['📋 清单',46,245,104,332,58,90],stove:['🍲 灶台',112,235,130,295,55,68],table:['☕ 餐桌',286,270,220,360,70,90],go_out:['🚪 出门采购',180,528,180,505,115,62]},walk:(x,y)=>x>80&&x<288&&y>268&&y<556&&!(x>226&&y<405)},
+ 1:{start:[178,495],points:{fridge:['Холодильник',56,155,118,260,68,115],jars:['Бакалея',54,335,118,370,64,115],bread:['Хлеб',298,190,238,275,64,74],seasoning:['Соль / Сахар',294,315,238,355,68,95],apples:['Фрукты',298,435,238,445,64,85],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>104&&x<252&&y>236&&y<554},
+ 3:{start:[178,505],points:{fruit_stall:['Фрукты',74,265,134,315,78,96],spice_stall:['Специи',156,216,166,268,68,68],dairy_stall:['Молочное',292,248,230,310,70,76],samovar:['Самовар',298,350,232,375,68,88],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>82&&x<280&&y>248&&y<558&&!(x<128&&y<355)&&!(x>242&&y<385)},
+ 0:{start:[180,505],points:{kassa:['КАССА',96,178,148,332,84,122],gates:['← М →',208,215,208,302,82,78],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>76&&x<284&&y>292&&y<558&&!(x<146&&y<342)}
+}
+const curMap=()=>s.day===2&&!s.w?(day2Maps[s.scene]||maps[s.scene]):maps[s.scene]
 
 let x,y,dir='up',route=[],goal='',keys={},dist=0,marks=[],last=0
 const near=(a,b)=>Math.hypot(a-x,b-y)
 function enter(i,pos){
- s.scene=i;[x,y]=pos||maps[i].start;route=[];goal='';marks=[];dir='up';setBackdrop(i);refresh();save()
+ s.scene=i;[x,y]=pos||curMap().start;route=[];goal='';marks=[];dir='up';setBackdrop(i);refresh();save()
 }
 function refresh(){
  $('pins').replaceChildren()
- for(let [k,[title,px,py]] of Object.entries(maps[s.scene].points)){
+ for(let [k,[title,px,py]] of Object.entries(curMap().points)){
  let b=document.createElement('button');b.id='go-'+k;b.textContent=title; b.className='pin'+(false?' main':'');b.style.left=px/3.6+'%';b.style.top=py/6.4+'%';b.onclick=e=>{e.stopPropagation();go(k)};$('pins').appendChild(b)
  }
  hud()
 }
 function go(k,tx,ty){
  if(blocked())return
- let m=maps[s.scene];if(k){tx=m.points[k][3];ty=m.points[k][4]}
+ let m=curMap();if(k){tx=m.points[k][3];ty=m.points[k][4]}
  // Search reachable cells, choosing the closest legal destination.
  let encode=(a,b)=>Math.round(b/4)*100+Math.round(a/4),decode=n=>[n%100*4,Math.floor(n/100)*4]
  let q=[encode(x,y)],prev=new Map([[q[0],null]]),best=q[0],delta=Infinity
@@ -44,11 +51,11 @@ function go(k,tx,ty){
  let t=n+j;if(!prev.has(t)&&m.walk(...decode(t))){q.push(t);prev.set(t,n)}
  }}
  route=[];for(let t=best;t!=null;t=prev.get(t))route.push(decode(t))
- goal=k;if(s.read||s.scene>0)hint('')
+ goal=k;if(s.read||s.scene>0||s.day===2)hint('')
 }
 $('world').onclick=e=>{
  let r=$('world').getBoundingClientRect(),a=(e.clientX-r.left)*360/r.width,b=(e.clientY-r.top)*640/r.height
- let obj=Object.entries(maps[s.scene].points).filter(([k,[t,u,v,i,j,w,h]])=>Math.abs(a-u)<w&&b>=v&&b<v+h).sort((p,q)=>q[1][2]-p[1][2])
+ let obj=Object.entries(curMap().points).filter(([k,[t,u,v,i,j,w,h]])=>Math.abs(a-u)<w&&b>=v&&b<v+h).sort((p,q)=>q[1][2]-p[1][2])
  go(obj[0]?.[0]||'',a,b)
 }
 let arrows={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0],w:[0,-1],a:[-1,0],s:[0,1],d:[1,0]}
@@ -60,7 +67,7 @@ window.onkeydown=e=>{
  let lk=e.key.toLowerCase()
  if(arrows[lk]){e.preventDefault();keys[lk]=1;goal='';route=[]}
  if(e.code==='Space'||lk==='e'){e.preventDefault();if(e.repeat)return
- let [k,p]=Object.entries(maps[s.scene].points).sort((a,b)=>near(a[1][3],a[1][4])-near(b[1][3],b[1][4]))[0]
+ let [k,p]=Object.entries(curMap().points).sort((a,b)=>near(a[1][3],a[1][4])-near(b[1][3],b[1][4]))[0]
  if(near(p[3],p[4])<55)go(k);else hint('再靠近一点，或直接点击标记')}
 }
 window.onkeyup=e=>delete keys[e.key.toLowerCase()];window.onblur=()=>keys={}
@@ -71,7 +78,7 @@ function move(dt){
  if(d<=left){x=a;y=b;left-=d;route.pop()}else{x+=(a-x)*left/d;y+=(b-y)*left/d;left=0}}
  }else{
  let a=0,b=0;for(let k in keys){a+=arrows[k][0];b+=arrows[k][1]}
- let f=left/Math.max(1,Math.hypot(a,b)),ok=maps[s.scene].walk
+ let f=left/Math.max(1,Math.hypot(a,b)),ok=curMap().walk
  if(ok(x+a*f,y))x+=a*f;if(ok(x,y+b*f))y+=b*f
  }
  let dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy)
@@ -80,7 +87,7 @@ function move(dt){
  if(Math.floor((dist+d)/15)>Math.floor(dist/15)){marks.push([x+(marks.length%2?4:-4),y,performance.now()]);step()}
  dist+=d
  }
- if(d>.01&&!route.length&&!Object.keys(keys).length)save();if(!route.length&&goal){let k=goal;goal='';dir=['cab','plug','fridge','box','lady','bell','stop'].includes(k)?'right':['store','cat','snow','bread','map'].includes(k)?'left':k==='exit'?'down':'up';interact(k)}
+ if(d>.01&&!route.length&&!Object.keys(keys).length)save();if(!route.length&&goal){let k=goal;goal='';dir=['cab','plug','fridge','box','lady','bell','stop','table','bread','seasoning','apples','dairy_stall','samovar'].includes(k)?'right':['store','cat','snow','map','fridge_note','jars','fruit_stall','kassa'].includes(k)?'left':['exit','go_out'].includes(k)?'down':'up';interact(k)}
  return d>.01
 }
 let snow=Array.from({length:100},()=>[Math.random()*360,Math.random()*640,Math.random()+.3])
@@ -88,14 +95,15 @@ let animating=false
 function startWalking(){if(!animating){animating=true;requestAnimationFrame(frame)}}
 function frame(t){
  let dt=Math.min(.04,(t-last)/1000);last=t
- if(s.day>=2||s.w){animating=false;return}
+ if(s.w||(s.day===2&&(!s.d2?.budget||s.day2End))){animating=false;return}
  let moving=!blocked()&&move(dt)
  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,640)
  marks=marks.filter(m=>t-m[2]<3000)
- if(s.scene===0||s.scene===3)for(let [u,v,f] of marks){ctx.fillStyle='rgba(47,31,85,'+(.4*(1-(t-f)/3000))+')';ctx.fillRect(u,v,3,5)}
+ const snowy=(!s.day&&(s.scene===0||s.scene===3))||(s.day===2&&s.scene===3)
+ if(snowy)for(let [u,v,f] of marks){ctx.fillStyle='rgba(47,31,85,'+(.4*(1-(t-f)/3000))+')';ctx.fillRect(u,v,3,5)}
  if(route.length){ctx.lineWidth=1.8;ctx.strokeStyle='#fff5bc';ctx.beginPath();ctx.ellipse(...route[0],10,5,0,0,Math.PI*2);ctx.stroke()}
- scenery(t);hero(t,moving);foreground(t)
- if(s.scene===0||s.scene===3){for(let [a,b,f] of snow){ctx.fillStyle='rgba(255,255,255,'+f*.62+')';ctx.fillRect((a+t*f*.009)%360,(b+t*f*.036)%640,f*1.7,f*1.7)}}
+ if(!s.day)scenery(t);hero(t,moving);if(!s.day)foreground(t)
+ if(snowy){for(let [a,b,f] of snow){ctx.fillStyle='rgba(255,255,255,'+f*.62+')';ctx.fillRect((a+t*f*.009)%360,(b+t*f*.036)%640,f*1.7,f*1.7)}}
  requestAnimationFrame(frame)
 }
 
@@ -160,6 +168,17 @@ d2_troika/Карту|«Тройка»,|пожалуйста./卡片|三套车|�
 d2_bakery/Мы|открываем|пекарню?/我们|要开|面包店吗/我们要开面包店吗？
 d2_sweet/Это|сахар,|а не соль!/这是|糖|而不是盐/这是糖，不是盐啊！
 d2_jam/Возьми|варенье,|к чаю./拿着|果酱|配茶/拿着这罐果酱，配茶吃。
+d2_kefir/Кефир/开菲尔（俄式酸乳酒）/开菲尔（俄式酸乳酒，不是鲜牛奶）
+d2_smetana/Сметана/酸奶油/俄式酸奶油
+d2_tvorog/Творог/农家奶渣/俄式农家奶渣（白干酪）
+d2_grechka/Гречка/荞麦/荞麦米
+d2_med/Мёд/蜂蜜/椴树蜂蜜
+d2_pepper/Перец/胡椒/黑胡椒粉
+d2_orange/Апельсины/橘子/橘子
+d2_hot_tea/Горячий|чай/热的|茶/热红茶
+d2_luster/Люстра/吊灯/复古大厅吊灯
+d2_jam_word/Варенье/果酱/果酱
+d2_bread_word/Хлеб/面包/黑麦面包
 am/Вот|он,|Рыжий./看这就是|他或它|小红毛（昵称，可指人或动物）/瞧，这就是小橘。
 addr/ул. Музейная,|д. 8/博物馆街|8 号楼/博物馆街 8 号楼
 unit/Подъезд 2,|кв. 42/第二单元|42 室/二单元 42 室
@@ -482,7 +501,7 @@ const count=()=>Object.keys(s.words).length+Object.keys(s.full).length
 function target(){return ''}
 function hud(){
  $('bar').innerHTML=[['clock',time()],['cash',s.money+' ₽'],['food',s.food],['bat',s.w?.flags.examActive?'留在家':s.bat+'%']].map(([k,v])=>'<span class="'+((k==='bat'&&s.bat<=12)||(k==='food'&&s.food<=25)?'low':'')+'">'+icon(k)+v+'</span>').join('')
- $('task').textContent='✦　'+(s.day===2?(s.day2End?'第 02 天结束':'第 02 天 · 按购物单采买并准备晚餐'):s.end?'第一夜结束':s.platform?(s.min>21?'17 路 · 明早首班车 06:20':'17 路 · 末班车 23:10 发车'):['今晚睡在哪儿？','补给后回广场','找到下车站','找到合租公寓','找到自己的房间',s.cat==='box'?'门外有人敲门':'安顿下来'][s.scene])+'　›'
+ $('task').textContent='✦　'+(s.day===2?(s.day2End?'第 02 天结束':shoppingStatus()):s.end?'第一夜结束':s.platform?(s.min>21?'17 路 · 明早首班车 06:20':'17 路 · 末班车 23:10 发车'):['今晚睡在哪儿？','补给后回广场','找到下车站','找到合租公寓','找到自己的房间',s.cat==='box'?'门外有人敲门':'安顿下来'][s.scene])+'　›'
  $('log').innerHTML=s.log.slice(-4).map(([a,b])=>'<div><time>'+a+'</time>'+b+'</div>').join('')
  $('tape').innerHTML=icon('book')+' 俄语手记　'+(s.w?.flags.examActive?'已收起':s.w?W.words()+' 词':count())+'　›'
  $('ticks').textContent='翻译已花 '+s.spend+' ₽　·　余券 '+s.credit+' ₽'
@@ -532,7 +551,13 @@ function closePanel(){
  if($('stage').classList.contains('fx-frost')&&!s.end)fx('')
  if(s.scene===2&&s.off&&!s.day&&!s.end&&!s.w)return walkFromStop(s.off)
  if(s.w)return renderWeek()
- if(s.day===2)return restoreDay2()
+ if(s.day===2){
+  if(!s.d2?.budget)return day2Morning()
+  if(s.day2End)return day2Ending()
+  $('cover').hidden=true;keys={};viewFn=null
+  hint({5:'点冰箱看清单 · 点门口出门采购 · 买齐点灶台开饭',1:'点击地面走动 · 点击俄文货架挑商品',3:'点击地面逛早市 · 点击各色俄文小摊互动',0:'走到 КАССА 售票窗办三套车卡'}[s.scene]||'点击地面行走 · 点击标牌互动')
+  refresh();save();return
+ }
  if(s.end)return ending()
  if(s.platform)return platform()
  if(s.sleeping)return morning()
@@ -576,6 +601,7 @@ function intro(){
  btn('收起手机，先看看周围',closePanel)
 }
 function mission(){
+ if(s.day===2&&!s.w)return day2List()
  if(s.scene>0){
   const tips=['','补给和充电会走钟。回到广场还要步行 5 分钟到 ② 号站台，买票要 2 分钟。','点车门边的 STOP 查看沿途站牌。纸卡上的站名和车里写的一样。','公寓楼号对了。看看纸卡上的单元号，再找能刷门禁的入口。','钥匙和入住卡都在包里。猫的项圈和两扇门上有数字。',s.cat==='box'?'门外有人在找猫。看看纸箱，再去应门。':'总算进屋了。看看纸箱，或者点门口的月亮关灯休息。']
   show(MoscowArt.scenes[nightScenes[s.scene]],tips[s.scene])
@@ -713,8 +739,13 @@ function book(tab='notes'){
 function card(a){elem(a,'div','badge','КВАРТИРА　/　МОСКВА');for(let k of ['station','addr','unit'])say(k,false,a)}
 function inspect(){popup('入住卡',item('card'));card(pop);btn('收起',hidePop,'',false,pop)}
 function bag(){
- show('随身背包',s.food<=25?'<strong style="color:#ff9b8d">又冷又饿（饱腹 '+s.food+'），走路变慢了。</strong>':'点击下方入住卡可核对地址和门禁信息。')
- itemTray(['key','card',s.bread==='away'&&'bread',s.tickets&&'bus-ticket',s.d2?.troika&&'troika',s.water&&'water'])
+ show('随身背包',s.food<=25?'<strong style="color:#ff9b8d">又冷又饿（饱腹 '+s.food+'），走路变慢了。</strong>':'点击任意物品查看详情；入住卡可核对地址和门禁信息。')
+ const list=['key','card',s.bread==='away'&&'bread',s.tickets&&'bus-ticket',s.d2?.troika&&'troika',s.water&&'water']
+ if(s.day===2&&s.d2){
+  for(const k of ['milk','apples','salt','sugar','bread','jam'])if(s.d2[k]&&!list.includes(k))list.push(k)
+ }
+ itemTray(list)
+ if(s.day===2&&s.d2?.extras?.length)para('额外顺手买的东西：<b>'+s.d2.extras.join('、')+'</b>')
  if(s.bread==='away')btn(item('bread')+'吃掉纸袋里的面包',()=>{s.bread='eaten';fx('warm',1400);log('吃掉打包的面包',2,0,25);closePanel();itemToast('bread','面包微凉但很顶饱 · 饱腹 +25')},'饱腹 +25 · 2 分钟',true)
  let box=elem(panel,'div','bag-card','')
  card(box)
@@ -723,7 +754,7 @@ function bag(){
 function ledger(){show('本周收支与足迹','出发 5000 ₽　·　剩余 '+s.money+' ₽\n翻译共花 '+s.spend+' ₽，券余额 '+s.credit+' ₽。\n\n'+s.log.map(a=>a.join('　')).join('\n'));btn(s.end&&!s.w?'返回首夜结局':'收好',closePanel,'',!!s.end)}
 function menu(){if(s.w)return weekMenu();show((s.day===2?'第二天':'第一夜')+'　·　冬日篇',$('save').textContent+'\n'+historyEnds.join('　'))
  travelerSwitch(menu)
- btn('继续',s.day===2?()=>restoreDay2(true):closePanel,'',true);btn('手动存档 / 读档（3 槽位）',openSlots,'保存在本机浏览器',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn(muted?'总声音：已关闭':'总声音：已开启',()=>{muted=!muted;chooseAmbience(ambienceId);window.Sound?.syncMute();if(muted){voicePlayer?.pause();if('speechSynthesis' in window)window.speechSynthesis.cancel()}menu()});if(window.Sound)btn(Sound.isBgmMuted()?'氛围 BGM：已关闭':'氛围 BGM：已开启',()=>{Sound.toggleBgm();menu()});if(s.day===2)btn('俄语手记',book);else btn('玩法和目标',mission);btn('本局收支',ledger)
+ btn('继续',s.day===2&&s.d2?.budget&&!s.day2End?closePanel:s.day===2?()=>restoreDay2(true):closePanel,'',true);btn('手动存档 / 读档（3 槽位）',openSlots,'保存在本机浏览器',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn(muted?'总声音：已关闭':'总声音：已开启',()=>{muted=!muted;chooseAmbience(ambienceId);window.Sound?.syncMute();if(muted){voicePlayer?.pause();if('speechSynthesis' in window)window.speechSynthesis.cancel()}menu()});if(window.Sound)btn(Sound.isBgmMuted()?'氛围 BGM：已关闭':'氛围 BGM：已开启',()=>{Sound.toggleBgm();menu()});if(s.day===2)btn('俄语手记',book);else btn('玩法和目标',mission);btn('本局收支',ledger)
  btn('第一季结局 · '+seasonEnds.length+' / 12',W.gallery)
  if(s.day===2)btn('去机场提前回国',earlyFlight)
  if(s.day!==2)btn('直接试玩第 02 天（星期六）',()=>startDay2(true),'预设送票、摸猫和市场邀约 · 余额 4,700 ₽')
@@ -731,7 +762,7 @@ function menu(){if(s.w)return weekMenu();show((s.day===2?'第二天':'第一夜'
  btn('重新开始',()=>{popup('重新开始？','当前进度会清空，保留达成过的结局。');btn('确认重开',reset,'',true,pop)})}
 nav.innerHTML=['手机','背包','手记','菜单'].map((t,i)=>'<button>'+icon(['phone','bag','book','menu'][i])+t+'</button>').join('')
 ;[phone,bag,book,menu].forEach((f,i)=>nav.children[i].onclick=()=>f())
-function interact(k){actions[k]()}
+function interact(k){if(s.day===2&&!s.w)return day2Interact(k);actions[k]()}
 window.addEventListener('pagehide',save)
 
 // 文本消息、相片与未发送的回复分开显示。旧版本消息 ID 仍可读。
@@ -1149,18 +1180,18 @@ function review(){
  btn('回到结局',ending,'',true)
 }
 
-// ==================== DAY 02 (星期六 · 采购、办卡与合租晚餐) ====================
+// ==================== DAY 02 (星期六 · 自由探索采购、逛早市与合租晚餐) ====================
 function restoreDay2(resumePlace=false){
  if(s.day2End){s.min=Math.max(s.min,1213);enter(5);return day2Ending()}
  if(!s.d2?.budget){
   enter(5)
   return day2Morning()
  }
- if(resumePlace){
-  const place={super:day2Super,market:day2Market,metro:day2Metro,list:day2List}[s.d2.place]
-  if(place){if(s.d2.place==='list')enter(5);return place()}
- }
- day2Hub()
+ const scMap={kitchen:5,hub:5,list:5,super:1,market:3,metro:0}
+ const sc=scMap[s.d2.place]??5
+ startWalking()
+ enter(sc,resumePlace&&s.pos?s.pos:null)
+ closePanel()
 }
 function startDay2(quickJump=false){
  if(s.day===2 && s.day2Start){
@@ -1182,7 +1213,7 @@ function startDay2(quickJump=false){
   s.log.push(['06:20',stranded?'安娜送来电子车票':'搭早班车进城　−150 ₽'])
  }
  s.bat=100;s.food=Math.max(40,s.food)
- s.d2={budget:false,milk:false,salt:false,sugar:false,apples:false,bread:false,bagPaid:false,jam:false,troika:false,marketVisited:false,superVisited:false,olegVisited:false}
+ s.d2={place:'kitchen',budget:false,milk:false,salt:false,sugar:false,apples:false,bread:false,bagPaid:false,jam:false,troika:false,marketVisited:false,superVisited:false,olegVisited:false,extras:[]}
  s.log.push([time(),'第 02 天 · 星期六清晨'])
  s.food=Math.min(100,s.food+10+([1,7].includes(s.outcome)?15:0))
  if(s.bread==='away'){
@@ -1204,17 +1235,23 @@ function day2Morning(){
  if(s.chat.includes('arrived'))introMsg+='\n“看到你那句‘到家了’，我才放心。”'
  show('第 02 天 · 08:30 · 初见安娜',introMsg+'\n\n“清单贴在冰箱上。这 <b>800 ₽</b> 是咱俩的伙食费。晚上一起煮罗宋汤，好吗？”',null,true)
  if([1,7].includes(s.outcome))itemTray(['gingerbread'])
- btn(item('list')+'收下 800 ₽，安排今天的采购',()=>{s.money+=800;s.d2.budget=true;log('收下安娜的 800 ₽ 伙食费');day2Hub()},'卢布 +800 ₽',true)
+ btn(item('list')+'收下 800 ₽，在厨房看看清单再出门',()=>{
+  s.money+=800;s.d2.budget=true;s.d2.place='kitchen';log('收下安娜的 800 ₽ 伙食费')
+  startWalking();enter(5);closePanel()
+  hint('点冰箱贴看俄文清单 · 点门口出门去超市/菜市场')
+ },'卢布 +800 ₽ · 自由走动探索',true)
 }
 
 function day2List(){
- s.d2.place='list';save()
- show('冰箱贴 · 安娜的购物单','点任意一行俄文可查词和听发音。买齐后回 42 室交给安娜。')
+ show('冰箱贴 · 安娜的购物单','点任意一行俄文可查词和听发音。超市和早市货架都是纯俄文，对照这张单子别买错！')
  for(let id of ['d2_no_bread','d2_milk','d2_salt','d2_apples'])say(id)
- let got=['牛奶：'+(s.d2.milk?'✅':'未买'),'调味：'+(s.d2.salt?'✅ 盐':s.d2.sugar?'❓ 已买一包白晶体':'未买'),'苹果：'+(s.d2.apples?'✅':'未买'),'面包：'+(s.d2.bread?'🥖 买了一条':'未买'),'交通卡：'+(s.d2.troika?'✅ 三套车卡':'未办')].join('\n')
+ const d=s.d2
+ let got=['牛奶：'+(d.milk?'✅':'未买'),'调味：'+(d.salt?'✅ 盐':d.sugar?'❓ 已买一包白晶体':'未买'),'苹果：'+(d.apples?'✅':'未买'),'面包：'+(d.bread?'🥖 买了一条':'未买'),'交通卡：'+(d.troika?'✅ 三套车卡':'未办')].join('\n')
+ if(d.extras?.length)got+='\n顺手买的：'+d.extras.join('、')
  elem(panel,'div','receipt',got)
- itemTray(['milk','apples','bread','troika','jam'].filter(id=>s.d2[id]))
- btn('回到白天行程',day2Hub,'',true)
+ itemTray(['milk','apples','bread','troika','jam'].filter(id=>d[id]))
+ btn('切换出门地点',day2Hub,'去超市 / 露天市场 / 地铁站 / 回厨房',true)
+ btn('收起清单，继续走动',closePanel)
 }
 
 function shoppingStatus(){
@@ -1223,16 +1260,34 @@ function shoppingStatus(){
 }
 function day2Hub(){
  if(s.day2End)return day2Ending()
- s.d2.place='hub';enter(5)
  const d=s.d2
- const cue=s.invite&&!d.marketVisited?(s.min<=623?'奥列格约你 09:00 在楼下见，等到 09:10。':'奥列格留了言，他先去买菜了。'):d.milk&&d.salt&&d.apples?'清单上的三样都齐了。安娜约你晚上七点开饭。':d.sugar?'调味袋上写着 Сахар。再跟清单核对一下？':'室外 −15℃。看看冰箱上的清单再出发吧。'
- show('星期六 · 晚饭前的采购',cue,null,true)
+ const cue=s.invite&&!d.marketVisited?(s.min<=623?'奥列格约你 09:00 在楼下见，等到 09:10。':'奥列格留了言，他先去买菜了。'):d.milk&&d.salt&&d.apples?'清单上的三样都齐了！回 42 室厨房点灶台就能开饭。':d.sugar?'调味袋上写着 Сахар。再跟冰箱清单核对一下？':'选一个地点，走进去自己逛货架和小摊吧。'
+ show('莫斯科街口 · 去哪儿？',cue)
  elem(panel,'div','shop-progress',shoppingStatus())
- btn(item('list')+'查看冰箱贴俄文购物单',day2List,'随时对照俄文词汇')
- btn(item('milk')+'去楼下俄式超市（Продукты）',day2Super,'室内暖和不掉额外饱腹 · 全俄文货架',!s.d2.superVisited)
- btn(item('apples')+'去露天市场（Рынок）',day2Market,(d.sharedTrip||s.invite&&!d.marketVisited&&s.min<=623?'奥列格带路 · ':'')+'可砍价 · 室外 −15℃ 掉饱腹',!s.d2.marketVisited)
- btn(item('troika')+'去地铁站办三套车卡（Тройка）',day2Metro,s.d2.troika?'已办理（以后乘车仅 57 ₽）':'押金 150 ₽ + 充值 200 ₽ · 15 分钟')
- btn(item('borscht')+'带着食材回家，做合租晚餐',day2Dinner,'19:00 和安娜一起吃晚餐',s.d2.milk&&s.d2.apples)
+ btn(item('milk')+'楼下俄式超市（Продукты）',day2Super,'暖气足不掉饱腹 · 纯俄文货架，自己挑货',s.scene!==1&&!d.superVisited)
+ btn(item('apples')+'露天早市（Рынок）',day2Market,(d.sharedTrip||s.invite&&!d.marketVisited&&s.min<=623?'奥列格带路 · ':'')+'小摊可砍价 · 室外 −15℃ 掉饱腹',s.scene!==3&&!d.marketVisited)
+ btn(item('troika')+'莫斯科地铁站（Метро）',day2Metro,d.troika?'已办三套车卡（以后每程仅 57 ₽）':'去 КАССА 办三套车卡 · 350 ₽')
+ if(s.scene!==5)btn(item('borscht')+'回 42 室厨房',()=>{d.place='kitchen';startWalking();enter(5);closePanel()},d.milk&&d.apples?'回去点灶台就能做晚饭':'看冰箱清单或休息',d.milk&&d.apples)
+ else btn('留在厨房继续逛',closePanel)
+}
+
+// Pure-Russian shelf/stall item row with ▶ audio and 译 translator (no Chinese spoilers!)
+function shopItem(id,price,onBuy,bought=false,extraNote=''){
+ const r=elem(panel,'div','ruline','')
+ const note=bought?'已在购物袋里':(price+' ₽'+(extraNote?' · '+extraNote:''))
+ const b=btn(phrases[id].ru,bought?null:onBuy,note,false,r)
+ if(bought)b.disabled=true
+ elem(r,'button','speak-btn',icon('play'),()=>speakRu(phrases[id].ru)).setAttribute('aria-label','朗读 '+phrases[id].ru)
+ elem(r,'button','translate','译',()=>translate(id)).setAttribute('aria-label','翻译 '+phrases[id].ru)
+ return b
+}
+function buyExtra(id,zhName,price,back){
+ if(s.money<price)return popup('卢布不够','需要 '+price+' ₽，现在只有 '+s.money+' ₽。')
+ s.d2.extras=s.d2.extras||[]
+ if(!s.d2.extras.includes(zhName))s.d2.extras.push(zhName)
+ log('顺手买了 '+phrases[id].ru,3,price)
+ itemToast('list','放进购物袋：'+phrases[id].ru+'（−'+price+' ₽）')
+ back()
 }
 
 // Salt and sugar can share a shopping bag. Only the one picked for dinner affects the story.
@@ -1255,87 +1310,205 @@ function swapSeasoning(back,parent=panel){
  const id=s.d2.salt?'sugar':'salt'
  btn(item(id)+'晚餐改用 '+(id==='salt'?'Соль':'Сахар'),()=>chooseSeasoning(id,0,back),'两包都在购物袋里 · 免费换用',false,parent)
 }
+
 function day2Super(){
- s.d2.place='super';if(!s.d2.superVisited){s.d2.superVisited=true;log('下楼走到超市',5)}enter(1)
- show('Продукты · 楼下俄式超市','暖气很足，货架上摆满纯俄文包装。收银台在门口。')
- btn(item('milk')+'冷柜：Молоко（牛奶 1L）',()=>{
-  if(s.d2.milk)return show('已拿过牛奶','购物篮里已经有一盒牛奶了。',null)||btn('继续逛超市',day2Super)
-  show('冷柜 · 120 ₽','一盒蓝白包装的鲜奶。');say('d2_milk')
-  btn('放进篮子付款',()=>{if(s.money<120)return popup('卢布不够','需要 120 ₽');s.d2.milk=true;log('超市买牛奶',5,120);itemToast('milk','鲜牛奶已放进购物袋');day2Super()},'120 ₽ · 5 分钟',true)
-  btn('先不买',day2Super)
- },s.d2.milk?'已购':'120 ₽')
-
- btn(item('salt')+'调味架：Соль 还是 Сахар？',()=>{
-  show('调味品货架','两包一模一样的白色纸袋紧挨着，只印着俄文。')
-  say('d2_salt');say('d2_sugar')
-  if(bothSeasonings()){
-   para('两包都买过了。现在准备下锅的是 '+(s.d2.salt?'Соль':'Сахар')+'。')
-   swapSeasoning(day2Super)
-  }else{
-   if(s.d2.salt||s.d2.sugar)para('已装进袋子的是 '+(s.d2.salt?'Соль':'Сахар')+'。再买一包就先用新买的，点上方清单可以改选。')
-   btn(item('salt')+(s.d2.salt?'已买 Соль':'买 Соль（60 ₽）'),s.d2.salt?null:()=>chooseSeasoning('salt',60,day2Super),'60 ₽ · 4 分钟')
-   btn(item('sugar')+(s.d2.sugar?'已买 Сахар':'买 Сахар（80 ₽）'),s.d2.sugar?null:()=>chooseSeasoning('sugar',80,day2Super),'80 ₽ · 4 分钟')
-  }
-  btn(bothSeasonings()?'就用这包':'先不买',day2Super)
- },s.d2.salt||s.d2.sugar?'已选':'60–80 ₽')
-
- btn(item('apples')+'水果区：Яблоки（苹果）',()=>{
-  if(s.d2.apples)return show('已买苹果','袋子里已经有苹果了。',null)||btn('继续逛超市',day2Super)
-  show('收银台 · 称重苹果 160 ₽','收银员把苹果放上秤，抬头问了一句。');say('d2_bag_q')
-  line('d2_no_bag',()=>{if(s.money<160)return popup('卢布不够','需要 160 ₽');s.d2.apples=true;s.d2.noBag=true;log('超市买苹果（自备袋）',5,160);itemToast('apples','苹果已装进自备袋');day2Super()},'5 分钟')
-  line('d2_yes_bag',()=>{if(s.money<175)return popup('卢布不够','需要 175 ₽');s.d2.apples=true;s.d2.bagPaid=true;log('超市买苹果 + 塑料袋',5,175);itemToast('apples','苹果已装进塑料袋');day2Super()},'5 分钟')
- },s.d2.apples?'已购':'160 ₽')
-
- btn(item('bread')+'面包架：热腾腾的 Хлеб',()=>{
-  if(s.d2.bread)return show('已买面包','手里已经抱着一条大列巴了。',null)||btn('继续逛超市',day2Super)
-  show('面包架 · 90 ₽','刚出炉的黑麦面包香气扑鼻……等等，购物单上是不是提过面包？')
-  btn('不管了，买一条！',()=>{if(s.money<90)return popup('卢布不够','需要 90 ₽');s.d2.bread=true;unlockAch('baker');log('超市买了一条面包',3,90);day2Super()},'90 ₽ · 3 分钟')
-  btn('忍住，放回去',day2Super,'',true)
- },s.d2.bread?'已购':'90 ₽')
-
- btn('离开超市，回白天行程',day2Hub,'',true)
+ s.d2.place='super'
+ if(!s.d2.superVisited){s.d2.superVisited=true;log('下楼走进俄式超市',5)}
+ startWalking();enter(1);closePanel()
+ hint('点击地面在超市走动 · 点击俄文货架挑商品')
 }
-
 function day2Market(){
  const d=s.d2
  d.place='market'
- if(!d.marketVisited){
+ const firstVisit=!d.marketVisited
+ if(firstVisit){
   d.sharedTrip=!!s.invite&&s.min<=623
   if(d.sharedTrip&&s.min<613)log('在门厅等奥列格到九点',613-s.min,0,0)
   if(s.invite&&!d.sharedTrip)log('收到奥列格从市场发来的照片')
  }
- d.marketVisited=true;enter(3)
+ d.marketVisited=true
  if(!d.marketColdPaid){d.marketColdPaid=true;log('步行去露天市场',15,0,-12)}
- const guide=d.sharedTrip?'奥列格领你绕到棚子背风的一边。“Соль。”他在手心比画着撒盐的动作，又指了指卖牛奶的摊子。':s.invite?'你迟了一步。奥列格发来了摊位照片，盐摊在红棚子下面。':'摊主往掌心呵了一口气，给炉子添了块炭。红棚子下还有几袋白色的调料。'
- show('Рынок · 莫斯科露天市场',guide,null,false,s.gift&&!d.jam?'zoya-smile':d.sharedTrip?'oleg-smile':'')
- if(s.gift&&!s.d2.jam){
-  elem(panel,'div','receipt','<b>偶遇佐娅奶奶！</b>\n昨晚公交车上的老太太提着菜篮认出了你：“好孩子！”她塞给你一罐自家熬的草莓果酱。')
-  say('d2_jam')
-  btn(item('jam')+'道谢并收下草莓酱',()=>{s.d2.jam=true;log('收到佐娅的自制草莓酱');day2Market()},'放进购物袋',true)
+ startWalking();enter(3)
+ if(firstVisit){
+  const msg=d.sharedTrip?'奥列格呼出一口白气，指了指拱门后的各个摊位。\n“早市比超市便宜，水果还能还价。调味摊在中间，别把糖当成盐！”':
+   s.invite?'你来晚了十来分钟，奥列格发来一张摊位照片，人已经先逛完回家了。雪地里一排排红蓝顶棚正冒着热气。':
+   '雪花落在露天市场的红蓝摊棚上。左边是水果筐，拱门后是香料干货，右边茶炊正冒着白气。'
+  show('Рынок · 莫斯科露天早市',msg,null,false,d.sharedTrip?'oleg-smile':'')
+  btn('走进市场逛逛',closePanel,'点地面走动 · 点摊位标牌互动',true)
+ }else{
+  closePanel()
+  hint('点地面在雪地早市走动 · 点小摊互动')
  }
- if(!s.d2.apples)btn(item('apples')+'摊位买苹果（140 ₽）',()=>{
-  show('水果摊 · 140 ₽','大妈报了 140 ₽。你可以直接买，或者试着和她聊聊价钱。');say('d2_price')
-  line('d2_cheap',()=>{if(s.money<110)return popup('卢布不够','需要 110 ₽');s.d2.apples=true;s.d2.discount=true;log('市场砍价买苹果',6,110);show('大妈笑了','“会说俄语打折！110 卢布拿走吧！”');btn('继续逛市场',day2Market,'',true)},'试着开口谈价 · 6 分钟')
-  btn('直接按 140 ₽ 买',()=>{if(s.money<140)return popup('卢布不够','需要 140 ₽');s.d2.apples=true;log('市场买苹果',4,140);day2Market()},'140 ₽ · 4 分钟')
- },'140 ₽')
- if(!s.d2.milk)btn(item('milk')+'摊位买鲜牛奶（90 ₽）',()=>{if(s.money<90)return popup('卢布不够','需要 90 ₽');s.d2.milk=true;log('市场买牛奶',5,90);day2Market()},'90 ₽ · 比超市便宜')
- if(bothSeasonings())swapSeasoning(day2Market)
- else if(!d.salt)btn(item('salt')+'买一包盐 Соль（45 ₽）',()=>chooseSeasoning('salt',45,day2Market),'45 ₽')
- btn('太冷了，回白天行程',day2Hub,'',true)
+}
+function day2Metro(){
+ s.d2.place='metro'
+ if(!s.d2.metroVisited){s.d2.metroVisited=true;log('从公寓走到地铁站',10)}
+ startWalking();enter(0);closePanel()
+ hint('走到 КАССА 售票窗办三套车卡')
 }
 
-function day2Metro(){
- s.d2.place='metro';if(!s.d2.metroVisited){s.d2.metroVisited=true;log('从公寓走到地铁站',10)}enter(0)
- if(s.d2.troika)return show('Метро · 地铁站','你已经办好三套车交通卡（Тройка）了，以后坐地铁公交每程只要 57 ₽。')||btn('返回行程',day2Hub,'',true)
- show('Метро · Касса（地铁售票窗）','排在你前面的俄罗斯人刷卡进站只要 57 ₽。办张卡以后能省一大笔交通费！')
- line('d2_troika',()=>{
-  if(s.money<350)return popup('卢布不够','办卡押金 150 ₽ + 首次充值 200 ₽，共需 350 ₽。')
-  s.d2.troika=true;log('办理三套车交通卡（含 200 ₽ 余额）',15,350)
-  show('拿到蓝色的 Тройка！','窗口递出一张印着三匹骏马的蓝色卡片。你终于像个真正的莫斯科居民了！',null,false,traveler()+'-happy')
-  propCard('items','troika','莫斯科三套车卡 · Тройка','卡内余额 200 ₽ · 以后坐地铁公交只需 57 ₽')
-  btn(item('troika')+'收好卡片，返回行程',day2Hub,'',true)
- },'350 ₽（含 200 车费）· 15 分钟')
- btn('先不办了',day2Hub)
+function day2Interact(k){
+ const d=s.d2
+ d.extras=d.extras||[]
+ // --- Kitchen (scene 5) ---
+ if(k==='fridge_note')return day2List()
+ if(k==='go_out')return day2Hub()
+ if(k==='table'){
+  if(!d.morningTea){
+   d.morningTea=true;fx('warm',1600);log('在厨房餐桌喝了杯热茶',5,0,12)
+   show('厨房餐桌 · 热茶','窗外雪光落在格子地砖上。你捧起安娜留好的红茶抿了一口，手脚顿时暖和起来。',null,false,traveler()+'-happy')
+   itemToast('tea','暖身红茶 · 饱腹 +12')
+  }else{
+   show('厨房餐桌','茶杯还留着余温。窗外雪越下越大，街角那排红白棚子隐约可见。')
+  }
+  btn('起身继续',closePanel,'',true)
+  return
+ }
+ if(k==='stove'){
+  const ready=d.milk&&d.apples&&(d.salt||d.sugar)
+  show('42 室灶台',ready?'食材差不多齐了！安娜约好傍晚七点一起下厨煮罗宋汤、煎薄饼。':'冰箱上的清单还没买齐（'+shoppingStatus()+'）。要现在直接用家里存货凑合做晚饭，还是再出门买齐？')
+  btn(item('borscht')+(ready?'开始做合租晚餐！':'不等了，直接凑合做晚饭'),day2Dinner,'19:00 · 结束第 02 天采购',ready)
+  btn('再去买点东西',closePanel,'',!ready)
+  return
+ }
+
+ // --- Grocery (scene 1) ---
+ if(k==='fridge'){
+  const open=()=>{
+   show('Холодильник · 超市冷柜','冷气扑面而来。架子上摆着三排白蓝色的俄文纸盒，看不懂可以先点右侧「译」查词。')
+   shopItem('d2_milk',120,()=>{if(s.money<120)return popup('卢布不够','需要 120 ₽');d.milk=true;log('超市买了 Молоко',4,120);itemToast('milk','已放入购物袋：Молоко');open()},d.milk)
+   shopItem('d2_kefir',110,()=>buyExtra('d2_kefir','开菲尔酸乳酒',110,open),d.extras.includes('开菲尔酸乳酒'))
+   shopItem('d2_smetana',130,()=>buyExtra('d2_smetana','酸奶油',130,open),d.extras.includes('酸奶油'))
+   btn('关上冷柜，继续逛',closePanel,'',true)
+  }
+  return open()
+ }
+ if(k==='jars'){
+  const open=()=>{
+   show('Бакалея · 干货与罐头架','货架上码满了一排排玻璃罐和牛皮纸袋，全是俄文标签。')
+   shopItem('d2_grechka',95,()=>buyExtra('d2_grechka','荞麦米',95,open),d.extras.includes('荞麦米'))
+   shopItem('d2_med',220,()=>buyExtra('d2_med','椴树蜂蜜',220,open),d.extras.includes('椴树蜂蜜'))
+   shopItem('d2_jam_word',190,()=>buyExtra('d2_jam_word','商店果酱',190,open),d.extras.includes('商店果酱'))
+   btn('离开货架',closePanel,'',true)
+  }
+  return open()
+ }
+ if(k==='bread'){
+  const open=()=>{
+   show('Хлеб · 面包架','刚出炉的黑麦面包香气扑鼻……等等，冰箱贴上是不是提过这个词？')
+   shopItem('d2_bread_word',90,()=>{if(s.money<90)return popup('卢布不够','需要 90 ₽');d.bread=true;unlockAch('baker');log('超市买了一条 Хлеб',3,90);itemToast('bread','手里多了一条热腾腾的大列巴');open()},d.bread)
+   btn('忍住，离开面包架',closePanel,'',true)
+  }
+  return open()
+ }
+ if(k==='seasoning'){
+  const open=()=>{
+   show('调味品货架','两排包装几乎一模一样的白色纸袋紧挨着，只印着俄文。')
+   if(bothSeasonings()){
+    para('两包都买过了。目前准备下锅的是 <b>'+(d.salt?'Соль':'Сахар')+'</b>。')
+    swapSeasoning(open)
+   }else{
+    if(d.salt||d.sugar)para('袋子里已经装了 <b>'+(d.salt?'Соль':'Сахар')+'</b>。')
+    shopItem('d2_salt',60,()=>chooseSeasoning('salt',60,open),d.salt)
+    shopItem('d2_sugar',80,()=>chooseSeasoning('sugar',80,open),d.sugar)
+   }
+   btn('离开货架',closePanel,'',true)
+  }
+  return open()
+ }
+ if(k==='apples'){
+  if(d.apples){show('Фрукты · 水果筐','购物袋里已经装满红苹果了。');btn('继续逛超市',closePanel,'',true);return}
+  show('Фрукты · 收银台称重','一袋红苹果称好 <b>160 ₽</b>。收银员抬头问了一句：',null,false,'clerk')
+  say('d2_bag_q')
+  line('d2_no_bag',()=>{if(s.money<160)return popup('卢布不够','需要 160 ₽');d.apples=true;d.noBag=true;log('超市买苹果（自备袋）',5,160);itemToast('apples','苹果已装进自备袋');closePanel()},'160 ₽ · 5 分钟')
+  line('d2_yes_bag',()=>{if(s.money<175)return popup('卢布不够','需要 175 ₽');d.apples=true;d.bagPaid=true;log('超市买苹果 + 塑料袋',5,175);itemToast('apples','苹果已装进塑料袋');closePanel()},'175 ₽ · 5 分钟')
+  btn('先不买',closePanel)
+  return
+ }
+
+ // --- Market (scene 3) ---
+ if(k==='fruit_stall'){
+  const open=()=>{
+   show('Фрукты · 红白篷水果摊','摊主大妈搓着戴手套的双手，木箱里红苹果和橘子码得像小山。点右侧「译」可先查词。')
+   if(!d.apples){
+    shopItem('d2_apples',140,()=>{
+     show('水果摊 · 140 ₽','大妈报了 <b>140 ₽</b>。你可以直接买，或者试着用俄语和她聊聊价钱。');say('d2_price')
+     line('d2_cheap',()=>{if(s.money<110)return popup('卢布不够','需要 110 ₽');d.apples=true;d.discount=true;log('市场砍价买苹果',6,110);show('大妈笑了','“会说俄语打折！110 卢布拿走吧！”',null,false,traveler()+'-happy');btn('继续逛早市',closePanel,'',true)},'试着开口谈价 · 6 分钟')
+     btn('直接按 140 ₽ 买',()=>{if(s.money<140)return popup('卢布不够','需要 140 ₽');d.apples=true;log('市场买苹果',4,140);itemToast('apples','买到新鲜红苹果');closePanel()},'140 ₽ · 4 分钟')
+     btn('再看看',open)
+    },false,'可谈价')
+   }else{
+    shopItem('d2_apples',140,null,true)
+   }
+   shopItem('d2_orange',160,()=>buyExtra('d2_orange','橘子',160,open),d.extras.includes('橘子'))
+   btn('离开水果摊',closePanel,'',true)
+  }
+  return open()
+ }
+ if(k==='spice_stall'){
+  const open=()=>{
+   const hintTxt=d.sharedTrip?'\n奥列格在掌心悄悄比画着撒盐的动作：“别拿错袋子。”':''
+   show('Специи · 拱门调味摊','木桌铺着花布，三只敞口麻袋里都是细细的调味粉，只插着俄文纸牌。'+hintTxt,null,false,d.sharedTrip?'oleg-smile':'')
+   if(bothSeasonings()){
+    para('两袋白色调料都在包里了，目前准备下锅的是 <b>'+(d.salt?'Соль':'Сахар')+'</b>。')
+    swapSeasoning(open)
+   }else{
+    shopItem('d2_salt',45,()=>chooseSeasoning('salt',45,open),d.salt)
+    shopItem('d2_sugar',65,()=>chooseSeasoning('sugar',65,open),d.sugar)
+   }
+   shopItem('d2_pepper',70,()=>buyExtra('d2_pepper','黑胡椒',70,open),d.extras.includes('黑胡椒'))
+   btn('离开调味摊',closePanel,'',true)
+  }
+  return open()
+ }
+ if(k==='dairy_stall'){
+  const open=()=>{
+   show('Молочное · 蓝白篷奶制品摊','农家玻璃瓶和陶罐摆了一排，比楼下超市便宜不少，但全是俄文标签。')
+   shopItem('d2_milk',90,()=>{if(s.money<90)return popup('卢布不够','需要 90 ₽');d.milk=true;log('早市买了 Молоко',4,90);itemToast('milk','早市鲜奶已入袋（90 ₽）');open()},d.milk)
+   shopItem('d2_smetana',110,()=>buyExtra('d2_smetana','酸奶油',110,open),d.extras.includes('酸奶油'))
+   shopItem('d2_tvorog',120,()=>buyExtra('d2_tvorog','农家奶渣',120,open),d.extras.includes('农家奶渣'))
+   btn('离开奶制品摊',closePanel,'',true)
+  }
+  return open()
+ }
+ if(k==='samovar'){
+  if(s.gift&&!d.jam){
+   show('Самовар · 偶遇佐娅奶奶！','铜茶炊正咕嘟嘟冒着白气。戴红花头巾的老太太一眼认出了你：“昨晚多亏了你的车票，好孩子！”\n她从篮子里抱出一罐自家熬的草莓果酱塞到你怀里。',null,false,'zoya-smile')
+   say('d2_jam')
+   btn(item('jam')+'道谢并收下草莓酱',()=>{d.jam=true;log('在茶炊摊收到佐娅的草莓酱');itemToast('jam','获得佐娅的自制草莓酱');closePanel()},'放进购物袋',true)
+   return
+  }
+  const open=()=>{
+   show('Самовар · 铜茶炊热饮摊','黄铜茶炊滚着白气，阵阵红茶和椴树蜜的香气驱散了不少寒意。')
+   shopItem('d2_hot_tea',60,()=>{if(s.money<60)return popup('卢布不够','需要 60 ₽');fx('warm',1600);log('在茶炊摊喝了杯热红茶',5,60,22);itemToast('tea','热茶下肚，浑身暖和 · 饱腹 +22');closePanel()},false,'暖身 饱腹+22')
+   shopItem('d2_med',200,()=>buyExtra('d2_med','椴树蜂蜜',200,open),d.extras.includes('椴树蜂蜜'))
+   btn('离开茶炊摊',closePanel,'',true)
+  }
+  return open()
+ }
+
+ // --- Metro (scene 0) ---
+ if(k==='kassa'){
+  if(d.troika){show('Метро · КАССА','你已经办好三套车交通卡（Тройка）了，以后坐地铁公交每程只要 57 ₽。');btn('收起',closePanel,'',true);return}
+  show('Метро · Касса（地铁售票窗）','排在你前面的俄罗斯人刷卡进站只要 57 ₽。办张卡以后能省一大笔交通费！')
+  line('d2_troika',()=>{
+   if(s.money<350)return popup('卢布不够','办卡押金 150 ₽ + 首次充值 200 ₽，共需 350 ₽。')
+   d.troika=true;log('办理三套车交通卡（含 200 ₽ 余额）',15,350)
+   show('拿到蓝色的 Тройка！','窗口递出一张印着三匹骏马的蓝色卡片。你终于像个真正的莫斯科居民了！',null,false,traveler()+'-happy')
+   propCard('items','troika','莫斯科三套车卡 · Тройка','卡内余额 200 ₽ · 以后坐地铁公交只需 57 ₽')
+   btn(item('troika')+'收好卡片，继续探索',closePanel,'',true)
+  },'350 ₽（含 200 车费）· 15 分钟')
+  btn('先不办了',closePanel)
+  return
+ }
+ if(k==='gates'){
+  show('Метро · 地下宫殿闸机','抬头望去，金碧辉煌的拱顶垂下一整排复古大吊灯，人群匆匆刷卡穿过闸机。'+(d.troika?'\n口袋里的蓝色 Тройка 随时准备就绪，周一早高峰就能派上用场！':'\n没有交通卡的话单程要 150 ₽，左边 КАССА 窗口可以办卡。'))
+  say('d2_luster')
+  if(!s.full.d2_luster)btn('记住这个词（免费收录手记）',()=>{learnSign('d2_luster');closePanel()},'Люстра · 吊灯',true)
+  else btn('继续走动',closePanel,'',true)
+  return
+ }
+ if(k==='exit')return day2Hub()
 }
 
 function day2Dinner(){
@@ -1360,6 +1533,7 @@ function day2Dinner(){
   story='采购单没买齐，但安娜一点也没介意，翻出家里存的荞麦粥（Гречка）热了一锅，两人伴着窗外飘落的雪花吃了个暖和。'
   s.food=Math.min(100,s.food+30)
  }
+ if(s.d2.extras?.length)story+='\n安娜从购物袋里翻出你顺手买回来的 <b>'+s.d2.extras.join('、')+'</b>，笑着塞进冰箱：“明天早饭正好派上用场！”'
  if(s.invite&&!s.d2.marketVisited)story+='\n手机亮了一下。奥列格发来一张空凳子的照片。“早市给你留的座。”你赶紧回了一句抱歉。'
  if(bothSeasonings()&&s.d2.salt)story+='\n幸好换了那包调料。多出来的糖收进铁罐，明早配茶。'
  if(bothSeasonings()&&s.d2.sugar)story+='\n洗碗的时候，你摸到购物袋里那包没拆封的盐。安娜笑得差点拿不住盘子。'
