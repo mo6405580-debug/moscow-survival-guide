@@ -97,7 +97,7 @@
       const hasPhoto = taken.includes(id)
       const shot = elem(row,'button',hasPhoto?'wd45-taken':'',
         assetTag('scenes',id,'',name)+'<span>'+(hasPhoto?'✓ ':'')+name+'</span>',
-        () => W.go('4.photos',{label:'按下快门 · '+name,mins:10,flags:{photos:[...taken,id]},learned:['d4_beautiful']}))
+        () => { window.Sound?.shutter(); W.go('4.photos',{label:'按下快门 · '+name,mins:10,flags:{photos:[...taken,id]},learned:['d4_beautiful']}) })
       shot.disabled = hasPhoto
     }
     if (taken.length) {

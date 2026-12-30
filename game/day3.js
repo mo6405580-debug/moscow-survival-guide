@@ -199,6 +199,7 @@
           cell.setAttribute('aria-label','皇后走到 '+sq)
           if(sq===W.f().chessTry) cell.classList.add('d3-tried')
           cell.onclick=()=>{
+            window.Sound?.chess()
             if(sq==='g7'){
               W.go('3.visit',{label:'烛光下，一步将死',mins:35,bonds:{ivan:2},flags:{chessWin:true,visitBeat:'chess'},learned:['d3_chess']})
             }else{

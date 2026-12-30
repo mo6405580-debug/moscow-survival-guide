@@ -316,7 +316,7 @@ function beep(h,d=.07,v=.022,type='triangle'){
  if(!ac||muted)return
  try{let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=h;o.type=type;o.connect(g);g.connect(ac.destination);g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch{}
 }
-function step(){beep(105+Math.random()*45,.06,.028)}
+function step(){if(window.Sound)Sound.step();else beep(105+Math.random()*45,.06,.028)}
 function sfxKnock(){beep(120,.08,.06,'sine');setTimeout(()=>beep(115,.08,.055,'sine'),160)}
 function sfxCard(ok){if(ok){beep(880,.08,.03);setTimeout(()=>beep(1180,.1,.03),90)}else{beep(220,.12,.04,'sawtooth');setTimeout(()=>beep(180,.14,.04,'sawtooth'),130)}}
 let ruVoiceWarned=false, voicePlayer=null
@@ -330,6 +330,7 @@ function findVoiceFile(txt){
 }
 function speakRu(txt,rate=.95){
  if(muted||!txt)return
+ window.Sound?.duck(2400)
  const file=findVoiceFile(txt)
  if(file){
   try{
@@ -568,7 +569,7 @@ function bag(){
 function ledger(){show('本周收支与足迹','出发 5000 ₽　·　剩余 '+s.money+' ₽\n翻译共花 '+s.spend+' ₽，券余额 '+s.credit+' ₽。\n\n'+s.log.map(a=>a.join('　')).join('\n'));btn(s.end&&!s.w?'返回首夜结局':'收好',closePanel,'',!!s.end)}
 function menu(){if(s.w)return weekMenu();show((s.day===2?'第二天':'第一夜')+'　·　冬日篇',$('save').textContent+'\n'+historyEnds.join('　'))
  travelerSwitch(menu)
- btn('继续',s.day===2?()=>restoreDay2(true):closePanel,'',true);btn('手动存档 / 读档（3 槽位）',openSlots,'保存在本机浏览器',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn(muted?'声音与朗读：已关闭':'声音与朗读：已开启',()=>{muted=!muted;chooseAmbience(ambienceId);if(muted&&'speechSynthesis' in window)window.speechSynthesis.cancel();menu()});if(s.day===2)btn('俄语手记',book);else btn('玩法和目标',mission);btn('本局收支',ledger)
+ btn('继续',s.day===2?()=>restoreDay2(true):closePanel,'',true);btn('手动存档 / 读档（3 槽位）',openSlots,'保存在本机浏览器',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn(muted?'总声音：已关闭':'总声音：已开启',()=>{muted=!muted;chooseAmbience(ambienceId);if(muted&&'speechSynthesis' in window)window.speechSynthesis.cancel();menu()});if(window.Sound)btn(Sound.isBgmMuted()?'氛围 BGM：已关闭':'氛围 BGM：已开启',()=>{Sound.toggleBgm();menu()});if(s.day===2)btn('俄语手记',book);else btn('玩法和目标',mission);btn('本局收支',ledger)
  btn('第一季结局 · '+seasonEnds.length+' / 12',W.gallery)
  if(s.day===2)btn('去机场提前回国',earlyFlight)
  if(s.day!==2)btn('直接试玩第 02 天（星期六）',()=>startDay2(true),'预设送票、摸猫和市场邀约 · 余额 4,700 ₽')
@@ -839,7 +840,7 @@ function meetCat(){
  if(s.read&&s.bat){para('室友的短信里也有这个词。');say('warn')}
  if(s.bat&&!s.identified)btn('拍照发给室友',()=>send('pic','photo'),'电量 −1%')
  btn('走向 41',()=>{closePanel();go('neighbor')});btn('走向 42',()=>{closePanel();go('room')})})
- btn('摸摸它',()=>{s.pet=true;sync();closePanel();hint('它翻了个身，爪子搭上你的鞋。')})
+ btn('摸摸它',()=>{s.pet=true;window.Sound?.purr();sync();closePanel();hint('它翻了个身，爪子搭上你的鞋。')})
  if(s.bat&&!s.identified)btn('拍照发给室友',()=>send('pic','photo'),'电量 −1%')
  btn('打开短信',phone)
 }
@@ -904,7 +905,7 @@ function knock(){
  btn('指向纸箱',()=>expose('point'))
 }
 function expose(id){
- s.response=id;if(id==='not')unlockAch('lie');shake=performance.now();sync()
+ s.response=id;if(id==='not'){unlockAch('lie');window.Sound?.boxShake()}shake=performance.now();sync()
  show('Олег',id==='not'?'话音刚落，纸箱自己挪了十厘米。他看看箱子，又看看你。':'他顺着你的目光看过去，松了口气。')
  say('my');btn('试着把猫抱出来',()=>{show('四只爪子，四个箱角','猫把箱子抱得比你还紧。奥列格默默挽起袖子。');btn('一人抬一边',handover)})
  btn('连箱递给他',handover);btn('把箱子推到门口',handover)
