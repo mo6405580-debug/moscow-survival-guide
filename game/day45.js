@@ -332,6 +332,7 @@
     },
 
     '5.start'() {
+      fx('fever',0)
       const scarf = W.has('scarf')
       W.scene('kitchen','水壶响了三遍',
         '第三遍我才听出，响的是闹钟。嗓子发干，额头滚烫，脑袋一跳一跳地疼。'+
@@ -446,6 +447,7 @@
       },'走回家，睡到下午 · '+coldNote(6),true)
     },
     '5.home'() {
+      fx('warm',2200)
       const {helper5,paidBy5} = flag(), close = W.bond('anna') >= 2
       const news = helper5==='anna' ? '“换到班了。”安娜把手里的纸袋搁在床头。' :
         helper5==='oleg' ? '“奥列格说你在药店打了电话。”安娜请了半天假，连外套都没顾上脱。' :
