@@ -26,6 +26,8 @@ img.portrait{width:11cqw;height:11cqw;display:block;border-radius:24%;object-fit
 .catPicture .photo,.messenger .catPicture .photo{position:static;width:25cqw;height:25cqw;max-height:none;display:block;object-fit:cover;transform:none;border-radius:10px;border:1px solid #cbdee787}
 .messenger img.keyshot{height:23cqw;object-fit:contain;padding:2cqw;background:#1d354f}
 .daytime #pins,.daytime #field,.daytime footer,.daytime #task{display:none}
+main.week.scenic #field{display:block;z-index:1}
+#dayTools button.has-unfound{background:#2a2210ee;border-color:#ffdb88;color:#ffe9a8;box-shadow:0 0 12px #ffcf6655}
 .daytime #cover{background:linear-gradient(transparent 23%,#03132999)}
 .daytime #cover article{max-height:68%}
 #dayTools{display:none}
@@ -65,13 +67,14 @@ main.scenic #cover,main.scenic header,main.scenic #world:after{display:none}
  #moreActions{right:3cqw;padding:0 1.5cqw}
 }
 @media(prefers-reduced-motion:reduce){.pin:after{animation:none}#achToast{transition:none}}
-#detailsButton{position:absolute;bottom:max(4cqw,env(safe-area-inset-bottom));left:4cqw;z-index:5;border-radius:6px;font-weight:650;padding:2cqw 4cqw;color:#172438;background:#ffdb99;border:1px solid #ffebc6}
+#detailsButton{position:absolute;bottom:max(4cqw,env(safe-area-inset-bottom));left:4cqw;z-index:5;border-radius:6px;font-weight:600;padding:1.6cqw 3.2cqw;font-size:clamp(11px,2.9cqw,14px);color:#dceef5;background:#0a1c2ed9;border:1px solid #6b91a8;pointer-events:none}
 #stage.scenic:has(#overlay:not([hidden])) #restore,#stage.scenic:has(#overlay:not([hidden])) #detailsButton{visibility:hidden}
-#scenePoints{position:absolute;inset:0;pointer-events:none;z-index:2}
-.inspect-point{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center;pointer-events:auto}
-.inspect-point i{display:block;width:19px;height:19px;background:#ffe390;border:4px solid #293143;border-radius:50%;box-shadow:0 0 0 2px #fff1c7,0 0 0 8px #ffda804a,0 2px 16px #161831}
-.inspect-point:hover i,.inspect-point:focus-visible i{transform:scale(1.2)}
-.inspect-point.found i{background:#78d9be;border-color:#28474c;box-shadow:0 0 0 2px #d4fff5,0 2px 14px #0b2730}
+#scenePoints{position:absolute;inset:0;pointer-events:none;z-index:3}
+.inspect-point{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:1.4cqw;padding:1.1cqw 2.4cqw 1.1cqw 1.6cqw;border-radius:999px;background:#102235e6;border:1.5px solid #ffdc8a;color:#fff4d2;font-size:clamp(11px,2.9cqw,14px);font-weight:650;white-space:nowrap;box-shadow:0 2px 12px #0007,0 0 0 3px #ffda8033;pointer-events:auto;transition:transform .15s,border-color .15s}
+.inspect-point i{display:block;width:9px;height:9px;background:#ffe390;border-radius:50%;box-shadow:0 0 6px #ffda80}
+.inspect-point:hover,.inspect-point:focus-visible{transform:translate(-50%,-50%) scale(1.08);border-color:#fff3c4}
+.inspect-point.found{background:#0d2830dd;border-color:#72d8bd;color:#c9fff0;box-shadow:0 2px 10px #0006}
+.inspect-point.found i{background:#78d9be;box-shadow:none}
 aside #save{text-wrap:balance}
 @media(min-width:981px) and (max-height:720px){
  aside .rule{margin-block:19px}

@@ -46,6 +46,7 @@ function placeScene(id){
  }
  chooseAmbience(loops[id]||'')
  window.Sound?.setScene(id)
+ updatePeekBadge()
 }
 document.addEventListener('visibilitychange',()=>snowAt($('bg').dataset.scene))
 calmWeather.addEventListener?.('change',()=>snowAt($('bg').dataset.scene))
@@ -174,11 +175,20 @@ function visibleDetails(){
  if(s.w?.flags.examActive||s.w?.node?.startsWith('7.'))return []
  return details[$('bg').dataset.scene]||[]
 }
+function updatePeekBadge(){
+ const p=$('peek');if(!p)return
+ const id=$('bg').dataset.scene, list=visibleDetails()
+ const unfound=list.filter((_,i)=>!s.full['place_'+id+'_'+i]).length
+ p.textContent=unfound?'🔍 探索场景 · '+unfound:'🔍 探索场景'
+ p.classList.toggle('has-unfound',unfound>0)
+}
 function sceneDetails(on){
- detailsButton.hidden=!visibleDetails().length||!on
- detailsButton.setAttribute('aria-pressed','false')
- detailsButton.textContent='找细节 · '+visibleDetails().length
+ updatePeekBadge()
+ const list=visibleDetails()
+ detailsButton.hidden=!on
+ detailsButton.textContent=list.length?'点地面走动 · 点金色标记探索':'点地面走动 · 欣赏莫斯科雪景'
  points.replaceChildren()
+ if(on&&list.length)showPoints()
 }
 function showPoints(){
  points.replaceChildren()
@@ -187,28 +197,24 @@ function showPoints(){
  const height=Math.max(box.height,box.width*16/9),width=height*9/16
  for(const [i,[u,v,name,ru,zh,note]] of visibleDetails().entries()){
   const key='place_'+id+'_'+i
-  const b=elem(points,'button','inspect-point','<i></i>',()=>{
+  const found=!!s.full[key]
+  const b=elem(points,'button','inspect-point','<i></i><span>'+(found?'✓ ':'')+name+'</span>',ev=>{
+   ev.stopPropagation()
+   if(s.w)go('',Math.max(60,Math.min(300,u*3.6)),Math.max(345,Math.min(545,v*6.4)))
    popup(name,'')
-   const story=id==='bedroom'&&i===1&&s.w.minutes>=1140?'阀门早就越过那道铅笔印了。伊万临走时，悄悄替我多拧了半圈。':note
+   const story=id==='bedroom'&&i===1&&s.w?.minutes>=1140?'阀门早就越过那道铅笔印了。伊万临走时，悄悄替我多拧了半圈。':note
    para(story,pop)
    enterPhrase(key,ru,zh)
    const line=elem(pop,'button','week-listen',icon('play')+' '+ru+'　'+zh,()=>speakRu(ru))
    line.setAttribute('aria-label','朗读 '+ru)
-   const done=()=>{hidePop();showPoints()}
+   const done=()=>{hidePop();showPoints();updatePeekBadge()}
    if(!s.full[key])btn('记进手记',()=>{learnWeek(key);sync();done()},'免费 · 不消耗电量',true,pop)
-   btn(s.full[key]?'已记录，继续看':'继续看',done,'',false,pop)
+   btn(s.full[key]?'已记录，继续探索':'继续探索',done,'',false,pop)
   })
   b.setAttribute('aria-label','查看'+name)
-  b.classList.toggle('found',!!s.full[key])
-  b.style.left=Math.max(22,Math.min(box.width-22,box.width/2+(u/100-.5)*width))+'px'
-  b.style.top=Math.max(25,Math.min(box.height-102,box.height/2+(v/100-.5)*height))+'px'
+  b.classList.toggle('found',found)
+  b.style.left=Math.max(54,Math.min(box.width-54,box.width/2+(u/100-.5)*width))+'px'
+  b.style.top=Math.max(32,Math.min(box.height-96,box.height/2+(v/100-.5)*height))+'px'
  }
-}
-detailsButton.onclick=()=>{
- const open=!points.childElementCount
- detailsButton.setAttribute('aria-pressed',String(open))
- if(open)showPoints()
- else points.replaceChildren()
- detailsButton.textContent=open?'隐藏标记':'找细节 · '+visibleDetails().length
 }
 window.addEventListener('resize',()=>{if(points.childElementCount)showPoints()})

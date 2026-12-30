@@ -174,6 +174,11 @@ window.addEventListener('pagehide',()=>ambience?.pause())
 function seeScene(on){
   $('stage').classList.toggle('scenic',on)
   $('restore').hidden=!on
+  $('restore').textContent=s.w?'返回剧情':'返回对话'
+  if(on && s.w){
+    x=180;y=495;route=[];goal='';marks=[];dir='up'
+    startWalking()
+  }
   sceneDetails(on)
 }
 document.getElementById('restore').onclick=()=>seeScene(false)
@@ -187,14 +192,14 @@ function hero(t,moving){
   if(!sheet.complete||!sheet.naturalWidth)return
   const side=dir==='left'||dir==='right', row=side?1:dir==='up'?2:0
   const col=moving?[0,1,0,2][Math.floor(dist/12)%4]:0
-  const scale=s.day===2?.78+y/1600:(s.scene===0?.72+y/1300:1.04)
+  const scale=(s.day>=2||s.w)?.78+y/1600:(s.scene===0?.72+y/1300:1.04)
   ctx.save()
   ctx.translate(Math.round(x),Math.round(y))
   ctx.scale(dir==='left'?-scale:scale,scale)
   ctx.fillStyle='#260f3c55'
   ctx.beginPath();ctx.ellipse(0,0,17,4,0,0,Math.PI*2);ctx.fill()
   ctx.imageSmoothingEnabled=true
-  if(!s.day && s.scene<5 && bag.complete && bag.naturalWidth)ctx.drawImage(bag,side?-31:14,-36,16,36)
+  if(!s.day && !s.w && s.scene<5 && bag.complete && bag.naturalWidth)ctx.drawImage(bag,side?-31:14,-36,16,36)
   const bob=moving?(col?1:0):Math.round(Math.sin(t/450)*.6)
   ctx.drawImage(sheet,col*128,row*160,128,160,-30,-73-bob,60,74)
   ctx.restore()

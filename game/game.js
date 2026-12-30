@@ -24,7 +24,8 @@ const day2Maps={
  3:{start:[178,505],points:{fruit_stall:['Фрукты',74,265,134,315,78,96],spice_stall:['Специи',156,216,166,268,68,68],dairy_stall:['Молочное',292,248,230,310,70,76],samovar:['Самовар',298,350,232,375,68,88],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>82&&x<280&&y>248&&y<558&&!(x<128&&y<355)&&!(x>242&&y<385)},
  0:{start:[180,505],points:{kassa:['КАССА',96,178,148,332,84,122],gates:['← М →',208,215,208,302,82,78],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>76&&x<284&&y>292&&y<558&&!(x<146&&y<342)}
 }
-const curMap=()=>s.day===2&&!s.w?(day2Maps[s.scene]||maps[s.scene]):maps[s.scene]
+const weekWalkMap={start:[180,495],points:{},walk:(x,y)=>x>52&&x<308&&y>330&&y<568}
+const curMap=()=>s.w?weekWalkMap:s.day===2?(day2Maps[s.scene]||maps[s.scene]):maps[s.scene]
 
 let x,y,dir='up',route=[],goal='',keys={},dist=0,marks=[],last=0
 const near=(a,b)=>Math.hypot(a-x,b-y)
@@ -95,15 +96,17 @@ let animating=false
 function startWalking(){if(!animating){animating=true;requestAnimationFrame(frame)}}
 function frame(t){
  let dt=Math.min(.04,(t-last)/1000);last=t
- if(s.w||(s.day===2&&(!s.d2?.budget||s.day2End))){animating=false;return}
+ const weekScenic=!!(s.w&&$('stage').classList.contains('scenic'))
+ if((s.w&&!weekScenic)||(!s.w&&s.day===2&&(!s.d2?.budget||s.day2End))){animating=false;return}
  let moving=!blocked()&&move(dt)
  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,640)
  marks=marks.filter(m=>t-m[2]<3000)
- const snowy=(!s.day&&(s.scene===0||s.scene===3))||(s.day===2&&s.scene===3)
+ const curId=$('bg').dataset.scene
+ const snowy=weekScenic?['market','flea','cellar','sparrow','courtyard','airport','stall'].includes(curId):((!s.day&&(s.scene===0||s.scene===3))||(s.day===2&&s.scene===3))
  if(snowy)for(let [u,v,f] of marks){ctx.fillStyle='rgba(47,31,85,'+(.4*(1-(t-f)/3000))+')';ctx.fillRect(u,v,3,5)}
  if(route.length){ctx.lineWidth=1.8;ctx.strokeStyle='#fff5bc';ctx.beginPath();ctx.ellipse(...route[0],10,5,0,0,Math.PI*2);ctx.stroke()}
- if(!s.day)scenery(t);hero(t,moving);if(!s.day)foreground(t)
- if(snowy){for(let [a,b,f] of snow){ctx.fillStyle='rgba(255,255,255,'+f*.62+')';ctx.fillRect((a+t*f*.009)%360,(b+t*f*.036)%640,f*1.7,f*1.7)}}
+ if(!s.day&&!s.w)scenery(t);hero(t,moving);if(!s.day&&!s.w)foreground(t)
+ if(snowy&&!weekScenic){for(let [a,b,f] of snow){ctx.fillStyle='rgba(255,255,255,'+f*.62+')';ctx.fillRect((a+t*f*.009)%360,(b+t*f*.036)%640,f*1.7,f*1.7)}}
  requestAnimationFrame(frame)
 }
 
@@ -336,7 +339,7 @@ function openGallery(tab='ends',reveal=false){
 }
 const copy=a=>JSON.parse(JSON.stringify(a))
 try{let data=JSON.parse(localStorage.getItem(slot));if(data)({s,historyEnds,before}=data)}catch{available=false}
-const blocked=()=>!$('cover').hidden||!$('overlay').hidden||!!s.end
+const blocked=()=>s.w?(!$('stage').classList.contains('scenic')||!$('overlay').hidden):(!$('cover').hidden||!$('overlay').hidden||!!s.end)
 function save(){
  if(Number.isFinite(x))s.pos=[x,y]
  try{localStorage.setItem(slot,JSON.stringify({s,historyEnds,before}))}catch{available=false}
