@@ -314,9 +314,30 @@ function beep(h,d=.07,v=.022,type='triangle'){
 function step(){beep(105+Math.random()*45,.06,.028)}
 function sfxKnock(){beep(120,.08,.06,'sine');setTimeout(()=>beep(115,.08,.055,'sine'),160)}
 function sfxCard(ok){if(ok){beep(880,.08,.03);setTimeout(()=>beep(1180,.1,.03),90)}else{beep(220,.12,.04,'sawtooth');setTimeout(()=>beep(180,.14,.04,'sawtooth'),130)}}
-let ruVoiceWarned=false
-function speakRu(txt,rate=.92){
- if(muted)return
+let ruVoiceWarned=false, voicePlayer=null
+function findVoiceFile(txt){
+ if(typeof voiceMap==='undefined'||!txt)return ''
+ const clean=String(txt).trim()
+ if(voiceMap[clean])return voiceMap[clean]
+ const stripped=clean.replace(/\u0301/g,'')
+ if(voiceMap[stripped])return voiceMap[stripped]
+ return ''
+}
+function speakRu(txt,rate=.95){
+ if(muted||!txt)return
+ const file=findVoiceFile(txt)
+ if(file){
+  try{
+   if('speechSynthesis' in window)window.speechSynthesis.cancel()
+   const src=typeof inlineVoice!=='undefined'&&inlineVoice[file]?inlineVoice[file]:'../assets/voice/'+file
+   if(!voicePlayer)voicePlayer=new Audio()
+   voicePlayer.pause()
+   voicePlayer.src=src
+   voicePlayer.playbackRate=rate
+   voicePlayer.play().catch(()=>{})
+   return
+  }catch{}
+ }
  if(!('speechSynthesis' in window)){
   if(!ruVoiceWarned){ruVoiceWarned=true;hint('当前浏览器不支持俄语朗读，可对照文字或开启字幕')}
   return
@@ -427,12 +448,19 @@ function say(id,mine=false,a=panel){
  const speaker={serve:'店员',tell:'我',taxi:'维克托 · 司机',fare:'维克托 · 司机',howmany:'公交司机',sure:'公交司机',ticket:'佐娅',direct:'乘客',after:'佐娅',next:'佐娅',now:'佐娅',past:'佐娅',ok:'佐娅',call:'奥列格',invite:'奥列格',lost:'奥列格',my:'奥列格',return:'奥列格',am:'安娜 · 短信'}
  let spoken=a===panel&&!mine&&speaker[id]
  if(spoken)elem(panel,'div','talkName',spoken+' 说')
- let p=phrases[id],b=elem(a,'button','sentence'+(mine?' mine':'')+(known(id)?' read':''),p.ru,()=>nested(id,a))
- if(spoken)b.classList.add('speech');b.dataset.ru=id;return b
+ let p=phrases[id], host=a.classList?.contains('week-ru')?a:elem(a,'div','say-row'+(mine?' mine':''),'')
+ let b=elem(host,'button','sentence'+(mine?' mine':'')+(known(id)?' read':''),p.ru,()=>nested(id,a))
+ if(spoken)b.classList.add('speech');b.dataset.ru=id
+ if(host!==a){
+  let sp=elem(host,'button','speak-btn',icon('play'),ev=>{ev.stopPropagation();speakRu(p.ru)})
+  sp.setAttribute('aria-label','朗读 '+p.ru)
+  if(mine)host.prepend(sp)
+ }
+ return b
 }
 function line(id,fn,cost='',send=false){
  let way=['airport','center'].includes(id)
- if(!panel.querySelector('.ruline'))elem(panel,'div','talkChoices',way?'选择方向 <small>点译查看路牌</small>':'你想怎么说？ <small>先预览，再开口</small>')
+ if(!panel.querySelector('.ruline'))elem(panel,'div','talkChoices',way?'选择方向 <small>点译查看路牌</small>':'你想怎么说？ <small>先听或预览，再开口</small>')
  if(id==='ask')elem(panel,'div','talkChoices','或向路人问一句')
  let r=elem(panel,'div','ruline','')
  let b=btn(phrases[id].ru,()=>{
@@ -442,6 +470,7 @@ function line(id,fn,cost='',send=false){
  btn(way?'重新选':'换一句',hidePop,'',false,pop)
  },cost,false,r)
  b.dataset.choice=id
+ elem(r,'button','speak-btn',icon('play'),()=>speakRu(phrases[id].ru)).setAttribute('aria-label','朗读 '+phrases[id].ru)
  elem(r,'button','translate','译',()=>translate(id)).setAttribute('aria-label','翻译 '+phrases[id].ru)
 }
 function translate(id,index=-1,back=hidePop){

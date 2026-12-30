@@ -75,6 +75,15 @@ article:not(.messenger) .speech:before{content:'';position:absolute;left:-1.5cqw
 .boardTimes>div:first-child b{color:#94e7d4;margin-right:2cqw}
 
 .liveBat{width:23%;text-align:right;color:#ffcd9d;font-size:.77em}.compose .smallprint{color:#9be4cf;padding:1.5cqw 0;text-align:left;font-size:.88em}.micro{color:#bdcfe2;font-size:.79em;float:right;margin-top:3.8cqw}
+.say-row{display:flex;align-items:center;gap:6px;margin:2cqw 0}
+.say-row .sentence{flex:1;margin:0;width:auto}
+.say-row.mine{justify-content:flex-end}
+.messenger .say-row{margin:0;max-width:100%}
+.messenger .say-row .sentence{flex:0 1 auto}
+.speak-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;padding:0 8px;border-radius:7px;background:#193d4d;color:#9ef2db;border:1px solid #487d8b}
+.speak-btn:hover{filter:brightness(1.18);border-color:#fff0c4}
+.ruline .speak-btn{min-width:42px;border-radius:6px}
+.messenger .speak-btn{min-width:32px;min-height:32px;padding:0 6px;border-radius:50%;background:#18344c}
 
 #achToast{position:absolute;top:15cqw;left:50%;transform:translate(-50%,-16px);z-index:20;background:linear-gradient(135deg,#253652,#131e33);border:1.5px solid #ffd580;border-radius:10px;padding:2.2cqw 3.6cqw;color:#fff4d6;box-shadow:0 8px 28px #000a,0 0 14px #ffd58055;font-size:clamp(12px,3.2cqw,16px);opacity:0;pointer-events:none;transition:all .3s ease;white-space:nowrap;display:flex;align-items:center;gap:2cqw}
 #achToast.show{opacity:1;transform:translate(-50%,0)}
