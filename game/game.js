@@ -142,6 +142,10 @@ care/Осторожно,|на улице|холодно!/小心点|外面|很冷
 great/Отлично!|Напиши, когда доберёшься./太好了|到了告诉我一声/太好了，到了告诉我一声！
 noted/Хорошо,|пиши|если что./好的|发消息|有事的话/好的，有事给我发消息。
 am2/Он|опять|на коврике!|Скорее|на первый автобус./它|又|在门垫上|快点|赶首班车/它一大早又蹲在门垫上了！快赶首班车吧。
+atdoor/Я|уже|у двери./我|已经|在门口了/我已经到家门口了。
+sleepwell/Спокойной ночи!|Увидимся|утром./晚安|我们再见|在早上/晚安！明早见。
+catinbox/Рыжий|в коробке!/小橘|在纸箱里/小橘钻进纸箱里了！
+toldyou/Ха-ха,|я же|говорила!/哈哈|我不是|说过嘛/哈哈，我早就说过吧！
 d2_no_bread/Хлеб|не покупай!/面包|别买/别买面包！
 d2_milk/Молоко,|один|литр/牛奶|一|升/牛奶，一升
 d2_salt/Соль/盐/盐
@@ -366,11 +370,11 @@ const VOICE_CAST={
 }
 const TEXT_SPEAKER={}
 const NIGHT_SPEAKER={
- shift:'anna',warn:'anna',answer:'anna',reason:'anna',photo:'anna',home:'anna',am:'anna',am2:'anna',care:'anna',great:'anna',noted:'anna',
+ shift:'anna',warn:'anna',answer:'anna',reason:'anna',photo:'anna',home:'anna',am:'anna',am2:'anna',care:'anna',great:'anna',noted:'anna',sleepwell:'anna',toldyou:'anna',
  serve:'clerk',taxi:'viktor',fare:'viktor',howmany:'driver',sure:'driver',
  ticket:'zoya',after:'zoya',next:'zoya',now:'zoya',past:'zoya',ok:'zoya',
  call:'oleg',invite:'oleg',lost:'oleg',my:'oleg',return:'oleg',
- got:'me',who:'me',why:'me',arrived:'me',road:'me',ask:'me',here:'me',away:'me',tell:'me',one:'me',two:'me',museum:'me',remind:'me',yes:'me',no:'me',ps:'me',he:'me',your:'me',not:'me'
+ got:'me',who:'me',why:'me',arrived:'me',road:'me',atdoor:'me',catinbox:'me',ask:'me',here:'me',away:'me',tell:'me',one:'me',two:'me',museum:'me',remind:'me',yes:'me',no:'me',ps:'me',he:'me',your:'me',not:'me'
 }
 function registerSpeakers(){
  for(const [id,who] of Object.entries(NIGHT_SPEAKER)){
@@ -712,7 +716,7 @@ function interact(k){actions[k]()}
 window.addEventListener('pagehide',save)
 
 // 文本消息、相片与未发送的回复分开显示。旧版本消息 ID 仍可读。
-const outgoing=['who','why','got','ok','pic','arrived','road','keys']
+const outgoing=['who','why','got','ok','pic','arrived','road','atdoor','catinbox','keys']
 const keyImage=assetTag('items','key','keyshot','钥匙照片')
 function send(a,b){
  if(!s.bat||s.chat.includes(a))return phone()
@@ -767,13 +771,20 @@ function phone(scroll=false){
  function options(){
  composer.replaceChildren()
  let groups=[]
+ // Context-aware replies based on current scene & events
  if(s.scene===4&&s.cat==='hall'&&!s.chat.includes('pic')&&!s.identified)groups.push([['pic','photo']])
- if(s.chat.includes('home')&&!s.chat.includes('arrived')){
-  if(s.scene===5)groups.push([['arrived']])
-  else if(!s.chat.includes('road'))groups.push([['road','care']])
+ if(s.scene===5&&(s.cat==='box'||s.sentBox)&&!s.chat.includes('catinbox'))groups.push([['catinbox','toldyou']])
+ if(s.chat.includes('home')){
+  if(s.scene===5&&!s.chat.includes('arrived'))groups.push([['arrived','sleepwell']])
+  else if(s.scene>=3&&s.scene<5&&!s.chat.includes('atdoor')&&!s.chat.includes('arrived')){
+   let row=[['atdoor','care']]
+   if(!s.chat.includes('road'))row.push(['road','care'])
+   groups.push(row)
+  }
  }
- if(!s.chat.includes('got')&&!s.chat.includes('keys'))groups.push([['got','great'],['keys','great']])
- let more=[['who','answer'],['why','reason'],['ok','noted']].filter(([a])=>!s.chat.includes(a))
+ // Only show early airport replies before entering the apartment building
+ if(s.scene<4&&!s.chat.includes('got')&&!s.chat.includes('keys'))groups.push([['got','great'],['keys','great']])
+ let more=[s.scene<4&&!s.identified&&['who','answer'],!s.chat.includes('reason')&&['why','reason'],s.scene<4&&['ok','noted']].filter(x=>x&&!s.chat.includes(x[0]))
  if(more.length)groups.push(more)
  if(!groups.length){elem(composer,'button','doneChat','收起手机，继续探索',closePanel);return}
  elem(composer,'div','chooseTitle','<b>你想怎么回？</b><span>点选预览，确认后发送</span>')
