@@ -213,8 +213,9 @@ function weekBag(){
  const pack=elem(panel,'div','parcel-book','')
  for(const [i,k] of keepsakes.entries()){
   const received=s.w.gifts.includes(k)
-  const status=received?(W.has(k)?'在背包里':k==='coin'?'已经售出':'已还佐娅'):['星期日','星期一','星期三'][i]
-  elem(pack,'div',received?'':'unseen',(received?item(k):'<b>?</b>')+'<strong>'+(received?MoscowArt.items[k]:'第 '+(i+1)+' 件')+'</strong><small>'+status+'</small>')
+  const status=received?(W.has(k)?'点按查看':k==='coin'?'已经售出':'已还佐娅'):['星期日','星期一','星期三'][i]
+  const el=elem(pack,received?'button':'div',received?'':'unseen',(received?item(k):'<b>?</b>')+'<strong>'+(received?MoscowArt.items[k]:'第 '+(i+1)+' 件')+'</strong><small>'+status+'</small>',received?()=>inspectItem(k):null)
+  if(received)el.style.cursor='pointer'
  }
  elem(panel,'div','talkChoices','背包'+(W.has('troika')?'　·　卡内余额 '+W.f().balance+' ₽':''))
  itemTray(s.w.bag.filter(id=>!keepsakes.includes(id)))

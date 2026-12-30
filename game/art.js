@@ -45,11 +45,57 @@ function npcFace(title){
   if(/我|首夜|莫斯科|准备休息|今晚睡在哪/.test(title))return portrait(true)
   return ''
 }
+const ITEM_INFO={
+  key:['🔑 门禁凭证','博物馆街 8 号 2 单元的蓝色门禁扣和 42 室黄铜钥匙，进楼和开门全靠它。'],
+  card:['🪪 住处线索','纸质入住卡，印着站名、门牌和房号，手机没电时也能靠它认路。'],
+  'bus-ticket':['🎫 单程车票','17 路夜班公交纸质票（150 ₽）。多买一张送给乘客还能结缘。'],
+  troika:['🚇 被动省钱','莫斯科三套车交通卡。坐地铁与公交从 150 ₽ 降到 57 ₽，自动扣余额。'],
+  water:['💧 暖胃补给','便利店冷柜的矿泉水，喝下后可补充 10 点饱腹。'],
+  bread:['🍗 随身补给 · 剧情道具','纸袋里的热面包。在背包吃掉可恢复 25 点饱腹；首夜 42 室门口也能用来引开橘猫。'],
+  tea:['☕ 暖身热饮','热腾腾的俄式红茶，零下二十度的最佳续命饮品。'],
+  gingerbread:['🍗 随身补给','俄式蜂蜜姜饼（Пряники），在背包里可直接吃掉恢复 25 点饱腹。'],
+  list:['📋 采购清单','安娜贴在冰箱上的俄文购物单，记着今晚合租晚餐需要的食材。'],
+  milk:['🥛 晚餐食材','一升装鲜牛奶，做俄式薄饼和早餐的必备食材。'],
+  apples:['🍎 晚餐食材','新鲜红苹果，记住 без пакета 可以省下塑料袋钱。'],
+  salt:['🧂 晚餐食材','食盐（Соль）。和糖长得几乎一模一样，千万别拿错！'],
+  sugar:['🍬 晚餐陷阱','白糖（Сахар）。如果不小心当成盐下锅，会做出一锅焦糖风味罗宋汤。'],
+  jam:['🍗 随身补给 · 熟人馈赠','佐娅奶奶自制的草莓果酱，晚餐配薄饼绝佳，也可在背包直接吃掉（饱腹 +25）。'],
+  borscht:['🍲 暖心大餐','安娜拿手的俄式罗宋汤，喝完浑身暖洋洋的。'],
+  pancakes:['🍗 随身补给','刚煎好的俄式薄饼（Блины），在背包里可直接吃掉恢复 25 点饱腹。'],
+  candle:['🕯️ 停电应急','房东伊万大爷嘴硬心软塞给你的粗蜡烛，暴雪停电夜全靠它照明。'],
+  feeder:['🤖 邻居奇遇','奥列格网购的中国产自动喂猫器，会用他的俄语录音喊小橘吃饭。'],
+  scarf:['🛡️ 被动保暖','佐娅奶奶亲手织的厚羊毛围巾。装备后所有户外寒冷消耗减半，Day 05 发烧少走 15 分钟。'],
+  medicine:['💊 关键药品','从俄式药店 АПТЕКА 买回来的退烧感冒药（От простуды）。'],
+  postcard:['🎨 创业凭证','安娜手绘的莫斯科雪景与小橘明信片，开启周三插画咖啡摊试营业的关键物品。'],
+  coin:['🎁 小橘快递 · 1/3','1980 年莫斯科奥运纪念币，边上有两颗小牙印。可在跳蚤市场卖 600 ₽，不影响全收集记录。'],
+  yarn:['🎁 小橘快递 · 2/3','小橘叼来的红色毛线球，里面卷着佐娅奶奶的旧车票，还给她有惊喜回礼。'],
+  camera:['📷 隐藏相册 · 可转卖','苏联老式泽尼特胶片相机。可留着拍 3 张莫斯科雪景底片，或在咖啡馆卖给收藏家赚 3,000 ₽。'],
+  ticket:['🎁 小橘快递 · 3/3','背面写着 Подвал 17 的老式地下爵士酒吧入场券，集齐旧物可在第 6 天深夜解锁隐藏结局。'],
+  box:['📦 猫猫陷阱','42 室玄关的大纸箱，一旦被小橘钻进去，连猫带箱都别想轻易分开。']
+}
+function inspectItem(id){
+  const name=MoscowArt.items[id]||id
+  const [tag,desc]=ITEM_INFO[id]||['🎒 随身物品','在莫斯科收集到的物品。']
+  let extra=''
+  if(id==='troika'&&s.w)extra='\n当前卡内余额：<b>'+(W.f().balance||0)+' ₽</b>'
+  popup(name,'')
+  elem(pop,'div','prop-card',assetTag('items',id,'',name)+'<div><span class="item-skill">'+tag+'</span><b>'+name+'</b><small>'+desc+extra+'</small></div>')
+  if(id==='card')btn('翻看俄文入住卡',()=>{hidePop();inspect()},'',true,pop)
+  if(id==='camera'&&s.w&&W.f().photos?.length)btn('翻开泽尼特相册',()=>{hidePop();window.weekAlbum()},'查看已拍底片',true,pop)
+  if(id==='bread'&&!s.w&&s.bread==='away'){
+    btn('现在吃掉面包',()=>{hidePop();s.bread='eaten';fx('warm',1400);log('吃掉打包的面包',2,0,25);closePanel();itemToast('bread','面包微凉但很顶饱 · 饱腹 +25')},'饱腹 +25 · 2 分钟',true,pop)
+  }
+  if(s.w&&!W.f().ending&&s.day<7&&s.food<100&&['pancakes','bread','gingerbread','jam'].includes(id)&&W.has(id)){
+    btn('现在吃掉'+name,()=>{hidePop();fx('warm',1400);W.go(s.w.node,{food:25,remove:[id],label:'吃掉'+name});itemToast(id,'吃掉'+name+' · 饱腹 +'+Math.min(25,100-s.food))},'饱腹 +'+Math.min(25,100-s.food),true,pop)
+  }
+  btn('收起',hidePop,'',false,pop)
+}
 function item(id){return assetTag('items',id,'itemIcon')}
 function itemTray(ids){
   const list=elem(panel,'div','itemTray','')
   for(const id of ids.filter(Boolean)){
-    elem(list,'div','itemSlot',item(id)+'<small>'+MoscowArt.items[id]+'</small>')
+    const slot=elem(list,'button','itemSlot',item(id)+'<small>'+MoscowArt.items[id]+'</small>',()=>inspectItem(id))
+    slot.setAttribute('aria-label','查看 '+MoscowArt.items[id])
   }
 }
 function badge(id){return assetTag('badges',id,'badgeIcon')}
