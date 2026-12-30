@@ -336,7 +336,15 @@ function beep(h,d=.07,v=.022,type='triangle'){
 function step(){if(window.Sound)Sound.step();else beep(105+Math.random()*45,.06,.028)}
 function sfxKnock(){beep(120,.08,.06,'sine');setTimeout(()=>beep(115,.08,.055,'sine'),160)}
 function sfxCard(ok){if(ok){beep(880,.08,.03);setTimeout(()=>beep(1180,.1,.03),90)}else{beep(220,.12,.04,'sawtooth');setTimeout(()=>beep(180,.14,.04,'sawtooth'),130)}}
-let ruVoiceWarned=false, voicePlayer=null, voiceBlobCache={}
+let ruVoiceWarned=false, voicePlayer=null, voiceBlobCache={}, voicePackPromise=null
+function ensureVoicePack(){
+ if(typeof inlineVoice!=='undefined')return Promise.resolve(inlineVoice)
+ if(!voicePackPromise&&location.protocol!=='file:'){
+  voicePackPromise=fetch('../assets/voice/pack.json').then(r=>r.ok?r.json():{}).then(d=>{window.inlineVoice=d;return d}).catch(()=>({}))
+ }
+ return voicePackPromise||Promise.resolve({})
+}
+if(typeof inlineVoice==='undefined'&&location.protocol!=='file:')ensureVoicePack()
 function findVoiceFile(txt){
  if(typeof voiceMap==='undefined'||!txt)return ''
  const clean=String(txt).trim()
@@ -401,6 +409,22 @@ function voiceProfileFor(txt,whoHint){
  if(who==='me')who=typeof traveler==='function'?traveler():'female'
  return VOICE_CAST[who]||{rate:0.96,keepPitch:true}
 }
+function playVoiceData(dataUri,finalRate,prof,txt){
+ try{
+  if('speechSynthesis' in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))window.speechSynthesis.cancel()
+  if(voicePlayer){try{voicePlayer.pause()}catch{}}
+  const a=new Audio(dataUri)
+  a.setAttribute('playsinline','')
+  a.preservesPitch=prof.keepPitch
+  a.webkitPreservesPitch=prof.keepPitch
+  a.mozPreservesPitch=prof.keepPitch
+  a.playbackRate=finalRate
+  voicePlayer=a
+  const p=a.play()
+  if(p&&p.catch)p.catch(()=>speakFallback(txt,finalRate,prof))
+  return true
+ }catch{return false}
+}
 function speakRu(txt,rate=null,whoHint=''){
  if(muted||!txt)return
  window.Sound?.duck(2200)
@@ -410,20 +434,14 @@ function speakRu(txt,rate=null,whoHint=''){
  const file=findVoiceFile(txt)
  const dataUri=file&&typeof inlineVoice!=='undefined'&&inlineVoice[file]
  if(dataUri){
-  try{
-   if('speechSynthesis' in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))window.speechSynthesis.cancel()
-   if(voicePlayer){try{voicePlayer.pause()}catch{}}
-   const a=new Audio(dataUri)
-   a.setAttribute('playsinline','')
-   a.preservesPitch=prof.keepPitch
-   a.webkitPreservesPitch=prof.keepPitch
-   a.mozPreservesPitch=prof.keepPitch
-   a.playbackRate=finalRate
-   voicePlayer=a
-   const p=a.play()
-   if(p&&p.catch)p.catch(()=>speakFallback(txt,finalRate,prof))
-   return
-  }catch{}
+  if(playVoiceData(dataUri,finalRate,prof,txt))return
+ }
+ if(file&&typeof inlineVoice==='undefined'&&location.protocol!=='file:'){
+  ensureVoicePack().then(pack=>{
+   if(pack&&pack[file])playVoiceData(pack[file],finalRate,prof,txt)
+   else speakFallback(txt,finalRate,prof)
+  })
+  return
  }
  speakFallback(txt,finalRate,prof)
 }
