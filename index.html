@@ -2526,7 +2526,7 @@ function reviewSeason(day){
         bothSeasonings()?'昨晚多买的糖派上了用场。往茶里舀了一小勺，门外就传来一阵轻轻的刮擦声。':
         s.d2?.jam?'拧开佐娅奶奶的果酱罐，门外就响起一阵轻轻的刮擦声。':'星期天一早，门外传来一阵轻轻的刮擦声。'
       W.scene('hall','门垫上的快递员',morning+'\n\n'+(trust?'小橘嘴里叼着什么。我伸出手，它先把一只爪子郑重地按在我鞋上。':'一开门，门垫长出两只耳朵。我蹲下来，小橘睁了一只眼，又闭上了。'),trust?'cat-coin':'cat-stare')
-      btn('蹲下，挠挠它的下巴',()=>W.go('3.coin',{label:'小橘的早安仪式',mins:5,bonds:{cat:1}}),'小橘信任 +1',true)
+      btn('蹲下，挠挠它的下巴',()=>W.go('3.coin',{label:'小橘的早安仪式',mins:5,bonds:{cat:1}}),'5 分钟 · 陪它待一会儿',true)
       if(trust)btn('拿手心接住它的礼物',()=>W.go('3.coin'))
       else btn('让它再睡会儿，先找份活',()=>W.go('3.jobs',{label:'轻手轻脚绕过小橘',mins:5}))
     },
@@ -2581,10 +2581,10 @@ function reviewSeason(day){
     },
     '3.box'(){
       W.scene('entry','这里有两个奥列格','“小橘，来吃饭！”机器一开口，小橘原地起飞，一头扎进纸箱。纸箱在地板上滑了半米。\n\n奥列格笑得站不起来，给你盛了满满一盘热饺子。','cat-box')
-      btn(item('box')+'把猫碗推到箱口，一起吃饭',()=>W.go('3.snow',{at:'17:00',label:'收到奥列格的谢礼',money:1000,food:40,bonds:{oleg:2,cat:1}}),'收入 1000 ₽ · 饱腹 +40 · 奥列格 +2 · 小橘 +1',true)
+      btn(item('box')+'把猫碗推到箱口，一起吃饭',()=>W.go('3.snow',{at:'17:00',label:'收到奥列格的谢礼',money:1000,food:40,bonds:{oleg:2,cat:1}}),'吃顿热饺子，帮他调好定时',true)
     },
     '3.snow'(){
-      const back=W.f().d3Job==='cafe'?'回到家，刚掸掉大衣上的雪，厨房的灯闪了两下。':'吃完饺子，帮奥列格收拾好纸箱。我回到隔壁，一按开关，灯没亮。'
+      const back=W.f().d3Job==='cafe'?'回到家，刚掸掉大衣上的雪，厨房的灯闪了两下。':'吃完饺子，帮奥列格把喂猫器的定时调好，天不知不觉黑了。回到隔壁一按开关，灯没亮。'
       W.scene('blackout','整条街都黑了',back+'窗外横着刮雪，冰箱也没了动静。\n\n摸黑翻出半截蜡烛，门就响了。砰，砰，砰。','me')
       dense()
       W.ru('d3_no_light')
@@ -2608,7 +2608,7 @@ function reviewSeason(day){
       if(beat==='hello')W.ru('d3_landlord')
       if(!doneMeter&&s.bat>=3)btn('打开手电，帮他报数',()=>W.go('3.meter',{label:'打开手机手电',bat:-3}),'电量 −3% · 数字听说',true)
       if(!doneMeter&&s.bat<3)note('手机电量太低。借着烛光，伊万也能自己抄表。')
-      if(!f.catVisit&&W.bond('cat')>=1)btn('让小橘来接待房东',()=>W.go('3.visit',{label:'小橘替你交涉',mins:10,flags:{catVisit:true,visitBeat:'cat'},bonds:{ivan:1,cat:1}}),'伊万 +1 · 小橘 +1')
+      if(!f.catVisit&&W.bond('cat')>=1)btn('让小橘来接待房东',()=>W.go('3.visit',{label:'小橘替你交涉',mins:10,flags:{catVisit:true,visitBeat:'cat'},bonds:{ivan:1,cat:1}}),'10 分钟 · 看看房东的反应')
       if(!played){
         W.ru('d3_chess')
         btn('摆开棋盘，陪他下一局',()=>W.go('3.chess'),'点着蜡烛下一盘快棋',!!doneMeter)
@@ -2631,7 +2631,7 @@ function reviewSeason(day){
       W.ru('d3_warm_tea')
       btn(item('tea')+'把最热的那杯留给安娜',()=>shareTea({anna:1},'anna'),'递给下班回来的室友',true)
       btn('和奥列格聊聊隔壁的猫',()=>shareTea({oleg:1},'oleg'),'和 41 室邻居多聊几句')
-      btn('替小橘铺好毯子',()=>shareTea({cat:1},'cat'),'小橘信任 +1')
+      btn('替小橘铺好毯子',()=>shareTea({cat:1},'cat'),'让小橘也暖和暖和')
     },
     '3.light'(){
       const beat={anna:'安娜把杯子捂在手心，悄悄把毯子分给你一半。',cat:'小橘把下巴搁在你的膝盖上，呼噜声比冰箱响。',oleg:'奥列格给你看了一张小橘小时候的照片。那时候，一个茶杯就装得下它。'}
@@ -2641,7 +2641,8 @@ function reviewSeason(day){
     },
     '3.close'(){
       W.scene(evening(),'在莫斯科的第三夜','窗玻璃上映着三个人、一只猫。安娜拿起铅笔，在购物单背面照着画了下来，撕下那一角递给我。\n\n“收好。这是咱们第一张合照。”','anna-smile')
-      note('今天挣了 <b>'+income()+' ₽</b>　·　余款 <b>'+s.money+' ₽</b><br>俄语手记 <b>'+W.words()+' 词</b>　·　小橘的礼物 '+s.w.gifts.length+' / 3')
+      const earned=W.f().d3Job==='feeder'?1000:income()
+      note('今天挣了 <b>'+earned+' ₽</b>　·　余款 <b>'+s.money+' ₽</b><br>俄语手记 <b>'+W.words()+' 词</b>　·　小橘的礼物 '+s.w.gifts.length+' / 3')
       btn('睡到周一，去赶早高峰',()=>weekNext(4),'第 04 天 · 莫斯科地铁',true)
     }
   })
@@ -2855,7 +2856,6 @@ function reviewSeason(day){
         if (W.has('yarn') && !done.includes('yarn')) route(item('yarn')+'找佐娅奶奶归还毛线','4.zoya',null,metZoya()?'去早市找熟人':'茶炊旁，红花头巾')
         if (!W.has('yarn') && !done.includes('yarn')) para('红毛线还留在 41 室门口。')
       }
-      coinOffer()
       if (done.length) route('坐车回 42 室','4.evening',{label:'回到 42 室',at:'20:00',cold:10},'结束今天的行程 · '+coldNote(10),done.length===2)
       albumButton()
     },
@@ -2893,7 +2893,7 @@ function reviewSeason(day){
       W.scene('press','第一张归你',
         '安娜在最上面那张明信片背后签上两个人的名字。\n“周三试营业。你收钱，我负责把小橘从桌子上抱下去。”','anna-smile')
       W.ru('d4_beautiful')
-      route(item('postcard')+'把明信片夹进手记','4.hub',null,'安娜好感 '+W.bond('anna')+' / 5 · 周三去博物馆街出摊',true)
+      route(item('postcard')+'把明信片夹进手记','4.hub',null,'周三去博物馆街出摊',true)
     },
     '4.camera'() {
       W.scene('flea','角落里的泽尼特',
@@ -3022,9 +3022,9 @@ function reviewSeason(day){
       W.scene('pharmacy','隔着一层玻璃',
         '药剂师把柜台上的小喇叭往我这边转了转。\n“哪里不舒服？”\n我得先说清楚自己在<b>发烧</b>。')
       W.line('Что вас беспокоит?','您哪里不舒服？')
-      route(W.text('d5_stomach'),'5.wrong',{label:'症状说岔了',flags:{miss5:'stomach'},mins:3,mishap:'本想说发烧，开口先说了胃。'})
-      route(W.text('d5_fever'),'5.counter',{label:'向药剂师说明发烧',learned:['d5_fever']})
-      route(W.text('d5_headache'),'5.more',{label:'先说明头疼',learned:['d5_headache']})
+      line('d5_stomach',()=>W.go('5.wrong',{label:'症状说岔了',flags:{miss5:'stomach'},mins:3,mishap:'本想说发烧，开口先说了胃。'}))
+      line('d5_fever',()=>W.go('5.counter',{label:'向药剂师说明发烧',learned:['d5_fever']}))
+      line('d5_headache',()=>W.go('5.more',{label:'先说明头疼',learned:['d5_headache']}))
       helpButton()
     },
     '5.more'() {
@@ -3225,14 +3225,14 @@ function reviewSeason(day){
   '6.start'(){
    const yesterday=f().paidBy5?'昨天帮我垫钱的'+(f().paidBy5==='anna'?'安娜':'奥列格')+'发来一只茶杯的表情。我还欠人家一杯茶。':W.has('scarf')?'佐娅的围巾搭在椅背上，摸起来还是热的。':'隔壁的汤碗已经洗好了，等着还给奥列格。'
    W.scene('entry','一张卷了边的纸','雪停了，头也不疼了。'+yesterday+'\n低头一看，小橘正坐在我的鞋上，嘴里露出半截硬纸。','cat-stare')
-   btn('挠挠小橘的下巴',()=>W.go('6.gift',{label:'和小橘打招呼',bonds:{cat:1},mins:5}),'信任 +1',true)
+   btn('挠挠小橘的下巴',()=>W.go('6.gift',{label:'和小橘打招呼',bonds:{cat:1},mins:5}),'5 分钟',true)
    btn('伸出手，等它自己过来',()=>W.go('6.gift',{mins:5}))
   },
   '6.gift'(){
    const trust=W.bond('cat')
    if(trust<3){
     W.scene('hall','一只谨慎的猫','它看了看我的手，低头把硬纸往门垫底下塞了塞。','cat-stare')
-    btn('留下来给它梳毛',()=>W.go('6.gift',{mins:10,bonds:{cat:1},label:'给小橘梳毛'}),'信任 '+trust+' / 3　·　再加 1',true)
+    btn('留下来给它梳毛',()=>W.go('6.gift',{mins:10,bonds:{cat:1},label:'给小橘梳毛'}),'花 10 分钟耐心陪它',true)
     btn('让它看家，收拾东西出门',()=>W.go('6.plan'))
     return
    }
@@ -3240,11 +3240,11 @@ function reviewSeason(day){
    W.scene('entry',s.w.gifts.length===2?'小橘的第三次投递':'一张旧入场券','小橘松了口。旧票背面写着 <b>Подвал 17</b>，旁边盖着一枚萨克斯圆戳。'+oldMark,'cat-purr')
    W.ru('d6_ticket_bar')
    itemTray([...s.w.gifts,'ticket'])
-   btn('把入场券夹进手记',()=>W.go('6.plan',{label:'收下小橘的爵士入场券',add:['ticket'],learned:['d6_ticket_bar'],bonds:{cat:1}}),'信任 +1 · 今晚留意地下室的门',true)
+   btn('把入场券夹进手记',()=>W.go('6.plan',{label:'收下小橘的爵士入场券',add:['ticket'],learned:['d6_ticket_bar'],bonds:{cat:1}}),'今晚留意地下室的门',true)
   },
   '6.plan'(){
    const left=2-(f().shifts||0)
-   const plan=!f().shifts&&f().thanked6?'我把洗好的茶杯扣在架子上，抖开桌上的日程表。安娜在傍晚那一栏画了一颗星。':!f().shifts?'安娜在窗玻璃上画了个太阳。“今晚带你去个地方。”'+(f().stall?'门边的纸箱装满了我们印的明信片。':'手机弹出一则临时翻译的招募消息。'):left?'还来得及做一件事。安娜给我发来一张手绘地图，终点画了一颗星。':'窗户映出屋里的灯。安娜灌满一壶红茶，把两个纸杯叠起来塞进我大衣的口袋。'
+   const plan=!f().shifts&&f().thanked6?'我把洗好的茶杯扣在架子上，抖开桌上的日程表。安娜在傍晚那一栏画了一颗星。':!f().shifts?'安娜在窗玻璃上画了个太阳。“今晚带你去个地方。”'+(f().stall?'门边的纸箱装满了我们印的明信片，手机里还躺着一则临时翻译招募。':'手机弹出一则临时翻译的招募消息。'):left?'还来得及做一件事。安娜给我发来一张手绘地图，终点画了一颗星。':'窗户映出屋里的灯。安娜灌满一壶红茶，把两个纸杯叠起来塞进我大衣的口袋。'
    W.scene(left?'kitchen':'windowseat','雪后的星期三',plan,'anna-smile')
    elem(panel,'div','wed-strip','<div class="'+(left===2?'lit':'')+'">11:00</div><div class="'+(left===1?'lit':'')+'">14:30</div><div class="'+(!left?'lit':'')+'">18:00</div>')
    if(f().helper5&&!f().thanked6){
@@ -3252,16 +3252,16 @@ function reviewSeason(day){
     btn(item('tea')+'给'+name+'泡杯热茶',()=>W.go('6.thanks',{label:'给'+name+'泡茶道谢',mins:5,bonds:{[helper]:1},flags:{thanked6:helper}}),'谢谢昨天的帮忙 · 5 分钟，不占时段')
    }
    if(left){
-    if(f().stall&&!f().stallSuccess)btn(item('postcard')+'去博物馆街出摊',()=>shift('6.pitch'),'两人的第一次试营业 · 分红 3,000 ₽',true)
-    if(!f().interpreted)btn('接下会展翻译',()=>shift('6.work'),'三句随行俄语 · 收入 2,000–3,500 ₽',!f().stall||f().stallSuccess)
+    if(f().stall&&!f().stallSuccess)btn(item('postcard')+'去博物馆街出摊',()=>shift('6.pitch'),'两人的第一次试营业',true)
+    if(!f().interpreted)btn('接下会展翻译',()=>shift('6.work'),'三句随行俄语 · 临时兼职',!f().stall||f().stallSuccess)
     if(!f().visited)btn(item('tea')+'去 41 室喝茶',()=>shift('6.friends'),W.bond('zoya')?'奥列格说佐娅也在':'还汤碗，认识隔壁的客人')
    }
    btn('复习俄语手记',weekPractice,W.words()+' / 100 词 · 练习不占时段')
    btn('出门看夜景',()=>W.go('6.ride',{label:'和安娜出门',at:'18:00',food:20}),'吃过晚饭 · 结束白天行程',!left)
   },
   '6.thanks'(){
-   const anna=f().thanked6==='anna'
-   W.scene(anna?'kitchen':'hall','昨天的那份人情',anna?'安娜接过热茶，先用手背试了试我的额头。“不烫了。”她这才放心喝茶。':'奥列格伸手来接，小橘抢先探出了脑袋。“没有你的份。昨天的电话里，你一句忙也没帮上。”',anna?'anna-smile':'oleg-smile')
+   const anna=f().thanked6==='anna', paidNote=f().paidBy5===f().thanked6?'\n\n我掏出 240 ₽ 递过去，'+(anna?'她':'他')+'笑着推了回来：“这杯热茶就当两清啦。”':''
+   W.scene(anna?'kitchen':'hall','昨天的那份人情',(anna?'安娜接过热茶，先用手背试了试我的额头。“不烫了。”她这才放心喝茶。':'奥列格伸手来接，小橘抢先探出了脑袋。“没有你的份。昨天的电话里，你一句忙也没帮上。”')+paidNote,anna?'anna-smile':'oleg-smile')
    W.ru('d4_thanks')
    btn('收好茶罐，继续今天的安排',()=>W.go('6.plan',{learned:['d4_thanks']}),'',true)
   },
@@ -3270,7 +3270,7 @@ function reviewSeason(day){
   '6.sold'(){
    W.scene('stall','最后一杯桂花拿铁','安娜把空纸杯叠成一座塔，拍了张照。“以后有了自己的店，我就把这张挂墙上。”\n她把钱数成两摞。我的这一摞有 <b>3,000 ₽</b>。','anna-laugh')
    W.ru('d6_sold_out')
-   btn('收好分红',()=>W.go('6.plan',{label:'插画摊试营业分红',money:3000,flags:{...done(),stallSuccess:true},bonds:{anna:1},cold:12,mins:45}),'安娜 +1 · 分红 +3,000 ₽',true)
+   btn('收好分红',()=>W.go('6.plan',{label:'插画摊试营业分红',money:3000,flags:{...done(),stallSuccess:true},bonds:{anna:1},cold:12,mins:45}),'收进钱包 · +3,000 ₽',true)
   },
   '6.envelope'(){
    W.scene('metro','地铁口的信封','代表团的大巴开走了。我站在车站口，从信封里倒出一张签了名的合影和今天的报酬。\n基础报酬 2,000 ₽，首次答对 '+(3-f().missed6.length)+' 题。',traveler()+'-happy')
@@ -3280,7 +3280,7 @@ function reviewSeason(day){
    const hello=W.has('scarf')?'看我还戴着那条围巾，佐娅满意地把线头塞了回去。':s.gift?'“这回我请客。”佐娅指了指茶壶，“还你那张车票。”':s.mode==='bus'?'奥列格介绍我认识佐娅。原来，她就是末班车上戴花头巾的奶奶。':'奥列格介绍我认识老邻居佐娅。她拉我坐下，给我倒了杯热茶。'
    W.scene('hall','41 室的地址簿','我把洗好的汤碗还给奥列格。'+hello+'\n佐娅在我的手记上画了条从地铁站到她家的路。“走丢了就打给我。”','zoya-smile')
    W.line('До встречи!','回头见！')
-   btn('把我的号码也写给他们',()=>W.go('6.plan',{label:'和邻居们交换号码',mins:150,bonds:{oleg:2,zoya:2},flags:{...done(),visited:true},food:25}),'奥列格 +2 · 佐娅 +2',true)
+   btn('把我的号码也写给他们',()=>W.go('6.plan',{label:'和邻居们交换号码',mins:150,bonds:{oleg:2,zoya:2},flags:{...done(),visited:true},food:25}),'喝完热茶，道别回家',true)
   },
   '6.ride'(){
    const old=s.mode==='taxi',price=old?900:1800

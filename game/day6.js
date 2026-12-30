@@ -53,14 +53,14 @@
   '6.start'(){
    const yesterday=f().paidBy5?'昨天帮我垫钱的'+(f().paidBy5==='anna'?'安娜':'奥列格')+'发来一只茶杯的表情。我还欠人家一杯茶。':W.has('scarf')?'佐娅的围巾搭在椅背上，摸起来还是热的。':'隔壁的汤碗已经洗好了，等着还给奥列格。'
    W.scene('entry','一张卷了边的纸','雪停了，头也不疼了。'+yesterday+'\n低头一看，小橘正坐在我的鞋上，嘴里露出半截硬纸。','cat-stare')
-   btn('挠挠小橘的下巴',()=>W.go('6.gift',{label:'和小橘打招呼',bonds:{cat:1},mins:5}),'信任 +1',true)
+   btn('挠挠小橘的下巴',()=>W.go('6.gift',{label:'和小橘打招呼',bonds:{cat:1},mins:5}),'5 分钟',true)
    btn('伸出手，等它自己过来',()=>W.go('6.gift',{mins:5}))
   },
   '6.gift'(){
    const trust=W.bond('cat')
    if(trust<3){
     W.scene('hall','一只谨慎的猫','它看了看我的手，低头把硬纸往门垫底下塞了塞。','cat-stare')
-    btn('留下来给它梳毛',()=>W.go('6.gift',{mins:10,bonds:{cat:1},label:'给小橘梳毛'}),'信任 '+trust+' / 3　·　再加 1',true)
+    btn('留下来给它梳毛',()=>W.go('6.gift',{mins:10,bonds:{cat:1},label:'给小橘梳毛'}),'花 10 分钟耐心陪它',true)
     btn('让它看家，收拾东西出门',()=>W.go('6.plan'))
     return
    }
@@ -68,11 +68,11 @@
    W.scene('entry',s.w.gifts.length===2?'小橘的第三次投递':'一张旧入场券','小橘松了口。旧票背面写着 <b>Подвал 17</b>，旁边盖着一枚萨克斯圆戳。'+oldMark,'cat-purr')
    W.ru('d6_ticket_bar')
    itemTray([...s.w.gifts,'ticket'])
-   btn('把入场券夹进手记',()=>W.go('6.plan',{label:'收下小橘的爵士入场券',add:['ticket'],learned:['d6_ticket_bar'],bonds:{cat:1}}),'信任 +1 · 今晚留意地下室的门',true)
+   btn('把入场券夹进手记',()=>W.go('6.plan',{label:'收下小橘的爵士入场券',add:['ticket'],learned:['d6_ticket_bar'],bonds:{cat:1}}),'今晚留意地下室的门',true)
   },
   '6.plan'(){
    const left=2-(f().shifts||0)
-   const plan=!f().shifts&&f().thanked6?'我把洗好的茶杯扣在架子上，抖开桌上的日程表。安娜在傍晚那一栏画了一颗星。':!f().shifts?'安娜在窗玻璃上画了个太阳。“今晚带你去个地方。”'+(f().stall?'门边的纸箱装满了我们印的明信片。':'手机弹出一则临时翻译的招募消息。'):left?'还来得及做一件事。安娜给我发来一张手绘地图，终点画了一颗星。':'窗户映出屋里的灯。安娜灌满一壶红茶，把两个纸杯叠起来塞进我大衣的口袋。'
+   const plan=!f().shifts&&f().thanked6?'我把洗好的茶杯扣在架子上，抖开桌上的日程表。安娜在傍晚那一栏画了一颗星。':!f().shifts?'安娜在窗玻璃上画了个太阳。“今晚带你去个地方。”'+(f().stall?'门边的纸箱装满了我们印的明信片，手机里还躺着一则临时翻译招募。':'手机弹出一则临时翻译的招募消息。'):left?'还来得及做一件事。安娜给我发来一张手绘地图，终点画了一颗星。':'窗户映出屋里的灯。安娜灌满一壶红茶，把两个纸杯叠起来塞进我大衣的口袋。'
    W.scene(left?'kitchen':'windowseat','雪后的星期三',plan,'anna-smile')
    elem(panel,'div','wed-strip','<div class="'+(left===2?'lit':'')+'">11:00</div><div class="'+(left===1?'lit':'')+'">14:30</div><div class="'+(!left?'lit':'')+'">18:00</div>')
    if(f().helper5&&!f().thanked6){
@@ -80,16 +80,16 @@
     btn(item('tea')+'给'+name+'泡杯热茶',()=>W.go('6.thanks',{label:'给'+name+'泡茶道谢',mins:5,bonds:{[helper]:1},flags:{thanked6:helper}}),'谢谢昨天的帮忙 · 5 分钟，不占时段')
    }
    if(left){
-    if(f().stall&&!f().stallSuccess)btn(item('postcard')+'去博物馆街出摊',()=>shift('6.pitch'),'两人的第一次试营业 · 分红 3,000 ₽',true)
-    if(!f().interpreted)btn('接下会展翻译',()=>shift('6.work'),'三句随行俄语 · 收入 2,000–3,500 ₽',!f().stall||f().stallSuccess)
+    if(f().stall&&!f().stallSuccess)btn(item('postcard')+'去博物馆街出摊',()=>shift('6.pitch'),'两人的第一次试营业',true)
+    if(!f().interpreted)btn('接下会展翻译',()=>shift('6.work'),'三句随行俄语 · 临时兼职',!f().stall||f().stallSuccess)
     if(!f().visited)btn(item('tea')+'去 41 室喝茶',()=>shift('6.friends'),W.bond('zoya')?'奥列格说佐娅也在':'还汤碗，认识隔壁的客人')
    }
    btn('复习俄语手记',weekPractice,W.words()+' / 100 词 · 练习不占时段')
    btn('出门看夜景',()=>W.go('6.ride',{label:'和安娜出门',at:'18:00',food:20}),'吃过晚饭 · 结束白天行程',!left)
   },
   '6.thanks'(){
-   const anna=f().thanked6==='anna'
-   W.scene(anna?'kitchen':'hall','昨天的那份人情',anna?'安娜接过热茶，先用手背试了试我的额头。“不烫了。”她这才放心喝茶。':'奥列格伸手来接，小橘抢先探出了脑袋。“没有你的份。昨天的电话里，你一句忙也没帮上。”',anna?'anna-smile':'oleg-smile')
+   const anna=f().thanked6==='anna', paidNote=f().paidBy5===f().thanked6?'\n\n我掏出 240 ₽ 递过去，'+(anna?'她':'他')+'笑着推了回来：“这杯热茶就当两清啦。”':''
+   W.scene(anna?'kitchen':'hall','昨天的那份人情',(anna?'安娜接过热茶，先用手背试了试我的额头。“不烫了。”她这才放心喝茶。':'奥列格伸手来接，小橘抢先探出了脑袋。“没有你的份。昨天的电话里，你一句忙也没帮上。”')+paidNote,anna?'anna-smile':'oleg-smile')
    W.ru('d4_thanks')
    btn('收好茶罐，继续今天的安排',()=>W.go('6.plan',{learned:['d4_thanks']}),'',true)
   },
@@ -98,7 +98,7 @@
   '6.sold'(){
    W.scene('stall','最后一杯桂花拿铁','安娜把空纸杯叠成一座塔，拍了张照。“以后有了自己的店，我就把这张挂墙上。”\n她把钱数成两摞。我的这一摞有 <b>3,000 ₽</b>。','anna-laugh')
    W.ru('d6_sold_out')
-   btn('收好分红',()=>W.go('6.plan',{label:'插画摊试营业分红',money:3000,flags:{...done(),stallSuccess:true},bonds:{anna:1},cold:12,mins:45}),'安娜 +1 · 分红 +3,000 ₽',true)
+   btn('收好分红',()=>W.go('6.plan',{label:'插画摊试营业分红',money:3000,flags:{...done(),stallSuccess:true},bonds:{anna:1},cold:12,mins:45}),'收进钱包 · +3,000 ₽',true)
   },
   '6.envelope'(){
    W.scene('metro','地铁口的信封','代表团的大巴开走了。我站在车站口，从信封里倒出一张签了名的合影和今天的报酬。\n基础报酬 2,000 ₽，首次答对 '+(3-f().missed6.length)+' 题。',traveler()+'-happy')
@@ -108,7 +108,7 @@
    const hello=W.has('scarf')?'看我还戴着那条围巾，佐娅满意地把线头塞了回去。':s.gift?'“这回我请客。”佐娅指了指茶壶，“还你那张车票。”':s.mode==='bus'?'奥列格介绍我认识佐娅。原来，她就是末班车上戴花头巾的奶奶。':'奥列格介绍我认识老邻居佐娅。她拉我坐下，给我倒了杯热茶。'
    W.scene('hall','41 室的地址簿','我把洗好的汤碗还给奥列格。'+hello+'\n佐娅在我的手记上画了条从地铁站到她家的路。“走丢了就打给我。”','zoya-smile')
    W.line('До встречи!','回头见！')
-   btn('把我的号码也写给他们',()=>W.go('6.plan',{label:'和邻居们交换号码',mins:150,bonds:{oleg:2,zoya:2},flags:{...done(),visited:true},food:25}),'奥列格 +2 · 佐娅 +2',true)
+   btn('把我的号码也写给他们',()=>W.go('6.plan',{label:'和邻居们交换号码',mins:150,bonds:{oleg:2,zoya:2},flags:{...done(),visited:true},food:25}),'喝完热茶，道别回家',true)
   },
   '6.ride'(){
    const old=s.mode==='taxi',price=old?900:1800

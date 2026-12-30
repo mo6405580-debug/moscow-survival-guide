@@ -224,7 +224,7 @@
         bothSeasonings()?'昨晚多买的糖派上了用场。往茶里舀了一小勺，门外就传来一阵轻轻的刮擦声。':
         s.d2?.jam?'拧开佐娅奶奶的果酱罐，门外就响起一阵轻轻的刮擦声。':'星期天一早，门外传来一阵轻轻的刮擦声。'
       W.scene('hall','门垫上的快递员',morning+'\n\n'+(trust?'小橘嘴里叼着什么。我伸出手，它先把一只爪子郑重地按在我鞋上。':'一开门，门垫长出两只耳朵。我蹲下来，小橘睁了一只眼，又闭上了。'),trust?'cat-coin':'cat-stare')
-      btn('蹲下，挠挠它的下巴',()=>W.go('3.coin',{label:'小橘的早安仪式',mins:5,bonds:{cat:1}}),'小橘信任 +1',true)
+      btn('蹲下，挠挠它的下巴',()=>W.go('3.coin',{label:'小橘的早安仪式',mins:5,bonds:{cat:1}}),'5 分钟 · 陪它待一会儿',true)
       if(trust)btn('拿手心接住它的礼物',()=>W.go('3.coin'))
       else btn('让它再睡会儿，先找份活',()=>W.go('3.jobs',{label:'轻手轻脚绕过小橘',mins:5}))
     },
@@ -279,10 +279,10 @@
     },
     '3.box'(){
       W.scene('entry','这里有两个奥列格','“小橘，来吃饭！”机器一开口，小橘原地起飞，一头扎进纸箱。纸箱在地板上滑了半米。\n\n奥列格笑得站不起来，给你盛了满满一盘热饺子。','cat-box')
-      btn(item('box')+'把猫碗推到箱口，一起吃饭',()=>W.go('3.snow',{at:'17:00',label:'收到奥列格的谢礼',money:1000,food:40,bonds:{oleg:2,cat:1}}),'收入 1000 ₽ · 饱腹 +40 · 奥列格 +2 · 小橘 +1',true)
+      btn(item('box')+'把猫碗推到箱口，一起吃饭',()=>W.go('3.snow',{at:'17:00',label:'收到奥列格的谢礼',money:1000,food:40,bonds:{oleg:2,cat:1}}),'吃顿热饺子，帮他调好定时',true)
     },
     '3.snow'(){
-      const back=W.f().d3Job==='cafe'?'回到家，刚掸掉大衣上的雪，厨房的灯闪了两下。':'吃完饺子，帮奥列格收拾好纸箱。我回到隔壁，一按开关，灯没亮。'
+      const back=W.f().d3Job==='cafe'?'回到家，刚掸掉大衣上的雪，厨房的灯闪了两下。':'吃完饺子，帮奥列格把喂猫器的定时调好，天不知不觉黑了。回到隔壁一按开关，灯没亮。'
       W.scene('blackout','整条街都黑了',back+'窗外横着刮雪，冰箱也没了动静。\n\n摸黑翻出半截蜡烛，门就响了。砰，砰，砰。','me')
       dense()
       W.ru('d3_no_light')
@@ -306,7 +306,7 @@
       if(beat==='hello')W.ru('d3_landlord')
       if(!doneMeter&&s.bat>=3)btn('打开手电，帮他报数',()=>W.go('3.meter',{label:'打开手机手电',bat:-3}),'电量 −3% · 数字听说',true)
       if(!doneMeter&&s.bat<3)note('手机电量太低。借着烛光，伊万也能自己抄表。')
-      if(!f.catVisit&&W.bond('cat')>=1)btn('让小橘来接待房东',()=>W.go('3.visit',{label:'小橘替你交涉',mins:10,flags:{catVisit:true,visitBeat:'cat'},bonds:{ivan:1,cat:1}}),'伊万 +1 · 小橘 +1')
+      if(!f.catVisit&&W.bond('cat')>=1)btn('让小橘来接待房东',()=>W.go('3.visit',{label:'小橘替你交涉',mins:10,flags:{catVisit:true,visitBeat:'cat'},bonds:{ivan:1,cat:1}}),'10 分钟 · 看看房东的反应')
       if(!played){
         W.ru('d3_chess')
         btn('摆开棋盘，陪他下一局',()=>W.go('3.chess'),'点着蜡烛下一盘快棋',!!doneMeter)
@@ -329,7 +329,7 @@
       W.ru('d3_warm_tea')
       btn(item('tea')+'把最热的那杯留给安娜',()=>shareTea({anna:1},'anna'),'递给下班回来的室友',true)
       btn('和奥列格聊聊隔壁的猫',()=>shareTea({oleg:1},'oleg'),'和 41 室邻居多聊几句')
-      btn('替小橘铺好毯子',()=>shareTea({cat:1},'cat'),'小橘信任 +1')
+      btn('替小橘铺好毯子',()=>shareTea({cat:1},'cat'),'让小橘也暖和暖和')
     },
     '3.light'(){
       const beat={anna:'安娜把杯子捂在手心，悄悄把毯子分给你一半。',cat:'小橘把下巴搁在你的膝盖上，呼噜声比冰箱响。',oleg:'奥列格给你看了一张小橘小时候的照片。那时候，一个茶杯就装得下它。'}
@@ -339,7 +339,8 @@
     },
     '3.close'(){
       W.scene(evening(),'在莫斯科的第三夜','窗玻璃上映着三个人、一只猫。安娜拿起铅笔，在购物单背面照着画了下来，撕下那一角递给我。\n\n“收好。这是咱们第一张合照。”','anna-smile')
-      note('今天挣了 <b>'+income()+' ₽</b>　·　余款 <b>'+s.money+' ₽</b><br>俄语手记 <b>'+W.words()+' 词</b>　·　小橘的礼物 '+s.w.gifts.length+' / 3')
+      const earned=W.f().d3Job==='feeder'?1000:income()
+      note('今天挣了 <b>'+earned+' ₽</b>　·　余款 <b>'+s.money+' ₽</b><br>俄语手记 <b>'+W.words()+' 词</b>　·　小橘的礼物 '+s.w.gifts.length+' / 3')
       btn('睡到周一，去赶早高峰',()=>weekNext(4),'第 04 天 · 莫斯科地铁',true)
     }
   })

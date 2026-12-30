@@ -201,7 +201,6 @@
         if (W.has('yarn') && !done.includes('yarn')) route(item('yarn')+'找佐娅奶奶归还毛线','4.zoya',null,metZoya()?'去早市找熟人':'茶炊旁，红花头巾')
         if (!W.has('yarn') && !done.includes('yarn')) para('红毛线还留在 41 室门口。')
       }
-      coinOffer()
       if (done.length) route('坐车回 42 室','4.evening',{label:'回到 42 室',at:'20:00',cold:10},'结束今天的行程 · '+coldNote(10),done.length===2)
       albumButton()
     },
@@ -239,7 +238,7 @@
       W.scene('press','第一张归你',
         '安娜在最上面那张明信片背后签上两个人的名字。\n“周三试营业。你收钱，我负责把小橘从桌子上抱下去。”','anna-smile')
       W.ru('d4_beautiful')
-      route(item('postcard')+'把明信片夹进手记','4.hub',null,'安娜好感 '+W.bond('anna')+' / 5 · 周三去博物馆街出摊',true)
+      route(item('postcard')+'把明信片夹进手记','4.hub',null,'周三去博物馆街出摊',true)
     },
     '4.camera'() {
       W.scene('flea','角落里的泽尼特',
@@ -368,9 +367,9 @@
       W.scene('pharmacy','隔着一层玻璃',
         '药剂师把柜台上的小喇叭往我这边转了转。\n“哪里不舒服？”\n我得先说清楚自己在<b>发烧</b>。')
       W.line('Что вас беспокоит?','您哪里不舒服？')
-      route(W.text('d5_stomach'),'5.wrong',{label:'症状说岔了',flags:{miss5:'stomach'},mins:3,mishap:'本想说发烧，开口先说了胃。'})
-      route(W.text('d5_fever'),'5.counter',{label:'向药剂师说明发烧',learned:['d5_fever']})
-      route(W.text('d5_headache'),'5.more',{label:'先说明头疼',learned:['d5_headache']})
+      line('d5_stomach',()=>W.go('5.wrong',{label:'症状说岔了',flags:{miss5:'stomach'},mins:3,mishap:'本想说发烧，开口先说了胃。'}))
+      line('d5_fever',()=>W.go('5.counter',{label:'向药剂师说明发烧',learned:['d5_fever']}))
+      line('d5_headache',()=>W.go('5.more',{label:'先说明头疼',learned:['d5_headache']}))
       helpButton()
     },
     '5.more'() {
