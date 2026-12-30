@@ -20,6 +20,13 @@
     ['Мне','горячий','чай','без сахара.','Я буду здесь.'],['我要','热的','茶','不要糖','我在这里喝。'])
   enterPhrase('d3_iced_milk','Холодный кофе с молоком, пожалуйста. С собой.','我要一杯加奶冰咖啡，带走。',
     ['Холодный','кофе','с молоком,','пожалуйста.','С собой.'],['冰的','咖啡','加奶','请','带走。'])
+  enterPhrase('d3_ord_0','Мне горячий кофе, без сахара. Я буду здесь.','我要一杯热咖啡，不要糖，在这儿喝。',
+    ['Мне','горячий','кофе,','без сахара.','Я буду здесь.'],['我要','热的','咖啡','不要糖','在这儿喝'])
+  enterPhrase('d3_ord_1','Холодный чай с лимоном. С собой, пожалуйста.','一杯冰柠檬茶，请打包带走。',
+    ['Холодный','чай','с лимоном.','С собой,','пожалуйста.'],['冰的','茶','加柠檬','带走','请'])
+  enterPhrase('d3_ord_2','Кофе с молоком, с собой. Горячий, пожалуйста.','一杯热加奶咖啡，带走。',
+    ['Кофе','с молоком,','с собой.','Горячий,','пожалуйста.'],['咖啡','加奶','带走','热的','请'])
+  const orderPhraseId = i => i < 3 ? 'd3_ord_' + i : orders[i][0]
   const phrase = order => [W.text(order[0]), order[1]].filter(Boolean).join(' ')
   const drink = picks => picks.map((i,j) => rows[j][i]).join(' · ')
   const correct = (picks, i) => orders[i][2].every((x,j) => picks[j] === x)
@@ -37,38 +44,36 @@
   const knowsOleg = () => W.bond('oleg') > 0 || !!s.d2?.olegVisited
   const evening = () => MoscowArt.scenes.windowseat ? 'windowseat' : 'kitchen'
   function orderPanel(){
-    const n = results().length, order = orders[n]
+    const n = results().length, order = orders[n], pid = orderPhraseId(n)
     W.scene('cafe', '听单  '+(n+1)+' / 5', order[3], '')
     dense()
     const f = W.f()
     const audio = elem(panel,'div','d3-audio','')
-    const transcript = elem(panel,'div','d3-caption',phrase(order))
+    const transcript = elem(panel,'button','d3-caption sentence',phrase(order),()=>translate(pid))
     transcript.lang = 'ru'
-    const canListen = !muted && !!window.speechSynthesis
-    transcript.hidden = canListen && !f.d3Captions
+    transcript.dataset.ru = pid
+    if(known(pid)) transcript.classList.add('read')
+    const canListen = !muted
+    transcript.hidden = !!f.d3HideCaptions
     const listen = rate => {
-      const voices = window.speechSynthesis?.getVoices() || []
-      if(!canListen || !voices.some(v=>/^ru\b/i.test(v.lang))){
-        transcript.hidden = false
-        updateToggle()
-        if(!canListen) return
-      }
+      if(!canListen) return
       speakRu(phrase(order), rate)
     }
-    W.onLeave(()=>window.speechSynthesis?.cancel())
-    elem(audio, 'button', '', canListen?'▶ 听点单':'读点单', () => listen(.92))
-    elem(audio, 'button', '', '慢速 0.7×', () => listen(.68))
+    W.onLeave(()=>{voicePlayer?.pause();window.speechSynthesis?.cancel()})
+    elem(audio, 'button', '', '▶ 听点单', () => listen(.92))
+    elem(audio, 'button', '', '🐢 慢速', () => listen(.68))
+    elem(audio, 'button', '', '📱 查词', () => translate(pid))
     const toggle = elem(audio, 'button', '', '', () => {
       transcript.hidden = !transcript.hidden
       updateToggle()
-      remember({d3Captions:!transcript.hidden})
+      remember({d3HideCaptions:transcript.hidden})
     })
     function updateToggle(){
-      toggle.textContent = transcript.hidden ? '看字幕' : '收起字幕'
+      toggle.textContent = transcript.hidden ? '看字幕' : '藏字幕'
       toggle.setAttribute('aria-expanded', String(!transcript.hidden))
     }
     updateToggle()
-    if(!canListen) audio.innerHTML='<small>'+(muted?'已静音，点菜单可开启朗读。':'本机暂不支持朗读，请看俄文字幕。')+'</small>'
+    if(!canListen) audio.innerHTML='<small>已静音，点左上角菜单可开启声音。</small>'
     const draft = f.cafeDraft
     const picks = rows.map((row,j) => draft?.order===n && row[draft.picks?.[j]] ? draft.picks[j] : 0)
     const ticket = elem(panel, 'div', 'd3-ticket', '<div>ЗАКАЗ  № 0'+(n+1)+'<span>已做对 '+score()+' 单</span></div>')
