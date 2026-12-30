@@ -1302,7 +1302,7 @@ const actions={
  exit(){moveTo(0,[148,385])},
  anna(){actions.bread()},
  bread(){
- if(s.money<150&&!s.tickets&&s.scene<2){show('Касса · 口袋见底了','你翻遍口袋只剩 '+s.money+' ₽，连 150 ₽ 的公交票都买不起了。店员看着你冻红的鼻尖笑了笑：“要不帮我擦一晚桌子，我给你热面包和暖气？”');btn('答应打工擦桌子换宿',()=>{s.mode='broke';log('在便利店擦桌换宿');finish(6)},'触发隐藏结局',true);btn('我再想想办法',closePanel);return}
+ if(s.money<150&&!s.tickets&&s.scene<2){show('Касса · 口袋见底了','你翻遍口袋只剩 '+s.money+' ₽，连 150 ₽ 的公交票都买不起了。店员看着你冻红的鼻尖笑了笑：“要不帮我擦一晚桌子，我给你热面包和暖气？”');btn('答应打工擦桌子换宿',()=>{s.mode='broke';log('在便利店擦桌换宿');finish(6)},'留在店里过夜',true);btn('我再想想办法',closePanel);return}
  if(s.bread)return show('Касса',s.bread==='away'?'手里的纸袋还是热的。':'刚才那只面包已经吃完了。')
  show('Касса　·　180 ₽','柜台上还剩一只面包。');say('coffee')
  btn(item('bread')+'指一下这只面包',()=>{
@@ -1355,7 +1355,7 @@ const actions={
   if(!s.benchSat)btn('坐下来看两分钟雪景',()=>{s.benchSat=true;log('在室外长椅吹冷风',5,0,-8);closePanel();hint('冻得直打哆嗦（饱腹 −8），还好认清了 В центр 是去市中心')},'5 分钟 · 饱腹 −8')
   btn('省钱！直接躺室外长椅睡一晚',()=>confirmAct('⚠️ 室外 −20℃！','你真的要在露天雪地长椅上睡一晚吗？建议先去菜单存个档！',()=>{
    check();s.mode='ice';s.food=0;log('在 −20℃ 室外长椅硬睡',25,0,-45);unlockAch('ice');finish(4)
-  },'头铁，就躺这儿睡！','极高概率冻成冰雕'),'',false)
+  },'头铁，就躺这儿睡！','室外 −20℃ · 免费'),'',false)
   btn('太冷了，赶紧站起来',closePanel,'',true)
  },
  one(){entrance(1)},two(){entrance(2)},neighbor,room,cat:meetCat,carton,knock
@@ -1401,7 +1401,7 @@ function station(){
  if(i===2&&s.remind){s.alerted=true;save();para('佐娅拉了拉你的袖子。');say('now')}
  if(i)btn('在这里下车',()=>{check();s.off=i;save();walkFromStop(i)},'',true)
  if(i<3){let d=[30,15,10][i];btn(i?'继续坐一站':'坐到下一站',()=>{check();s.station++;if(s.station===3)unlockAch('loop');log('抵达 '+phrases[stops[s.station-1]].ru,d);station()},cost(d))}
- if(i===3)btn('太冷了，赖在暖气车厢里不下车',()=>{check();s.mode='loop';unlockAch('loop');log('跟着 17 路开回公交总站',30);finish(5)},'触发隐藏结局：环城夜游')
+ if(i===3)btn('太冷了，赖在暖气车厢里不下车',()=>{check();s.mode='loop';unlockAch('loop');log('跟着 17 路开回公交总站',30);finish(5)},'继续留在车上 · 30 分钟')
  btn('看线路图',actions.map);btn('问问乘客',actions.lady);btn('对照入住卡',inspect)
 }
 function walkFromStop(i){
@@ -1531,12 +1531,11 @@ function ending(){
  if(before)btn('从上个关键选择再试',undo);btn('换条路线重玩',W.restart)
 }
 function review(){
- show('首夜复盘','假如明天又收到一条这样的消息，你会留意哪个词？')
+ show('首夜俄语回顾','点击任意一句可重听俄语发音。记住今晚听过的词，天亮后它们还会再出现。')
  let ids=['warn',s.bread?'serve':null,s.tickets?'howmany':null,s.tickets===2?'sure':null,s.mode==='taxi'?'fare':null,s.outcome===1?'lost':null,s.outcome===2?'invite':null].filter(Boolean)
- for(let k of ids)elem(panel,'div','receipt','<b>'+phrases[k].ru+'</b><br>'+phrases[k].zh)
- para('не пускай 是“别让进”。Рыжий 在这里是猫的昵称。\n\n换个场景试试：室友说 Хлеб не покупай. Хлеб у нас есть. 面包架上只剩最后一条。')
- for(let v of ['买下来','把面包留在架子上'])btn(v,()=>{popup('明早的购物单',v==='买下来'?'刚回到家，安娜打开塞满面包的橱柜。\n“Мы открываем пекарню?”\n我们要开面包店吗？':'安娜把家里的面包切了两片，刚好够早餐。');para('Хлеб не покупай. Хлеб у нас есть.\n别买面包。家里有。\n这次的 не 也是否定。这里只是复盘，不修改存档。',pop);btn('回到结局',ending,'',true,pop)})
- btn('回到结局',ending)
+ for(let k of ids)elem(panel,'button','receipt week-entry','<b lang="ru">'+phrases[k].ru+'</b><br>'+phrases[k].zh,()=>speakRu(phrases[k].ru))
+ para('小提示：не пускай 里的 не 表示否定（“别让进”），Рыжий 在这里是橘猫的昵称。明天出门逛超市和市场时，留意招牌和纸条上的每一个 не！')
+ btn('回到结局',ending,'',true)
 }
 
 // ==================== DAY 02 (星期六 · 采购、办卡与合租晚餐) ====================
@@ -1671,8 +1670,8 @@ function day2Super(){
  btn(item('apples')+'水果区：Яблоки（苹果）',()=>{
   if(s.d2.apples)return show('已买苹果','袋子里已经有苹果了。',null)||btn('继续逛超市',day2Super)
   show('收银台 · 称重苹果 160 ₽','收银员把苹果放上秤，抬头问了一句。');say('d2_bag_q')
-  line('d2_no_bag',()=>{if(s.money<160)return popup('卢布不够','需要 160 ₽');s.d2.apples=true;s.d2.noBag=true;log('超市买苹果（自备袋）',5,160);day2Super()},'160 ₽ · 省 15 ₽')
-  line('d2_yes_bag',()=>{if(s.money<175)return popup('卢布不够','需要 175 ₽');s.d2.apples=true;s.d2.bagPaid=true;log('超市买苹果 + 塑料袋',5,175);day2Super()},'175 ₽')
+  line('d2_no_bag',()=>{if(s.money<160)return popup('卢布不够','需要 160 ₽');s.d2.apples=true;s.d2.noBag=true;log('超市买苹果（自备袋）',5,160);day2Super()},'5 分钟')
+  line('d2_yes_bag',()=>{if(s.money<175)return popup('卢布不够','需要 175 ₽');s.d2.apples=true;s.d2.bagPaid=true;log('超市买苹果 + 塑料袋',5,175);day2Super()},'5 分钟')
  },s.d2.apples?'已购':'160 ₽')
 
  btn(item('bread')+'面包架：热腾腾的 Хлеб',()=>{
@@ -1700,13 +1699,13 @@ function day2Market(){
  if(s.gift&&!s.d2.jam){
   elem(panel,'div','receipt','<b>偶遇佐娅奶奶！</b>\n昨晚公交车上的老太太提着菜篮认出了你：“好孩子！”她塞给你一罐自家熬的草莓果酱。')
   say('d2_jam')
-  btn(item('jam')+'道谢并收下草莓酱',()=>{s.d2.jam=true;log('收到佐娅的自制草莓酱');day2Market()},'免费 · 晚餐大加分',true)
+  btn(item('jam')+'道谢并收下草莓酱',()=>{s.d2.jam=true;log('收到佐娅的自制草莓酱');day2Market()},'放进购物袋',true)
  }
- if(!s.d2.apples)btn(item('apples')+'摊位买苹果（可砍价）',()=>{
-  show('水果摊 · 140 ₽','大妈报了 140 ₽。你可以直接买，或者试试砍价！');say('d2_price')
-  line('d2_cheap',()=>{if(s.money<110)return popup('卢布不够','需要 110 ₽');s.d2.apples=true;s.d2.discount=true;log('市场砍价买苹果',6,110);show('大妈笑了','“会说俄语打折！110 卢布拿走吧！”');btn('继续逛市场',day2Market,'',true)},'砍价成功 → 110 ₽')
-  btn('直接按 140 ₽ 买',()=>{if(s.money<140)return popup('卢布不够','需要 140 ₽');s.d2.apples=true;log('市场买苹果',4,140);day2Market()},'140 ₽')
- },'110–140 ₽')
+ if(!s.d2.apples)btn(item('apples')+'摊位买苹果（140 ₽）',()=>{
+  show('水果摊 · 140 ₽','大妈报了 140 ₽。你可以直接买，或者试着和她聊聊价钱。');say('d2_price')
+  line('d2_cheap',()=>{if(s.money<110)return popup('卢布不够','需要 110 ₽');s.d2.apples=true;s.d2.discount=true;log('市场砍价买苹果',6,110);show('大妈笑了','“会说俄语打折！110 卢布拿走吧！”');btn('继续逛市场',day2Market,'',true)},'试着开口谈价 · 6 分钟')
+  btn('直接按 140 ₽ 买',()=>{if(s.money<140)return popup('卢布不够','需要 140 ₽');s.d2.apples=true;log('市场买苹果',4,140);day2Market()},'140 ₽ · 4 分钟')
+ },'140 ₽')
  if(!s.d2.milk)btn(item('milk')+'摊位买鲜牛奶（90 ₽）',()=>{if(s.money<90)return popup('卢布不够','需要 90 ₽');s.d2.milk=true;log('市场买牛奶',5,90);day2Market()},'90 ₽ · 比超市便宜')
  if(bothSeasonings())swapSeasoning(day2Market)
  else if(!d.salt)btn(item('salt')+'买一包盐 Соль（45 ₽）',()=>chooseSeasoning('salt',45,day2Market),'45 ₽')
@@ -2544,7 +2543,7 @@ function reviewSeason(day){
       W.ru('d3_work')
       btn(item('tea')+'去咖啡馆顶班',()=>W.go('3.cafe',{at:'10:00',label:'系好咖啡馆围裙',cold:5,flags:{d3Job:'cafe',cafeOrders:[]},learned:['d3_work']}),'听 5 单 · 工资 1000–1800 ₽',true)
       W.ru('d3_box_cn')
-      btn(item('feeder')+'给奥列格翻译喂猫器',()=>W.go('3.feeder',{at:'10:00',label:'帮奥列格拆包裹',flags:{d3Job:'feeder',feederStep:0},learned:['d3_box_cn']}),'谢礼 1000 ₽ · 午餐 · 奥列格好感 +2')
+      btn(item('feeder')+'给奥列格翻译喂猫器',()=>W.go('3.feeder',{at:'10:00',label:'帮奥列格拆包裹',flags:{d3Job:'feeder',feederStep:0},learned:['d3_box_cn']}),'帮忙看中文说明书 · 约 2 小时')
     },
     '3.cafe'(){
       W.scene('cafe','五位熟客','店长递来一支铅笔。“做对四杯就有 1500 ₽，还有 300 ₽ 小费。要是听岔了，咱俩分着喝，保底 1000 ₽。”','clerk')
@@ -2612,7 +2611,7 @@ function reviewSeason(day){
       if(!f.catVisit&&W.bond('cat')>=1)btn('让小橘来接待房东',()=>W.go('3.visit',{label:'小橘替你交涉',mins:10,flags:{catVisit:true,visitBeat:'cat'},bonds:{ivan:1,cat:1}}),'伊万 +1 · 小橘 +1')
       if(!played){
         W.ru('d3_chess')
-        btn('摆开棋盘，陪他下一局',()=>W.go('3.chess'),'试一手将死 · 伊万好感最高 +2',!!doneMeter)
+        btn('摆开棋盘，陪他下一局',()=>W.go('3.chess'),'点着蜡烛下一盘快棋',!!doneMeter)
       }
       btn('送大爷到门口',()=>W.go('3.candle',{at:'18:30',label:doneMeter?'送别伊万':'借烛光等伊万抄完水表',learned:['d3_landlord']}),doneMeter?'玄关里的告别':'让他借烛光抄表',!!played)
     },
@@ -2630,8 +2629,8 @@ function reviewSeason(day){
       W.scene('blackout','三人，一猫','我点上伊万送的蜡烛，安娜抱来厚毯子。'+tea,'oleg-smile')
       dense()
       W.ru('d3_warm_tea')
-      btn(item('tea')+'把最热的那杯留给安娜',()=>shareTea({anna:1},'anna'),'安娜好感 +1',true)
-      btn('和奥列格聊聊隔壁的猫',()=>shareTea({oleg:1},'oleg'),'奥列格好感 +1')
+      btn(item('tea')+'把最热的那杯留给安娜',()=>shareTea({anna:1},'anna'),'递给下班回来的室友',true)
+      btn('和奥列格聊聊隔壁的猫',()=>shareTea({oleg:1},'oleg'),'和 41 室邻居多聊几句')
       btn('替小橘铺好毯子',()=>shareTea({cat:1},'cat'),'小橘信任 +1')
     },
     '3.light'(){

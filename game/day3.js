@@ -241,7 +241,7 @@
       W.ru('d3_work')
       btn(item('tea')+'去咖啡馆顶班',()=>W.go('3.cafe',{at:'10:00',label:'系好咖啡馆围裙',cold:5,flags:{d3Job:'cafe',cafeOrders:[]},learned:['d3_work']}),'听 5 单 · 工资 1000–1800 ₽',true)
       W.ru('d3_box_cn')
-      btn(item('feeder')+'给奥列格翻译喂猫器',()=>W.go('3.feeder',{at:'10:00',label:'帮奥列格拆包裹',flags:{d3Job:'feeder',feederStep:0},learned:['d3_box_cn']}),'谢礼 1000 ₽ · 午餐 · 奥列格好感 +2')
+      btn(item('feeder')+'给奥列格翻译喂猫器',()=>W.go('3.feeder',{at:'10:00',label:'帮奥列格拆包裹',flags:{d3Job:'feeder',feederStep:0},learned:['d3_box_cn']}),'帮忙看中文说明书 · 约 2 小时')
     },
     '3.cafe'(){
       W.scene('cafe','五位熟客','店长递来一支铅笔。“做对四杯就有 1500 ₽，还有 300 ₽ 小费。要是听岔了，咱俩分着喝，保底 1000 ₽。”','clerk')
@@ -309,7 +309,7 @@
       if(!f.catVisit&&W.bond('cat')>=1)btn('让小橘来接待房东',()=>W.go('3.visit',{label:'小橘替你交涉',mins:10,flags:{catVisit:true,visitBeat:'cat'},bonds:{ivan:1,cat:1}}),'伊万 +1 · 小橘 +1')
       if(!played){
         W.ru('d3_chess')
-        btn('摆开棋盘，陪他下一局',()=>W.go('3.chess'),'试一手将死 · 伊万好感最高 +2',!!doneMeter)
+        btn('摆开棋盘，陪他下一局',()=>W.go('3.chess'),'点着蜡烛下一盘快棋',!!doneMeter)
       }
       btn('送大爷到门口',()=>W.go('3.candle',{at:'18:30',label:doneMeter?'送别伊万':'借烛光等伊万抄完水表',learned:['d3_landlord']}),doneMeter?'玄关里的告别':'让他借烛光抄表',!!played)
     },
@@ -327,8 +327,8 @@
       W.scene('blackout','三人，一猫','我点上伊万送的蜡烛，安娜抱来厚毯子。'+tea,'oleg-smile')
       dense()
       W.ru('d3_warm_tea')
-      btn(item('tea')+'把最热的那杯留给安娜',()=>shareTea({anna:1},'anna'),'安娜好感 +1',true)
-      btn('和奥列格聊聊隔壁的猫',()=>shareTea({oleg:1},'oleg'),'奥列格好感 +1')
+      btn(item('tea')+'把最热的那杯留给安娜',()=>shareTea({anna:1},'anna'),'递给下班回来的室友',true)
+      btn('和奥列格聊聊隔壁的猫',()=>shareTea({oleg:1},'oleg'),'和 41 室邻居多聊几句')
       btn('替小橘铺好毯子',()=>shareTea({cat:1},'cat'),'小橘信任 +1')
     },
     '3.light'(){
