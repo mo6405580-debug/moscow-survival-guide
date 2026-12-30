@@ -408,23 +408,19 @@ function speakRu(txt,rate=null,whoHint=''){
  const isSlow=typeof rate==='number'&&rate<0.8
  const finalRate=isSlow?Math.max(0.62,prof.rate*0.74):prof.rate
  const file=findVoiceFile(txt)
- const blobUrl=file?voiceBlobUrl(file):''
- if(blobUrl){
+ const dataUri=file&&typeof inlineVoice!=='undefined'&&inlineVoice[file]
+ if(dataUri){
   try{
-   if('speechSynthesis' in window)window.speechSynthesis.cancel()
-   if(!voicePlayer){
-    voicePlayer=new Audio()
-    voicePlayer.setAttribute('playsinline','')
-   }
-   voicePlayer.pause()
-   voicePlayer.onerror=()=>{voicePlayer.onerror=null;speakFallback(txt,finalRate,prof)}
-   voicePlayer.src=blobUrl
-   voicePlayer.load()
-   voicePlayer.preservesPitch=prof.keepPitch
-   voicePlayer.webkitPreservesPitch=prof.keepPitch
-   voicePlayer.mozPreservesPitch=prof.keepPitch
-   voicePlayer.playbackRate=finalRate
-   const p=voicePlayer.play()
+   if('speechSynthesis' in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))window.speechSynthesis.cancel()
+   if(voicePlayer){try{voicePlayer.pause()}catch{}}
+   const a=new Audio(dataUri)
+   a.setAttribute('playsinline','')
+   a.preservesPitch=prof.keepPitch
+   a.webkitPreservesPitch=prof.keepPitch
+   a.mozPreservesPitch=prof.keepPitch
+   a.playbackRate=finalRate
+   voicePlayer=a
+   const p=a.play()
    if(p&&p.catch)p.catch(()=>speakFallback(txt,finalRate,prof))
    return
   }catch{}
@@ -438,15 +434,20 @@ function speakFallback(txt,rate=.95,prof=null){
  }
  try{
   const synth=window.speechSynthesis
-  synth.cancel()
-  const u=new SpeechSynthesisUtterance(txt)
-  u.lang='ru-RU';u.rate=rate
-  if(prof&&!prof.keepPitch)u.pitch=Math.max(0.65,prof.rate)
-  const voices=synth.getVoices?.()||[]
-  const ruVoice=voices.find(v=>/^ru\b/i.test(v.lang))
-  if(ruVoice)u.voice=ruVoice
-  u.onerror=()=>{if(!ruVoiceWarned){ruVoiceWarned=true;hint('当前设备缺少俄语语音包，可对照文字或开启字幕')}}
-  synth.speak(u)
+  const wasBusy=synth.speaking||synth.pending
+  if(wasBusy)synth.cancel()
+  const run=()=>{
+   const u=new SpeechSynthesisUtterance(txt)
+   u.lang='ru-RU';u.rate=rate
+   if(prof&&!prof.keepPitch)u.pitch=Math.max(0.65,prof.rate)
+   const voices=synth.getVoices?.()||[]
+   const ruVoice=voices.find(v=>/^ru\b/i.test(v.lang))
+   if(ruVoice)u.voice=ruVoice
+   u.onerror=()=>{if(!ruVoiceWarned){ruVoiceWarned=true;hint('当前设备缺少俄语语音包，可对照文字或开启字幕')}}
+   synth.speak(u)
+  }
+  if(wasBusy)setTimeout(run,35)
+  else run()
  }catch{}
 }
 const time=(dt=0)=>{let n=(s.w?s.w.minutes:1367+s.min)+dt;return (!s.w&&n>=1440&&s.day!==2?'次日 ':'')+String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
