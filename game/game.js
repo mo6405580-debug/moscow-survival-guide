@@ -226,6 +226,16 @@ const ACH_LIST=[
  ['loop','🚌 终点站常客','坐 17 路到终点邮局站（甚至跟车回总站）'],
  ['master','🏅 首夜全通大师','集齐全部 8 个首夜结局']
 ]
+const END_CLUES=[
+ '留在暖和的机场里，等天亮再进城。',
+ '假如门开得太大，门垫上的小家伙可不会客气。',
+ '也许先礼貌地敲一敲隔壁的门？',
+ '动作快一点，别让门缝开得太大。',
+ '在零下二十度的露天广场，有个不太理智的念头…',
+ '如果到了终点站，依然舍不得车厢里的暖气…',
+ '口袋比脸还干净的时候，便利店的灯还亮着。',
+ '对那只胖橘猫格外温柔，哪怕撒个小谎也替它兜底。'
+]
 const END_HINTS=[
  '在机场候车厅长椅过夜',
  '让橘猫钻进 42 室纸箱，奥列格连箱抱走',
@@ -279,23 +289,26 @@ function openSlots(){
  })
  btn('返回菜单',menu)
 }
-function openGallery(tab='ends'){
+function openGallery(tab='ends',reveal=false){
  if(typeof tab!=='string')tab='ends'
- show('🏆 成就与结局图鉴','首夜结局 <b>'+historyEnds.length+' / '+titles.length+'</b>　·　成就徽章 <b>'+achUnlocked.length+' / '+ACH_LIST.length+'</b>（重开不清空）')
+ show('🏆 成就与结局图鉴','首夜结局 <b>'+historyEnds.length+' / '+titles.length+'</b>　·　成就徽章 <b>'+achUnlocked.length+' / '+ACH_LIST.length+'</b>（未解锁默认防剧透）')
  let tabs=elem(panel,'div','ui-tabs','')
- elem(tabs,'button',tab==='ends'?'on':'','首夜结局 ('+historyEnds.length+'/'+titles.length+')',()=>openGallery('ends'))
- elem(tabs,'button',tab==='ach'?'on':'','成就徽章 ('+achUnlocked.length+'/'+ACH_LIST.length+')',()=>openGallery('ach'))
+ elem(tabs,'button',tab==='ends'?'on':'','首夜结局 ('+historyEnds.length+'/'+titles.length+')',()=>openGallery('ends',reveal))
+ elem(tabs,'button',tab==='ach'?'on':'','成就徽章 ('+achUnlocked.length+'/'+ACH_LIST.length+')',()=>openGallery('ach',reveal))
  if(tab==='ends'){
   titles.forEach((t,i)=>{
    let got=historyEnds.includes(t)
-   elem(panel,'div','achCard '+(got?'on':'off'),'<div><b>'+(got?'✦ 《'+t+'》':'🔒 ？？？')+'</b><small>'+(got?'已达成':'提示：'+END_HINTS[i])+'</small></div><span>'+(got?'✓':'')+'</span>')
+   let desc=got?'已达成 · '+END_HINTS[i]:(reveal?'攻略：'+END_HINTS[i]:END_CLUES[i])
+   elem(panel,'div','achCard '+(got?'on':'off'),'<div><b>'+(got?'✦ 《'+t+'》':'🔒 ？？？')+'</b><small>'+desc+'</small></div><span>'+(got?'✓':'')+'</span>')
   })
  }else{
   ACH_LIST.forEach(([id,name,desc])=>{
    let got=achUnlocked.includes(id)
-   elem(panel,'div','achCard '+(got?'on':'off'),badge(id)+'<div class="badgeDetail"><b>'+(got?MoscowArt.badges[id]:'未解锁')+'</b><small>'+desc+'</small></div>')
+   let text=got?desc:(reveal?'攻略：'+desc:'探索莫斯科的日常与意外，等待解锁…')
+   elem(panel,'div','achCard '+(got?'on':'off'),badge(id)+'<div class="badgeDetail"><b>'+(got?MoscowArt.badges[id]:'未解锁')+'</b><small>'+text+'</small></div>')
   })
  }
+ btn(reveal?'🙈 隐藏攻略提示':'👀 查看攻略提示（含剧透）',()=>openGallery(tab,!reveal))
  btn('返回',s.end&&!s.w?ending:menu,'',true)
 }
 const copy=a=>JSON.parse(JSON.stringify(a))

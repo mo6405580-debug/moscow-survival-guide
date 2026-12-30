@@ -9,6 +9,7 @@ const chapters=[
  ['星期四','最后一课','一张旧车卡，两杯咖啡，三样食材。','“第一晚，你连车站都找不到，还记得吗？”']
 ]
 const seasonTitles=['','零下二十度的冰雕','莫斯科环城夜游','便利店夜班洗碗工','还是祖国好','莫斯科的冬天不太冷','博物馆街的拐角','二号铲屎官','俄语奇迹','莫斯科小财神','第二故乡','莫斯科地下的秘密','短暂的冬日旅人']
+const seasonClues=['','在零下二十度的露天广场，有个不太理智的省钱念头…','如果到了终点站，依然舍不得车厢里的暖气…','当口袋见底、连车票都买不起时，便利店的灯还亮着。','有时候，买一张回程机票也是一种选择。','当莫斯科的冬天不再寒冷，也许有人想和你约定下一年。','和室友一起，把画里的咖啡香带到街角。','如果一只橘猫反复把宝贝叼到你门前…','总有一天，你会发现自己不再需要翻译器。','在这一周里，你成了莫斯科最会精打细算的人。','从陌生人到邻居，整栋楼都记住了你的名字。','跟着小橘留下的旧物，去听雪夜地下的声音。','平平安安过完莫斯科的第一周。']
 const seasonHints=['','第一夜在室外长椅过夜','17 路坐到终点还不下车','把车费花光，去便利店换宿','第 2 至 6 天从菜单提前回国','安娜好感 5，在麻雀山回应心意','帮安娜印菜单并完成试营业，结余 6,000 ₽','小橘信任 5，收过全部三件礼物','记住 100 个不同的俄语词，独自通过三关','第七天结余 15,000 ₽','四位朋友的好感都至少为 2','收好小橘的旧物，第六天深夜对上暗号','没有特殊结局也能过完平凡的七天']
 const friends={anna:['安娜','anna-smile'],oleg:['奥列格','oleg-smile'],zoya:['佐娅','zoya-smile'],ivan:['伊万','ivan-smile'],cat:['小橘','cat-purr']}
 const keepsakes=['coin','yarn','ticket']
@@ -156,12 +157,15 @@ function earlyFlight(){
  btn('确认提前回国',()=>earlyReport(4),'生成本次旅程的周报',false,pop)
  btn('我再多待几天',hidePop,'',true,pop)
 }
-function weekGallery(){
- show('第一季 · '+seasonEnds.length+' / 12','同一周可以达成多个结局。所有达成记录都会留在本机。')
+function weekGallery(reveal=false){
+ if(typeof reveal!=='boolean')reveal=false
+ show('第一季 · '+seasonEnds.length+' / 12','同一周可以达成多个结局。未解锁结局默认隐藏具体条件，防止剧透。')
  for(let i=1;i<=12;i++){
   const got=seasonEnds.includes(i)
-  elem(panel,'div','achCard '+(got?'on':'off'),'<div><b>'+String(i).padStart(2,'0')+'　'+(got?W.titles[i]:'未达成')+'</b><small>'+seasonHints[i]+'</small></div><span>'+(got?'✦':'')+'</span>')
+  const desc=got?seasonHints[i]:(reveal?'攻略：'+seasonHints[i]:seasonClues[i])
+  elem(panel,'div','achCard '+(got?'on':'off'),'<div><b>'+String(i).padStart(2,'0')+'　'+(got?W.titles[i]:'？？？')+'</b><small>'+desc+'</small></div><span>'+(got?'✦':'🔒')+'</span>')
  }
+ btn(reveal?'🙈 隐藏未解锁攻略提示':'👀 查看未解锁攻略提示（含剧透）',()=>weekGallery(!reveal))
  btn('返回故事',closePanel,'',true)
 }
 function examLock(){popup('手机留在家了','三站实战结束后，就能重新查看手记。')}
