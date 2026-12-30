@@ -279,18 +279,22 @@ function openSlots(){
  })
  btn('返回菜单',menu)
 }
-function openGallery(){
+function openGallery(tab='ends'){
  show('🏆 成就与结局图鉴','首夜结局 <b>'+historyEnds.length+' / '+titles.length+'</b>　·　成就徽章 <b>'+achUnlocked.length+' / '+ACH_LIST.length+'</b>（重开不清空）')
- elem(panel,'div','talkChoices','首夜 8 大结局收集')
- titles.forEach((t,i)=>{
-  let got=historyEnds.includes(t)
-  elem(panel,'div','achCard '+(got?'on':'off'),'<div><b>'+(got?'✦ 《'+t+'》':'🔒 ？？？')+'</b><small>'+(got?'已达成':'提示：'+END_HINTS[i])+'</small></div><span>'+(got?'✓':'')+'</span>')
- })
- elem(panel,'div','talkChoices','12 枚隐藏成就徽章')
- ACH_LIST.forEach(([id,name,desc])=>{
-  let got=achUnlocked.includes(id)
-  elem(panel,'div','achCard '+(got?'on':'off'),badge(id)+'<div class="badgeDetail"><b>'+(got?MoscowArt.badges[id]:'未解锁')+'</b><small>'+desc+'</small></div>')
- })
+ let tabs=elem(panel,'div','ui-tabs','')
+ elem(tabs,'button',tab==='ends'?'on':'','首夜结局 ('+historyEnds.length+'/'+titles.length+')',()=>openGallery('ends'))
+ elem(tabs,'button',tab==='ach'?'on':'','成就徽章 ('+achUnlocked.length+'/'+ACH_LIST.length+')',()=>openGallery('ach'))
+ if(tab==='ends'){
+  titles.forEach((t,i)=>{
+   let got=historyEnds.includes(t)
+   elem(panel,'div','achCard '+(got?'on':'off'),'<div><b>'+(got?'✦ 《'+t+'》':'🔒 ？？？')+'</b><small>'+(got?'已达成':'提示：'+END_HINTS[i])+'</small></div><span>'+(got?'✓':'')+'</span>')
+  })
+ }else{
+  ACH_LIST.forEach(([id,name,desc])=>{
+   let got=achUnlocked.includes(id)
+   elem(panel,'div','achCard '+(got?'on':'off'),badge(id)+'<div class="badgeDetail"><b>'+(got?MoscowArt.badges[id]:'未解锁')+'</b><small>'+desc+'</small></div>')
+  })
+ }
  btn('返回',s.end&&!s.w?ending:menu,'',true)
 }
 const copy=a=>JSON.parse(JSON.stringify(a))
@@ -478,8 +482,8 @@ function translate(id,index=-1,back=hidePop){
  let p=phrases[id],w=p.parts[index],done=known(id),seen=p.parts.filter(q=>s.words[q.k]).length
  let cost=done||w&&s.words[w.k]?0:w?20:Math.max(0,60-20*seen)
  let coupon=Math.min(cost,s.credit),fee=cost-coupon
- popup('翻译器　·　'+s.bat+'%','点一个词组，或查询整句。可免费听俄语发音。',back)
- let sp=elem(pop,'div','row','');elem(sp,'button','option','🔊 朗读俄语',()=>speakRu(w?w.r:p.ru,.92));elem(sp,'button','option','🐢 慢速 0.7×',()=>speakRu(w?w.r:p.ru,.68))
+ popup('翻译器　·　'+s.bat+'%','点词组或整句查义，上方可免费听俄语发音。',back)
+ let sp=elem(pop,'div','tts-bar','');elem(sp,'button','',icon('play')+' 朗读俄语',()=>speakRu(w?w.r:p.ru,.95));elem(sp,'button','','🐢 慢速 0.7×',()=>speakRu(w?w.r:p.ru,.68))
  let box=elem(pop,'div','chips','')
  p.parts.forEach((q,i)=>elem(box,'button',(i===index?'sel':'')+(done||s.words[q.k]?' learned':''),q.r,()=>translate(id,i===index?-1:i,back)))
  if(w)btn('切回整句',()=>translate(id,-1,back),'',false,pop)
@@ -488,7 +492,7 @@ function translate(id,index=-1,back=hidePop){
  para('已经记录 · 本次免费',pop)
  }else{
  let low=!s.bat||s.money-fee<(!s.w&&s.scene<2?150:0)
- elem(pop,'div','receipt',(w?'查词':'整句')+' '+cost+' ₽　抵券 '+coupon+' ₽<br>实付 <b>'+fee+' ₽</b>　电量 −1%<br>剩余 '+(s.money-fee)+' ₽　·　余券 '+(s.credit-coupon)+' ₽')
+ elem(pop,'div','cost-box',(w?'查词':'整句')+' '+cost+' ₽　·　抵券 '+coupon+' ₽<br>实付 <b>'+fee+' ₽</b>　·　电量 −1%<br>剩余 '+(s.money-fee)+' ₽　·　余券 '+(s.credit-coupon)+' ₽')
  btn(!s.bat?'手机没电了':low?(s.w?'卢布不够':'留够车费再查'):'确认查询',low?null:()=>{
  s.credit-=coupon;s.spend+=fee;s.money-=fee;s.bat--
  if(w){s.words[w.k]=[w.r,w.z];s.entries.push([w.r,w.z]);if(seen+1>=3&&!known(id)){s.full[id]=true;s.entries.push([p.ru,p.zh])}}
@@ -506,22 +510,54 @@ function translate(id,index=-1,back=hidePop){
  }
  btn('返回',back,'',false,pop)
 }
-function book(){
+const RU_ALPHA=[
+ ['Аа','a'],['Бб','b'],['Вв','v'],['Гг','g'],['Дд','d'],['Ее','ye'],
+ ['Ёё','yo'],['Жж','zh'],['Зз','z'],['Ии','i'],['Йй','y'],['Кк','k'],
+ ['Лл','l'],['Мм','m'],['Нн','n'],['Оо','o'],['Пп','p'],['Рр','r'],
+ ['Сс','s'],['Тт','t'],['Уу','u'],['Фф','f'],['Хх','kh'],['Цц','ts'],
+ ['Чч','ch'],['Шш','sh'],['Щщ','shch'],['Ъъ','硬'],['Ыы','y'],['Ьь','软'],
+ ['Ээ','e'],['Юю','yu'],['Яя','ya']
+]
+function book(tab='notes'){
  if(s.w?.flags.examActive)return examLock()
- show('纸质手记 · '+count(),'查过的词和学会的句子都会留下。点任意一条听发音。')
- if(s.day===7&&s.w.flags.ending)btn('全季俄语回顾 · 120 句',()=>reviewSeason())
- if(s.w&&s.day<7&&!s.w.flags.ending)btn('练习俄语 · '+W.words()+' 词',weekPractice,'听一句，选出中文意思',true)
- for(let [r,z] of [...s.entries].reverse())elem(panel,'button','receipt week-entry','<b lang="ru">'+r+'</b><br>'+z,()=>speakRu(r))
- btn('字母对照纸',()=>{popup('俄文字母','А а　Б б　В в　Г г　Д д　Е е\nЁ ё　Ж ж　З з　И и　Й й　К к\nЛ л　М м　Н н　О о　П п　Р р\nС с　Т т　У у　Ф ф　Х х　Ц ц\nЧ ч　Ш ш　Щ щ　Ъ ъ　Ы ы　Ь ь\nЭ э　Ю ю　Я я\n\n认路时试着比对大小写。Р р 像拉丁字母 P，读音接近 r。С с 像 C，读音接近 s。')})
+ show('纸质手记','已收录 <b>'+s.entries.length+'</b> 条俄语笔记 · 随时可点右侧播放原速或慢速。')
+ let tabs=elem(panel,'div','ui-tabs','')
+ elem(tabs,'button',tab==='notes'?'on':'','俄语笔记 ('+s.entries.length+')',()=>book('notes'))
+ elem(tabs,'button',tab==='alpha'?'on':'','字母对照表 (33)',()=>book('alpha'))
+ if(tab==='notes'){
+  if(s.day===7&&s.w.flags.ending)btn('全季俄语回顾 · 120 句',()=>reviewSeason(),'',true)
+  if(s.w&&s.day<7&&!s.w.flags.ending)btn('练习俄语 · '+W.words()+' 词',weekPractice,'听一句，选出中文意思',true)
+  if(!s.entries.length){
+   elem(panel,'div','alpha-tip','手记还是空白的。遇到俄文招牌、短信或对话时，点气泡查词就能记下来。')
+  }else{
+   let list=elem(panel,'div','note-list','')
+   for(let [r,z] of [...s.entries].reverse()){
+    let row=elem(list,'div','note-card','')
+    elem(row,'div','note-card-text','<b lang="ru">'+r+'</b><small>'+z+'</small>')
+    let acts=elem(row,'div','note-card-acts','')
+    elem(acts,'button','',icon('play'),()=>speakRu(r,.95)).setAttribute('aria-label','原速朗读 '+r)
+    elem(acts,'button','','0.7×',()=>speakRu(r,.68)).setAttribute('aria-label','慢速朗读 '+r)
+   }
+  }
+ }else{
+  let grid=elem(panel,'div','alpha-grid','')
+  for(let [pair,hintSound] of RU_ALPHA){
+   let cell=elem(grid,'button','alpha-cell','<b>'+pair+'</b><small>'+hintSound+'</small>',()=>speakRu(pair[0],.85))
+   cell.setAttribute('aria-label','俄文字母 '+pair)
+  }
+  elem(panel,'div','alpha-tip','💡 认路速记：<b>Р р</b> 长得像 P，读音像 <b>r</b>；<b>С с</b> 长得像 C，读音像 <b>s</b>；<b>Н н</b> 长得像 H，读音像 <b>n</b>；<b>В в</b> 长得像 B，读音像 <b>v</b>。点任意字母可试听发音。')
+ }
  btn('合上',closePanel)
 }
 function card(a){elem(a,'div','badge','КВАРТИРА　/　МОСКВА');for(let k of ['station','addr','unit'])say(k,false,a)}
 function inspect(){popup('入住卡',item('card'));card(pop);btn('收起',hidePop,'',false,pop)}
 function bag(){
- show('随身背包','门禁扣　·　黄铜钥匙　·　蓝色行李箱'+(s.bread==='away'?'\n🥖 纸袋里装着一只面包（可吃 +25，或留着引猫）':'')+(s.water?'\n💧 便利店矿泉水（已喝）':'')+(s.tickets?'\n🎫 17 路车票 × '+(s.tickets-(s.gift?1:0)):'')+(s.food<=25?'\n<strong style="color:#ff9b8d">又冷又饿（饱腹 '+s.food+'），走路变慢了。</strong>':''))
- if(s.bread==='away')btn('吃掉纸袋里的面包',()=>{s.bread='eaten';log('吃掉打包的面包',2,0,25);closePanel();hint('面包虽然微凉，但垫了肚子（饱腹 +25）')},'饱腹 +25 · 2 分钟',true)
- itemTray(['key','card',s.bread==='away'&&'bread',s.tickets&&'bus-ticket',s.d2?.troika&&'troika'])
- card(panel);btn('查看收支与足迹',ledger);btn('收好',closePanel)
+ show('随身背包',s.food<=25?'<strong style="color:#ff9b8d">又冷又饿（饱腹 '+s.food+'），走路变慢了。</strong>':'点击下方入住卡可核对地址和门禁信息。')
+ itemTray(['key','card',s.bread==='away'&&'bread',s.tickets&&'bus-ticket',s.d2?.troika&&'troika',s.water&&'water'])
+ if(s.bread==='away')btn(item('bread')+'吃掉纸袋里的面包',()=>{s.bread='eaten';log('吃掉打包的面包',2,0,25);closePanel();hint('面包虽然微凉，但垫了肚子（饱腹 +25）')},'饱腹 +25 · 2 分钟',true)
+ let box=elem(panel,'div','bag-card','')
+ card(box)
+ btn('查看收支与足迹',ledger);btn('收好',closePanel)
 }
 function ledger(){show('本周收支与足迹','出发 5000 ₽　·　剩余 '+s.money+' ₽\n翻译共花 '+s.spend+' ₽，券余额 '+s.credit+' ₽。\n\n'+s.log.map(a=>a.join('　')).join('\n'));btn(s.end&&!s.w?'返回首夜结局':'收好',closePanel,'',!!s.end)}
 function menu(){if(s.w)return weekMenu();show((s.day===2?'第二天':'第一夜')+'　·　冬日篇',$('save').textContent+'\n'+historyEnds.join('　'))
