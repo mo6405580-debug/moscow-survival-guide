@@ -2,20 +2,22 @@
 // Each room is calibrated twice: distant feet + height, near feet + height.
 // Between them the projected height changes continuously with floor depth.
 const perspective = {
-  airport: [162,36,520,112], store: [196,74,476,143],
-  bus: [286,101,496,176], 'bus-stop': [312,98,420,146],
-  courtyard: [302,76,528,128], hall: [346,143,526,178],
-  entry: [320,143,514,181], kitchen: [278,123,510,168],
-  grocery: [244,109,523,157], market: [253,77,526,140],
-  interchange:[302,87,538,153],room41:[319,131,534,172],
-  metro: [296,94,524,153], cafe: [322,116,529,170],
-  flea: [346,83,530,133], pharmacy: [350,124,528,167],
-  press: [408,132,532,165], stall: [381,126,526,156],
-  cellar: [362,102,530,143], street: [374,100,529,147]
+  // Preserve the height of the distant passengers. Match the near end to the taxi.
+  airport: [162,36,520,95], store: [196,68,476,126],
+  bus: [286,100,496,172], 'bus-stop': [312,84,420,125],
+  courtyard: [302,67,528,109], hall: [346,135,526,165],
+  entry: [320,133,514,167], kitchen: [278,115,510,156],
+  grocery: [244,99,523,140], market: [253,66,526,119],
+  interchange:[302,77,538,135], room41:[319,123,534,160],
+  metro: [296,86,524,137], cafe: [322,106,529,152],
+  flea: [346,71,530,113], pharmacy: [350,114,528,150],
+  press: [408,119,532,148], stall: [381,108,526,133],
+  expo: [381,101,526,129], cellar: [362,94,530,129],
+  street: [374,85,529,125]
 }
 const roomAlias = {
   dinner:'kitchen',bakery:'kitchen',porridge:'kitchen',blackout:'kitchen',
-  expo:'stall','stall-last':'stall','stall-sold':'stall'
+  'stall-last':'stall','stall-sold':'stall'
 }
 // A portrait, tabletop or bed fills these frames. Inspect details in first person.
 const closeShots = new Set(['terminal-night','terminal-dawn','airport-aid','bus-depot','bedroom-dawn','buffet','sparrow','bedroom','jazz','windowseat','dinner-sweet','dinner-perfect'])
@@ -28,6 +30,8 @@ const floor = (left,right,back,front,pass=()=>true) => ({
 })
 // Reuse the walls from the early chapters, never their story actions.
 const revisit = m=>({start:m.start,points:{},walk:m.walk})
+// The entrance plaza and the street stall share a floor, but their depth differs.
+const plazaFloor=floor(52,301,383,542,(u,v)=>u>86||v>416)
 const exploration = {
   airport:revisit(maps[0]),store:revisit(maps[1]),bus:revisit(maps[2]),
   courtyard:revisit(maps[3]),hall:revisit(maps[4]),entry:revisit(maps[5]),
@@ -40,7 +44,7 @@ const exploration = {
   pharmacy:floor(66,298,348,545,(u,v)=>u>173||v>411),
   press:floor(70,296,410,542,(u,v)=>u>127||v>451),
   cellar:floor(90,270,364,546,(u,v)=>Math.abs(u-180)<48+(v-362)*.23),
-  stall:floor(52,301,383,542,(u,v)=>u>86||v>416),
+  stall:plazaFloor,expo:plazaFloor,
   street:floor(63,297,426,542)
 }
 function exploreMap(){
@@ -103,7 +107,7 @@ busLayout.observe($('world'))
 function facingTarget(k){
   if(k==='fridge')return s.day===2?'left':'right'
   if(k==='bread')return s.day===2?'right':'left'
-  if(['cab','plug','box','lady','bell','stop','table','cat','seasoning','apples','dairy_stall','samovar'].includes(k))return 'right'
+  if(['cab','plug','box','carton','lady','bell','stop','table','cat','seasoning','apples','dairy_stall','samovar'].includes(k))return 'right'
   if(['store','snow','map','fridge_note','jars','fruit_stall','kassa'].includes(k))return 'left'
   return k==='exit'||k==='go_out'?'down':'up'
 }

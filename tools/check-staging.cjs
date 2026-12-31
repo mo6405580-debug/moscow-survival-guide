@@ -8,6 +8,75 @@ const fs=require('node:fs')
 const pageURL=pathToFileURL(path.resolve(__dirname,'..',process.argv[2]||'index.html')).href
 const output=process.env.SEASON_TEST_OUTPUT
 if(output)fs.mkdirSync(output,{recursive:true})
+// Sample the game's own sprite draws in map units, including the sign of mirror
+// transforms. Run synchronously between animation frames, leaving the scene intact.
+function checkSprites([id,sex]){
+ const check=(ok,detail)=>{if(!ok)throw Error(id+' / '+sex+' / '+dir+' @ '+x+','+y+': '+detail)}
+ const map=curMap(),[cx,cy]=map.start
+ const luggage=['airport','store','bus','bus-stop','courtyard','hall'].includes(id)&&!s.w
+ check($('bg').dataset.scene===id,'wrong scene')
+ if(id==='bus'&&!s.w)check($('bg').getAttribute('src')===asset('scenes','bus-empty'),'wrong bus plate')
+ const previous=[x,y,dir,dist]
+ const aspect=$('world').clientWidth/$('world').clientHeight*640/360
+ let actor,bag
+ ctx.save()
+ ctx.resetTransform()
+ ctx.beginPath();ctx.clip()
+ ctx.drawImage=(img,...args)=>{
+  const [u,v,w,h]=args.slice(-4),{a,d,e,f}=ctx.getTransform()
+  if(img===spriteImages[sex])actor={width:a*w,height:d*h,feet:f+d*(v+h*158/160)}
+  if(img===spriteImages.suitcase)bag={left:e+a*u,right:e+a*(u+w),height:d*h,feet:f+d*(v+h)}
+ }
+ try{
+  const anchors=perspective[roomAlias[id]||id]
+  check(!!anchors!==isCloseShot(),'expected either scale anchors or a first-person scene')
+  if(isCloseShot()){
+   hero(0,false)
+   check(!actor&&!bag&&!map.walk(cx,cy),'walkable or overprinted close-up')
+   return
+  }
+  const [back,far,front,near]=anchors
+  check(front>back&&near>far&&far>0&&travelerHeight(id,cy)>80&&travelerHeight(id,530)>travelerHeight(id,305),'perspective')
+  check(id==='bus-stop'||map.walk(cx,cy),'start outside floor')
+  function pose(px,py,facing,moving=false){
+   x=px;y=py;dir=facing;dist=moving?12:0
+   actor=bag=null
+   hero(0,moving)
+   const feet=s.scene===2&&!s.day&&!s.w?Math.min(py,busFootLimit):py
+   const h=travelerHeight(id,feet)
+   // The sprites include transparent margins and soles on source row 157.
+   check(actor&&Math.abs(actor.height/h-1.05)<.07&&Math.abs(actor.feet-feet)<4,'traveler height or baseline')
+   check((actor.width<0)===(facing==='left'),'traveler facing')
+   check(!!bag===luggage,'unexpected or absent luggage')
+   if(!bag)return
+   check(bag.height/h>=.40&&bag.height/h<=.49&&Math.abs(bag.feet-feet)<2,'suitcase height or baseline')
+   check(Math.abs(Math.abs(bag.right-bag.left)*aspect/bag.height-63/144)<.02,'stretched suitcase')
+   check(Math.min(bag.left,bag.right)>=0&&Math.max(bag.left,bag.right)<=360,'clipped suitcase')
+  }
+  pose(x,y,dir)
+  if(id==='bus-stop')return
+  if(id==='airport'){
+   const [,,,tx,ty]=map.points.cab
+   pose(tx,ty,'right')
+   const h=travelerHeight(id,ty)
+   check(h>=66&&h<=77,'traveler out of scale next to taxi driver')
+  }
+  // Walkable extremes differ from the perspective anchors in several rooms.
+  let lo=cy,hi=cy,left=cx,right=cx
+  while(lo>0&&map.walk(cx,lo-1))lo--
+  while(hi<640&&map.walk(cx,hi+1))hi++
+  while(left>0&&map.walk(left-1,hi))left--
+  while(right<360&&map.walk(right+1,hi))right++
+  pose(cx,lo,'down')
+  pose(left,hi,'right',true)
+  pose(right,hi,'left',true)
+ }finally{
+  delete ctx.drawImage
+  ctx.restore()
+  ;[x,y,dir,dist]=previous
+ }
+}
+
 async function run(){
  const browser=await chromium.launch({channel:'chrome',headless:true})
  try{
@@ -19,7 +88,7 @@ async function run(){
   await p.context().setOffline(true)
   await p.goto(pageURL)
   const settle=()=>p.evaluate(async()=>{
-   await $('bg').decode()
+   await Promise.all([$('bg'),...Object.values(spriteImages)].map(im=>im.decode()))
    $('bg').getAnimations().forEach(a=>a.finish())
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
   })
@@ -47,33 +116,26 @@ async function run(){
   })
   assert.ok(count>=38)
   const places=await p.evaluate(()=>Object.keys(MoscowArt.scenes).filter(id=>id!=='bus-empty'&&id!=='bus-stop'))
-  for(const sex of ['female','male']){
-   for(const place of places){
-    await p.evaluate(([sex,id])=>{
-     seeScene(false)
-     s={...blank(),traveler:sex}
-     $('cover').hidden=true
-     if(nightScenes.includes(id)){
-      startWalking();enter(nightScenes.indexOf(id));closePanel()
-     }else if(Object.values(dayScenes).includes(id)){
-      s.day=2;s.d2={budget:true};startWalking()
-      enter(+Object.keys(dayScenes).find(k=>dayScenes[k]===id));closePanel()
-     }else{
-      createWeek();s.day=5;s.w.node='5.start';weekBackdrop(id);seeScene(true)
-     }
-    },[sex,place])
-    await shot(sex+'-'+place)
-    const problem=await p.evaluate(()=>{
-     const id=$('bg').dataset.scene
-     if(isCloseShot()){
-      if(exploreMap().walk(180,490))return 'walkable portrait'
-      return
-     }
-     const [x0,y0]=curMap().start
-     if(!curMap().walk(x0,y0))return 'start outside floor'
-     if(!(travelerHeight(id,y0)>80&&travelerHeight(id,530)>travelerHeight(id,305)))return 'perspective'
-    })
-    assert.ok(!problem,place+': '+problem)
+  for(const [width,height] of [[390,844],[320,568]]){
+   await p.setViewportSize({width,height})
+   for(const sex of ['female','male']){
+    for(const place of places){
+     await p.evaluate(([sex,id])=>{
+      seeScene(false)
+      s={...blank(),traveler:sex}
+      $('cover').hidden=true
+      if(nightScenes.includes(id)){
+       startWalking();enter(nightScenes.indexOf(id));closePanel()
+      }else if(Object.values(dayScenes).includes(id)){
+       s.day=2;s.d2={budget:true};startWalking()
+       enter(+Object.keys(dayScenes).find(k=>dayScenes[k]===id));closePanel()
+      }else{
+       createWeek();s.day=5;s.w.node='5.start';weekBackdrop(id);seeScene(true)
+      }
+     },[sex,place])
+     await shot((width===390?'':width+'-')+sex+'-'+place)
+     await p.evaluate(checkSprites,[place,sex])
+    }
    }
   }
   for(const [width,height] of [[390,844],[320,568],[1280,720]]){
@@ -93,6 +155,7 @@ async function run(){
        pins:$('pins').childElementCount,overflow:panel.scrollWidth-panel.clientWidth,off:s.off}
      })
      assert.equal(state.id,outside?'bus-stop':'bus')
+     await p.evaluate(checkSprites,[state.id,i===2?'male':'female'])
      assert.equal(state.pins,outside?0:3)
      assert.ok(state.clearance>=7,JSON.stringify({width,i,state}))
      assert.ok(state.overflow<=1)
@@ -124,7 +187,7 @@ async function run(){
    }
   }
   assert.deepEqual(errors,[])
-  console.log(count+' approaches, '+places.length+' scenes × both travelers, 3 bus stops and panels at 3 sizes passed')
+  console.log(count+' approaches, '+places.length+' scenes × both travelers at 2 sizes, suitcase and 3 stops at 3 sizes passed')
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

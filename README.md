@@ -26,7 +26,7 @@
 
 ## 第一季 · 冬日篇
 
-[17 路公交车厢](./docs/screenshots/01-bus.png) · [雪夜站台](./docs/screenshots/01-bus-stop.png)
+[机场出租车旁](./docs/screenshots/01-taxi.png) · [17 路公交车厢](./docs/screenshots/01-bus.png) · [雪夜站台](./docs/screenshots/01-bus-stop.png)
 
 旅人会随远近改变大小。给佐娅送票或请她提醒你，到博物馆站时留意她的手势。第二天去超市读纸袋上的俄文，第五天直接点街角的招牌，第六天再看看摊上还剩几张明信片。
 

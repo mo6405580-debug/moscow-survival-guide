@@ -198,6 +198,19 @@ document.getElementById('dayMenu').onclick=()=>menu()
 document.getElementById('cover').addEventListener('click',ev=>{
   if(ev.target===$('cover') && (s.day>=2||s.w))seeScene(true)
 })
+// Coordinates here are relative to the soles in the traveler's 70-unit frame.
+// Include the handle in the 45% ratio and keep both wheels on the same baseline.
+function drawSuitcase(bag,side,moving,projection){
+  const height=70*.45, width=height*bag.naturalWidth/bag.naturalHeight
+  const nearCat=$('bg').dataset.scene==='hall' && s.cat==='hall' && x>167 && x<253 && y<437
+  const behind=(traveler()==='male'?20:19)+(moving?2:0)
+  let center=side?-behind:nearCat?-21:21
+  const screenX=Math.round(x)+center*projection
+  const margin=width/2*Math.abs(projection)+2
+  if(screenX<margin||screenX>360-margin)center=-center
+  ctx.beginPath();ctx.ellipse(center,0,width/2,1.7,0,0,Math.PI*2);ctx.fill()
+  ctx.drawImage(bag,center-width/2,-height,width,height)
+}
 function hero(t,moving){
   if(isCloseShot())return
   const sheet=spriteImages[traveler()], bag=spriteImages.suitcase
@@ -207,24 +220,16 @@ function hero(t,moving){
   const id=$('bg').dataset.scene
   const footY=!s.w&&!s.day&&s.scene===2?Math.min(y,busFootLimit):y
   const scale=travelerHeight(id,footY)/70
-  const flip=dir==='left'?-1:1
+  const projection=(dir==='left'?-1:1)*actorAspect*scale
   ctx.save()
   ctx.translate(Math.round(x),Math.round(footY))
-  ctx.scale(flip*actorAspect*scale,scale)
+  ctx.scale(projection,scale)
   ctx.fillStyle='#260f3c55'
-  ctx.beginPath();ctx.ellipse(0,0,17,4,0,0,Math.PI*2);ctx.fill()
+  ctx.beginPath();ctx.ellipse(0,0,15,3.5,0,0,Math.PI*2);ctx.fill()
   ctx.imageSmoothingEnabled=scale<1.3
-  if(!s.day && !s.w && s.scene<5 && bag.naturalWidth){
-    const sideOffset=traveler()==='male'?-31:-29
-    const nearCat=id==='hall' && s.cat==='hall' && x>167 && x<253 && y<437
-    let left=side?sideOffset:nearCat?-30:14
-    const center=x+(left+8)*scale*actorAspect*flip
-    if(center<19||center>341)left=-left-16
-    ctx.beginPath();ctx.ellipse(left+8,0,8,2,0,0,Math.PI*2);ctx.fill()
-    ctx.drawImage(bag,left,-36,16,36)
-  }
+  if(!s.day && !s.w && s.scene<5 && bag.naturalWidth)drawSuitcase(bag,side,moving,projection)
   const bob=moving?(col?1:0):Math.round(Math.sin(t/450)*.6)
-  ctx.drawImage(sheet,col*128,row*160,128,160,-30,-73-bob,60,74)
+  ctx.drawImage(sheet,col*128,row*160,128,160,-29.6,-73-bob,59.2,74)
   ctx.restore()
 }
 function paintCat(c,x,y,f,t,running=false){
