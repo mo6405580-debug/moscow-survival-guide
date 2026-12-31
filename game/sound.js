@@ -51,10 +51,10 @@
   }
 
   function surfaceOf(sceneId) {
-    if (['airport', 'courtyard', 'sparrow', 'cellar'].includes(sceneId)) return 'snow_deep'
-    if (['market', 'flea', 'stall'].includes(sceneId)) return 'snow_slush'
+    if (['airport', 'courtyard', 'sparrow', 'cellar', 'bus-stop'].includes(sceneId)) return 'snow_deep'
+    if (['market', 'flea', 'stall', 'stall-last', 'stall-sold', 'street'].includes(sceneId)) return 'snow_slush'
     if (['store', 'grocery', 'pharmacy', 'cafe', 'press'].includes(sceneId)) return 'tile_shop'
-    if (sceneId === 'metro') return 'marble_echo'
+    if (sceneId === 'metro' || sceneId === 'interchange') return 'marble_echo'
     if (sceneId === 'hall') return 'concrete_hall'
     if (sceneId === 'bus') return 'bus_rubber'
     return 'wood_creak'
@@ -63,8 +63,8 @@
   function moodOf(sceneId) {
     if (sceneId === 'jazz') return 'jazz'
     if (sceneId === 'sparrow' || sceneId === 'windowseat') return 'starry'
-    if (['market', 'flea', 'stall', 'metro', 'cafe', 'press', 'grocery'].includes(sceneId)) return 'lively'
-    if (['entry', 'kitchen', 'dinner', 'porridge', 'bakery', 'bedroom'].includes(sceneId)) return 'warm'
+    if (['market', 'flea', 'stall', 'stall-last', 'stall-sold', 'street', 'metro', 'interchange', 'expo', 'buffet', 'cafe', 'press', 'grocery'].includes(sceneId)) return 'lively'
+    if (['entry', 'kitchen', 'dinner', 'dinner-sweet', 'dinner-perfect', 'porridge', 'bakery', 'bedroom'].includes(sceneId)) return 'warm'
     return 'cold'
   }
 

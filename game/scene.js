@@ -2,7 +2,7 @@
 const scenicLayer=$('weather')
 const calmWeather=matchMedia('(prefers-reduced-motion: reduce)')
 const windowPanes={bedroom:[.08,.06,.4,.28],windowseat:[.12,.03,.75,.33],blackout:[.46,.13,.29,.18]}
-const snowyStreets=['market','flea','cellar','sparrow','courtyard','airport']
+const snowyStreets=['market','flea','cellar','sparrow','courtyard','airport','street','stall','stall-last','stall-sold']
 let weatherFrame=0
 function snowAt(id){
  cancelAnimationFrame(weatherFrame)
@@ -36,7 +36,7 @@ function snowAt(id){
 function placeScene(id){
  const bg=$('bg')
  if(bg.dataset.scene!==id){
-  const src=asset('scenes',id)
+  const src=asset('scenes',id==='bus'&&!s.w?'bus-empty':id)
   bg.dataset.scene=id
   bg.alt=MoscowArt.scenes[id]
   bg.src=src
@@ -71,7 +71,8 @@ function dayQuickView(){
  if(s.day!==2)return
  const d=s.d2
  popup('清单 · 星期六',shoppingStatus())
- const cart=['milk','apples','salt','sugar','bread','jam','troika'].filter(id=>d[id]||bothSeasonings()&&(id==='salt'||id==='sugar'))
+ extraGroceries(pop)
+ const cart=groceriesInBag()
  if(cart.length)elem(pop,'div','itemTray',cart.map(id=>'<div class="itemSlot">'+item(id)+'<small>'+MoscowArt.items[id]+'</small></div>').join(''))
  if(bothSeasonings()&&!s.day2End)swapSeasoning(()=>{hidePop();restoreDay2(true)},pop)
  if(s.invite&&!d.marketVisited&&!s.day2End)para(s.min<=623?'奥列格等到 09:10。':'奥列格已经先去市场了。',pop)
@@ -82,8 +83,37 @@ function dayQuickView(){
 // Coordinates in the original 9:16 artwork, before object-fit:cover cropping.
 // Keep inspection opt-in. No marker gives away where to click in a challenge.
 const details={
+ expo:[
+  [50,24,'玻璃穹顶','Купол','穹顶','雪从天窗上滑下来。底下的人齐刷刷抬头看了一眼，正好错过合照的倒数。'],
+  [51,52,'会展入口','Вход','入口','旋转门里有人冲我招手。我数了一遍，三个人，齐了。']
+ ],
+ room41:[
+  [30,36,'喂猫器','Кормушка','喂食器','猫粮落进碗里，声音像一把小石子。小橘听得见，却只转了转耳朵。'],
+  [86,40,'爬架','Когтеточка','猫抓柱','顶上粘了一小片纸箱。奥列格很想知道，它是怎么把自己的新家搬上去的。']
+ ],
+ buffet:[
+  [33,68,'汤碗','Суп','汤','隔着热气，有人把面包篮往我面前推了推。忙了一上午，我终于能坐下吃口热的。'],
+  [50,11,'吊灯','Люстра','吊灯','窗上的灯影像一枚架在城市上空的金色纽扣。']
+ ],
+ interchange:[
+  [50,17,'站钟','Часы','钟','秒针挪了一格。脚步声跟着它，从穹顶上落下来，又从身后追上去。'],
+  [28,38,'花瓶','Ваза','花瓶','大理石柱脚边摆了两束一样的红果枝。难怪我看哪边都像来过。']
+ ],
+ 'bedroom-dawn':[
+  [65,45,'闹钟','Будильник','闹钟','小橘帮我按过一次。那天醒来时，早饭和午饭只能一起吃了。'],
+  [24,26,'窗台','Подоконник','窗台','结冰的窗缝里透着一线冷气。安娜把旧围巾卷起来塞在那儿。']
+ ],
+ 'terminal-dawn':[
+  [49,34,'车站','Остановка','车站','路灯还亮着，雪上的第一道车辙已经到了窗前。']
+ ],
+ 'bus-depot':[
+  [38,49,'热茶','Чай','茶','玻璃杯在杯托里轻轻地响，像公交车刚刚起步。']
+ ],
+ 'airport-aid':[
+  [54,74,'毯子','Одеяло','毯子','保安把毯子往我肩上拽了拽，又替我掖住了漏风的那一角。']
+ ],
  airport:[
-  [66,21,'长椅','Скамейка','长椅','那张我差一点就要睡下去的长椅，积雪上还留着一道行李箱轮印。']
+  [84,77,'长椅','Скамейка','长椅','那张我差一点就要睡下去的长椅，积雪上还留着一道行李箱轮印。']
  ],
  bus:[
   [13,31,'线路图','Маршрут','线路','一张图上那么多弯弯绕绕。那晚我只敢盯着其中一条。']
@@ -172,12 +202,25 @@ const details={
 }
 const points=$('scenePoints'), detailsButton=$('detailsButton')
 function visibleDetails(){
- if(s.w?.flags.examActive||s.w?.node?.startsWith('7.'))return []
- return details[$('bg').dataset.scene]||[]
+ const node=s.w?.node
+ if(s.w?.flags.examActive||(node?.startsWith('7.')&&!['7.start','7.supper','7.replay'].includes(node)))return []
+ const id=$('bg').dataset.scene
+ if(node==='7.supper'&&id==='dinner')return [
+  [52,26,'窗上的花','Цветок','花','安娜只剪了一枝，插进果酱瓶。小橘每次伸爪，我们都要抢着把瓶子往里挪。'],
+  [63,65,'筷子','Палочки','筷子',W.f().bread4?'安娜给面包片切了个小角。她说，明天换成这么大的一块。':'安娜把那粒豌豆又夹了一遍。这一回，小橘连眼皮都懒得抬。']
+ ]
+ if(id==='stall-last')return details.stall
+ if(id==='stall-sold')return [[44,27,'空夹子','Кот','猫','夹子下面什么都没有了。最后一张卖掉的，正是小橘那张。'],details.stall[1]]
+ return details[id]||[]
+}
+function detailSource(){
+ const id=$('bg').dataset.scene
+ if(id==='dinner'&&s.w?.node==='7.supper')return 'supper'
+ return id==='stall-last'||id==='stall-sold'?'stall':id
 }
 function updatePeekBadge(){
  const p=$('peek');if(!p)return
- const id=$('bg').dataset.scene, list=visibleDetails()
+ const id=detailSource(), list=visibleDetails()
  const unfound=list.filter((_,i)=>!s.full['place_'+id+'_'+i]).length
  p.textContent=unfound?'🔍 探索场景 · '+unfound:'🔍 探索场景'
  p.classList.toggle('has-unfound',unfound>0)
@@ -186,7 +229,8 @@ function sceneDetails(on){
  updatePeekBadge()
  const list=visibleDetails()
  detailsButton.hidden=!on
- detailsButton.textContent=list.length?'点地面走动 · 点金色标记探索':'点地面走动 · 欣赏莫斯科雪景'
+ const help=list.length?'点金色标记探索':'欣赏场景'
+ detailsButton.textContent=s.w&&!isCloseShot()?'点地面走动 · '+help:help
  points.replaceChildren()
  if(on&&list.length)showPoints()
 }
@@ -196,11 +240,11 @@ function showPoints(){
  const box=$('world').getBoundingClientRect()
  const height=Math.max(box.height,box.width*16/9),width=height*9/16
  for(const [i,[u,v,name,ru,zh,note]] of visibleDetails().entries()){
-  const key='place_'+id+'_'+i
+  const key='place_'+detailSource()+'_'+i
   const found=!!s.full[key]
   const b=elem(points,'button','inspect-point','<i></i><span>'+(found?'✓ ':'')+name+'</span>',ev=>{
    ev.stopPropagation()
-   if(s.w)go('',Math.max(60,Math.min(300,u*3.6)),Math.max(345,Math.min(545,v*6.4)))
+   // Inspect in place. A popup cancels movement and should not queue a destination.
    popup(name,'')
    const story=id==='bedroom'&&i===1&&s.w?.minutes>=1140?'阀门早就越过那道铅笔印了。伊万临走时，悄悄替我多拧了半圈。':note
    para(story,pop)

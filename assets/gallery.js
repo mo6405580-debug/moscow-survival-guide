@@ -6,6 +6,8 @@ const player = $('#player')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const chapters = {
   scenes: ['城市风景','camera'],
+  moments: ['支线片刻','postcard'],
+  endings: ['结局画册','list'],
   portraits: ['人物表情','postcard'],
   sprites: ['角色动作','scarf'],
   items: ['物品徽章','key'],
@@ -74,7 +76,9 @@ function showPage(page) {
     if (albums[type]) section.innerHTML = '<h2>'+albums[type]+'</h2>'
     const grid = document.createElement('div')
     grid.className = 'grid '+type
-    for (const [id,name] of Object.entries(MoscowArt[type])) {
+    const prints = Object.entries(MoscowArt[type])
+    if (type === 'endings') prints.sort(([a],[b]) => a.localeCompare(b))
+    for (const [id,name] of prints) {
       const entry = {type,id,name}
       const index = entries.push(entry)-1
       const tile = document.createElement('button')
@@ -82,7 +86,7 @@ function showPage(page) {
       tile.innerHTML = '<span class="print"></span><span class="caption"></span>'
       const print = tile.firstChild
       print.append(art(entry))
-      if (type === 'scenes' || type === 'audio')
+      if (type === 'scenes' || type === 'audio' || type === 'endings' && index<12)
         tile.lastChild.innerHTML = '<small class="index">'+pad(index+1)+'</small>'
       tile.lastChild.append(name)
       if (type === 'audio') {

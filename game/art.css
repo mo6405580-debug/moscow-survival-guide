@@ -81,3 +81,40 @@ aside #save{text-wrap:balance}
  aside .brand h1{font-size:min(44px,6.5vh);margin-block:17px}
  aside #log{margin-top:16px}
 }
+
+/* Keep labels out of dialogue shots. Their original targets stay put while walking. */
+#stage:has(#cover:not([hidden])) #pins,#stage:has(#overlay:not([hidden])) #pins{visibility:hidden}
+#stage:has(#cover:not([hidden])):has(#bg[data-scene="bus"]) #task{visibility:hidden}
+#stage:has(.bus-panel) #cover{background:linear-gradient(#0513290a 25%,#100e1e16 54%,#050d2275)}
+#go-bell{font-size:clamp(10px,2.9cqw,14px);padding-inline:1.5cqw}
+.pin:before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+#cover article.bus-panel{display:flex;flex-direction:column;gap:1.7cqw;padding:2.8cqw 3.4cqw 3.3cqw}
+.bus-panel>*{flex-shrink:0}
+#cover .bus-panel :is(p,.say-row,.option,.talkName){margin:0}
+#cover .bus-panel p{line-height:1.5;font-size:.98em}
+#cover .bus-panel .talkName{display:none}
+#cover .bus-panel .say-row button{min-height:42px}
+#cover .bus-panel .sentence{padding:1.7cqw 3cqw}
+.bus-tools,.bus-actions{display:flex;gap:1.5cqw}
+.bus-tools{order:1;padding-top:1.8cqw;border-top:1px dashed #58778c}
+.bus-actions{order:2}
+#cover .bus-tools .option,#cover .bus-actions .option{display:flex;justify-content:center;align-items:center;min-height:44px;flex:1;text-align:center;padding:1.7cqw}
+#cover .bus-tools .option{background:#10293d;color:#c4e4ed;font-size:.9em}
+.bus-tools .option :is(svg,span),.bus-actions .option :is(svg,span){margin:0;text-align:center}
+.bus-tools svg,.bus-actions svg{display:none}
+#cover .bus-panel .bus-actions small{margin-top:.3cqw}
+#cover .stop-panel .option{min-height:50px}
+.slot-preview{float:left;width:13cqw;height:13cqw;object-fit:cover;object-position:50% 33%;margin-right:2.5cqw;border:1px solid #657a8a;border-radius:6px}
+.slotBtns{clear:both}
+#stage.daytime:not(.scenic) #dayTools{gap:1.2cqw}
+#stage.daytime #chapter{position:static;transform:none;min-width:0;white-space:nowrap;justify-content:center;padding-inline:1.7cqw;gap:.8cqw}
+#stage.daytime #dayTools button{padding-inline:2cqw;font-size:clamp(11px,3.08cqw,15px);white-space:nowrap;min-height:38px}
+#stage.daytime #dayTools #chapter{font-family:system-ui;letter-spacing:0}
+#stage.daytime #dayTools #chapter svg{flex:none}
+#stage:has(.bus-panel) #achToast{top:14cqw;pointer-events:none}
+@media (max-height:710px) {
+ #cover article.bus-panel{padding-block:2cqw;gap:1.1cqw;font-size:clamp(12px,3.6cqw,16px)}
+ #cover .bus-panel .say-row button,#cover .bus-panel .bus-tools button{min-height:36px}
+ .bus-tools{padding-top:1cqw}
+ #cover .bus-panel .option small{margin:0}
+}

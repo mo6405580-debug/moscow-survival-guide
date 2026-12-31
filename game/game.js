@@ -11,26 +11,29 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="c
 
 const $=id=>document.getElementById(id),ctx=$('field').getContext('2d')
 const maps=[
-{start:[178,503],points:{hall:['Зал',90,113,128,192,66,62],stop:['17 · 23:10',273,110,252,188,80,83],store:['Кофе',54,283,147,383,60,130],cab:['Такси',286,286,232,390,73,100],bench:['❄️ 长椅',96,426,120,452,58,48]},
+{start:[178,503],points:{hall:['Зал',90,113,128,192,66,62],stop:['17 · 23:10',273,110,222,196,80,83],store:['Кофе',54,283,147,383,60,130],cab:['Такси',286,286,232,390,73,100],bench:['长椅',296,463,224,484,51,68]},
 walk:(x,y)=>y>151&&y<=550&&x>72&&x<287&&!(y<187&&(x<118||x>198))&&!(x<97&&y<242)&&!(y<179&&x>167&&x<190)&&!(x>190&&y>195&&y<271)&&!(x>264&&y>211)&&!(x<111&&y>=260&&y<419)&&!(x<139&&y>=320&&y<413)&&!(x>=240&&y>=290&&y<384)&&!(x>214&&x<246&&y>344&&y<372)&&!(x>244&&y>455)&&!(x<90&&y>460)&&!(x>243&&y>384&&y<408)},
-{start:[175,469],points:{anna:['Касса',115,120,175,270,65,92],fridge:['Вода',300,106,231,227,46,132],plug:['ϟ',311,245,237,330,49,80],bread:['180 ₽',63,303,155,388,66,115],exit:['Выход',180,515,179,480,100,68]},walk:(x,y)=>x>135&&x<250&&y>=190&&y<=480&&(x>203||y>260)&&(x<224||y<368)},
-{start:[172,495],points:{map:['Маршрут',48,138,143,296,41,75],lady:['…',277,188,197,353,54,137],bell:['STOP',310,275,213,417,35,50]},walk:(x,y)=>y>270&&y<548&&Math.abs(x-176)<46+(y-270)*.21},
+{start:[175,469],points:{anna:['Касса',115,120,175,270,65,92],fridge:['Вода',300,106,231,227,46,132],plug:['ϟ',311,245,237,330,49,80],bread:['180 ₽',63,303,169,388,66,115],exit:['Выход',180,515,179,480,100,68]},walk:(x,y)=>x>135&&x<250&&y>=190&&y<=480&&(x>203||y>260)&&(x<224||y<368)},
+{start:[176,469],points:{map:['Маршрут',48,139,164,330,41,84],lady:['佐娅',268,191,175,367,35,128],bell:['STOP',313,248,177,417,24,43]},walk:(x,y)=>y>288&&y<535&&Math.abs(x-178)<21+(y-288)*.114},
 {start:[169,511],points:{one:['1 · 1–36',119,168,127,333,72,126],two:['2 · 37–72',236,168,224,333,72,126]},walk:(x,y)=>y>296&&y<535&&x>80&&x<282&&!(y<345&&(x<102||x>251))},
 {start:[184,510],points:{neighbor:['41',115,133,113,349,77,125],room:['42',244,133,217,347,71,124],cat:['…',253,316,216,399,54,65]},walk:(x,y)=>x>49&&x<309&&y>=342&&y<540&&!(x>236&&y>334&&y<395)},
 {start:[158,490],points:{knock:['…',101,141,133,322,70,132],carton:['?',246,289,199,391,55,99]},walk:(x,y)=>x>87&&x<267&&y>309&&y<540&&!(x>209&&y<411)&&!(x>150&&y<327)}]
 const day2Maps={
- 5:{start:[178,470],points:{fridge_note:['📋 清单',46,245,104,332,58,90],stove:['🍲 灶台',112,235,130,295,55,68],table:['☕ 餐桌',286,270,220,360,70,90],go_out:['🚪 出门采购',180,528,180,505,115,62]},walk:(x,y)=>x>80&&x<288&&y>268&&y<556&&!(x>226&&y<405)},
- 1:{start:[178,495],points:{fridge:['Холодильник',56,155,118,260,68,115],jars:['Бакалея',54,335,118,370,64,115],bread:['Хлеб',298,190,238,275,64,74],seasoning:['Соль / Сахар',294,315,238,355,68,95],apples:['Фрукты',298,435,238,445,64,85],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>104&&x<252&&y>236&&y<554},
- 3:{start:[178,505],points:{fruit_stall:['Фрукты',74,265,134,315,78,96],spice_stall:['Специи',156,216,166,268,68,68],dairy_stall:['Молочное',292,248,230,310,70,76],samovar:['Самовар',298,350,232,375,68,88],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>82&&x<280&&y>248&&y<558&&!(x<128&&y<355)&&!(x>242&&y<385)},
+ 5:{start:[178,470],points:{fridge_note:['📋 清单',42,210,110,338,58,90],stove:['🍲 灶台',123,158,134,319,55,68],table:['☕ 餐桌',286,270,220,360,70,90],go_out:['🚪 出门采购',180,528,180,505,115,62]},walk:(x,y)=>x>80&&x<288&&y>268&&y<556&&!(x>226&&y<405)},
+ 1:{start:[178,495],points:{fridge:['Холодильник',56,155,118,260,68,115],jars:['Бакалея',54,335,118,370,64,115],bread:['Хлеб',299,173,211,284,64,74],seasoning:['Соль / Сахар',294,299,208,366,68,95],apples:['Фрукты',298,431,208,460,64,85],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>104&&x<252&&y>236&&y<554},
+ 3:{start:[178,505],points:{fruit_stall:['Фрукты',65,252,146,321,78,96],spice_stall:['Специи',156,216,166,268,68,68],dairy_stall:['Молочное',292,248,230,310,70,76],samovar:['Самовар',298,350,232,375,68,88],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>82&&x<280&&y>248&&y<558&&!(x<128&&y<355)&&!(x>242&&y<385)},
  0:{start:[180,505],points:{kassa:['КАССА',96,178,148,332,84,122],gates:['← М →',208,215,208,302,82,78],exit:['Выход',180,536,180,510,104,58]},walk:(x,y)=>x>76&&x<284&&y>292&&y<558&&!(x<146&&y<342)}
 }
-const weekWalkMap={start:[180,495],points:{},walk:(x,y)=>x>52&&x<308&&y>330&&y<568}
-const curMap=()=>s.w?weekWalkMap:s.day===2?(day2Maps[s.scene]||maps[s.scene]):maps[s.scene]
+const curMap=()=>s.w?exploreMap():onFootAtStop()?stillMap:s.day===2?(day2Maps[s.scene]||maps[s.scene]):maps[s.scene]
 
 let x,y,dir='up',route=[],goal='',keys={},dist=0,marks=[],last=0
 const near=(a,b)=>Math.hypot(a-x,b-y)
 function enter(i,pos){
- s.scene=i;[x,y]=pos||curMap().start;route=[];goal='';marks=[];dir='up';setBackdrop(i);refresh();save()
+ s.scene=i
+ const m=curMap()
+ // Old saves can place a traveler inside a seat after an aisle adjustment.
+ ;[x,y]=pos&&m.walk(...pos)?pos:m.start
+ route=[];goal='';marks=[];dir='up';setBackdrop(i);refresh();save()
 }
 function refresh(){
  $('pins').replaceChildren()
@@ -40,7 +43,7 @@ function refresh(){
  hud()
 }
 function go(k,tx,ty){
- if(blocked())return
+ if(blocked()||isCloseShot())return
  let m=curMap();if(k){tx=m.points[k][3];ty=m.points[k][4]}
  // Search reachable cells, choosing the closest legal destination.
  let encode=(a,b)=>Math.round(b/4)*100+Math.round(a/4),decode=n=>[n%100*4,Math.floor(n/100)*4]
@@ -64,10 +67,11 @@ window.onkeydown=e=>{
  if(e.key==='Escape'&&!$('overlay').hidden)return hidePop()
  if(e.key==='Escape'&&!$('restore').hidden)return seeScene(false)
  if(e.key==='Escape')return dismiss()
-  if(blocked())return
+  if(blocked()||isCloseShot()||e.target.closest?.('input,textarea,select')||e.code==='Space'&&e.target.closest?.('button'))return
  let lk=e.key.toLowerCase()
  if(arrows[lk]){e.preventDefault();keys[lk]=1;goal='';route=[]}
  if(e.code==='Space'||lk==='e'){e.preventDefault();if(e.repeat)return
+ if(!Object.keys(curMap().points).length)return
  let [k,p]=Object.entries(curMap().points).sort((a,b)=>near(a[1][3],a[1][4])-near(b[1][3],b[1][4]))[0]
  if(near(p[3],p[4])<55)go(k);else hint('再靠近一点，或直接点击标记')}
 }
@@ -88,7 +92,13 @@ function move(dt){
  if(Math.floor((dist+d)/15)>Math.floor(dist/15)){marks.push([x+(marks.length%2?4:-4),y,performance.now()]);step()}
  dist+=d
  }
- if(d>.01&&!route.length&&!Object.keys(keys).length)save();if(!route.length&&goal){let k=goal;goal='';dir=['cab','plug','fridge','box','lady','bell','stop','table','bread','seasoning','apples','dairy_stall','samovar'].includes(k)?'right':['store','cat','snow','map','fridge_note','jars','fruit_stall','kassa'].includes(k)?'left':['exit','go_out'].includes(k)?'down':'up';interact(k)}
+ if(d>.01&&!route.length&&!Object.keys(keys).length)save()
+ if(!route.length&&goal){
+  const k=goal
+  goal=''
+  dir=facingTarget(k)
+  interact(k)
+ }
  return d>.01
 }
 let snow=Array.from({length:100},()=>[Math.random()*360,Math.random()*640,Math.random()+.3])
@@ -97,12 +107,14 @@ function startWalking(){if(!animating){animating=true;requestAnimationFrame(fram
 function frame(t){
  let dt=Math.min(.04,(t-last)/1000);last=t
  const weekScenic=!!(s.w&&$('stage').classList.contains('scenic'))
- if((s.w&&!weekScenic)||(!s.w&&s.day===2&&(!s.d2?.budget||s.day2End))){animating=false;return}
+ if((s.w&&(!weekScenic||isCloseShot()))||(!s.w&&s.day===2&&(!s.d2?.budget||s.day2End))){animating=false;return}
  let moving=!blocked()&&move(dt)
  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,360,640)
+ // Moving can itself open an indoor close-up, so check the shot after move().
+ if(!s.day&&!s.w&&isCloseShot()){animating=false;return}
  marks=marks.filter(m=>t-m[2]<3000)
  const curId=$('bg').dataset.scene
- const snowy=weekScenic?['market','flea','cellar','sparrow','courtyard','airport','stall'].includes(curId):((!s.day&&(s.scene===0||s.scene===3))||(s.day===2&&s.scene===3))
+ const snowy=weekScenic?['market','flea','cellar','sparrow','courtyard','airport','stall','stall-last','stall-sold','street'].includes(curId):((!s.day&&(s.scene===0||s.scene===3||onFootAtStop()))||(s.day===2&&s.scene===3))
  if(snowy)for(let [u,v,f] of marks){ctx.fillStyle='rgba(47,31,85,'+(.4*(1-(t-f)/3000))+')';ctx.fillRect(u,v,3,5)}
  if(route.length){ctx.lineWidth=1.8;ctx.strokeStyle='#fff5bc';ctx.beginPath();ctx.ellipse(...route[0],10,5,0,0,Math.PI*2);ctx.stroke()}
  if(!s.day&&!s.w)scenery(t);hero(t,moving);if(!s.day&&!s.w)foreground(t)
@@ -112,6 +124,7 @@ function frame(t){
 
 let shake=-1e6,catRun=-1e6,carry=-1e6,jump=-1e6
 function scenery(t){
+ if(s.scene===2&&!s.off)drawPassenger()
  if(s.scene===4&&s.cat!=='hall'&&t-catRun<1150){
  let f=Math.min(1,(t-catRun)/1150);paintCat(ctx,255-140*f,379-38*f-8*Math.abs(Math.sin(f*10)),1.46-.2*f,t,true)}
 
@@ -129,9 +142,7 @@ function scenery(t){
  }
 }
 function foreground(t){
- if(s.scene===2){
- let k=s.station?['','ПАРК','МУЗЕЙ','ПОЧТА'][s.station]:'В ЦЕНТР'
- ctx.fillStyle='#1a1523';ctx.fillRect(129,76,110,20);ctx.fillStyle='#ffb842';ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillText('17  '+k,184,91)}
+ if(s.scene===2)s.off?drawStopName():drawBusFront()
 }
 
 // 每个带 | 的片段可单独查义。最后一列是本句在场景中的译文。
@@ -234,7 +245,7 @@ return/Спасибо.|Коробку|завтра|верну./谢谢|纸箱|明
 }
 
 const panel=document.querySelector('#cover article'),pop=$('pop'),nav=document.querySelector('nav')
-const blank=()=>({scene:0,min:0,bat:12,money:5000,food:45,credit:60,spend:0,words:{},full:{},entries:[],chat:['shift','warn'],log:[['22:47','抵达莫斯科']],cat:'hall',station:0})
+const blank=()=>({scene:0,memories:[],memoryInfo:{},min:0,bat:12,money:5000,food:45,credit:60,spend:0,words:{},full:{},entries:[],chat:['shift','warn'],log:[['22:47','抵达莫斯科']],cat:'hall',station:0})
 let s=blank(),historyEnds=[],before=null,available=true,view=null,viewFn=null,activePopup=null
 const slot='m17.stay.v03.1'
 
@@ -294,46 +305,63 @@ function nextAch(){
 }
 function openSlots(){
  show('手动存档 / 读档',!s.w&&s.day===2?'读取后回到当前采购地点。已买的东西都在袋子里。':'保存当前进度，试试其他路线。')
- const scNames=['机场广场','便利店','17 路公交','公寓院子','楼道','42 室']
+ const slotLocation=sl=>sl.preview||(sl.day===2?(sl.day2End?dinnerArt(sl.d2):dayScenes[sl.scene]||'kitchen'):sl.scene===2&&sl.off?'bus-stop':nightScenes[sl.scene])
  saveSlots.forEach((sl,idx)=>{
   let d=elem(panel,'div','slotCard','')
   if(sl){
-   elem(d,'div','','<b>存档 '+(idx+1)+'</b>　'+('第 0'+(sl.day||1)+(sl.day?' 天':' 夜'))+' · '+(sl.w?sl.w.title:sl.day===2?MoscowArt.scenes[sl.day2End?dinnerArt(sl.d2):dayScenes[sl.scene]||'kitchen']:scNames[sl.scene]||'莫斯科')+'<br><small>'+sl.stamp+'　·　'+sl.money+' ₽　·　饱腹 '+sl.food+'　·　电量 '+sl.bat+'%</small>')
+   const locationId=sl.w&&!sl.preview?null:slotLocation(sl)
+   const plate=locationId&&MoscowArt.scenes[locationId]?assetTag('scenes',locationId,'slot-preview'):''
+   elem(d,'div','',plate+'<b>存档 '+(idx+1)+'</b>　'+('第 0'+(sl.day||1)+(sl.day?' 天':' 夜'))+' · '+(sl.w?sl.w.title:sl.day===2?MoscowArt.scenes[sl.day2End?dinnerArt(sl.d2):dayScenes[sl.scene]||'kitchen']:MoscowArt.scenes[locationId]||'莫斯科')+'<br><small>'+sl.stamp+'　·　'+sl.money+' ₽　·　饱腹 '+sl.food+'　·　电量 '+sl.bat+'%</small>')
   }else{
    elem(d,'div','','<b>存档 '+(idx+1)+'</b>　<small>空槽位</small>')
   }
   let row=elem(d,'div','slotBtns','')
-  elem(row,'button','hot','存入当前',()=>{
-   save();let snap=copy(s);snap.stamp=time();saveSlots[idx]=snap;saveSlotsStore();beep(540,.08,.03);openSlots()
-  })
+  function replaceSlot(clear){
+   const apply=()=>{
+    if(clear)saveSlots[idx]=null
+    else {save();const snap=copy(s);snap.stamp=time();snap.preview=$('bg').dataset.scene;saveSlots[idx]=snap}
+    saveSlotsStore();beep(540,.08,.03);openSlots()
+   }
+   if(!sl)return apply()
+   const action=clear?'清空':'覆盖'
+   popup(action+'存档 '+(idx+1)+'？','第 '+(sl.day||1)+' 天 · '+sl.stamp+' · '+sl.money+' ₽。原进度将无法恢复。')
+   btn('取消',hidePop,'',true,pop)
+   btn('确认'+action,apply,'',false,pop)
+  }
+  elem(row,'button','hot','存入当前',()=>replaceSlot(false))
   if(sl){
    elem(row,'button','','读取此档',()=>{
     s=copy(sl);before=null;beep(720,.1,.03);hidePop();resume();hint('已读取存档 '+(idx+1))
    })
-   elem(row,'button','','清空',()=>{saveSlots[idx]=null;saveSlotsStore();openSlots()})
+   elem(row,'button','','清空',()=>replaceSlot(true))
   }
  })
  btn('返回菜单',menu)
 }
 function openGallery(tab='ends',reveal=false){
  if(typeof tab!=='string')tab='ends'
- show('🏆 成就与结局图鉴','首夜结局 <b>'+historyEnds.length+' / '+titles.length+'</b>　·　成就徽章 <b>'+achUnlocked.length+' / '+ACH_LIST.length+'</b>（未解锁默认防剧透）')
+ show('成就与结局图鉴')
+ elem(panel,'div','album-cover',assetTag('scenes',tab==='ends'?'terminal-night':'courtyard','')+'<div><small>莫斯科　/　冬日篇</small><b>'+(tab==='ends'?'第一夜':'成长徽章')+'</b></div>')
  let tabs=elem(panel,'div','ui-tabs','')
  elem(tabs,'button',tab==='ends'?'on':'','首夜结局 ('+historyEnds.length+'/'+titles.length+')',()=>openGallery('ends',reveal))
  elem(tabs,'button',tab==='ach'?'on':'','成就徽章 ('+achUnlocked.length+'/'+ACH_LIST.length+')',()=>openGallery('ach',reveal))
  if(tab==='ends'){
-  titles.forEach((t,i)=>{
-   let got=historyEnds.includes(t)
-   let desc=got?'已达成 · '+END_HINTS[i]:(reveal?'攻略：'+END_HINTS[i]:END_CLUES[i])
-   elem(panel,'div','achCard '+(got?'on':'off'),'<div><b>'+(got?'✦ 《'+t+'》':'🔒 ？？？')+'</b><small>'+desc+'</small></div><span>'+(got?'✓':'')+'</span>')
-  })
+  endingLibrary(true,reveal)
  }else{
-  ACH_LIST.forEach(([id,name,desc])=>{
-   let got=achUnlocked.includes(id)
-   let text=got?desc:(reveal?'攻略：'+desc:'探索莫斯科的日常与意外，等待解锁…')
-   elem(panel,'div','achCard '+(got?'on':'off'),badge(id)+'<div class="badgeDetail"><b>'+(got?MoscowArt.badges[id]:'未解锁')+'</b><small>'+text+'</small></div>')
+  const grid=elem(panel,'div','badge-grid','')
+  const clues=['那晚冷得睫毛都结了霜。','说话之前，先听听纸箱里的声音。','从车窗认出该下车的地方。','手机的电量能够撑多久？','把钱留在自己的口袋里。','留意同一班车上的陌生人。','留一点好吃的给新朋友。','面包的香味总能把人引进店里。','饿着肚子，也得想办法回家。','不会的俄语，可以问问手机。','别急着下车，路线还很长。','每一次抵达，都有不同的第一夜。']
+  ACH_LIST.forEach(([id,,desc],i)=>{
+   const got=achUnlocked.includes(id)
+   const title=got?MoscowArt.badges[id]:'未解锁 · '+String(i+1).padStart(2,'0')
+   const b=elem(grid,'button',got?'earned':'locked',(got?badge(id):'<i>'+String(i+1).padStart(2,'0')+'</i>')+'<small>'+(got?title:'未解锁')+'</small>',()=>{
+    popup(title,'')
+    elem(pop,'div','badge-info',(got?badge(id):'')+'<p>'+(got||reveal?desc:clues[i])+'</p>')
+    btn('收起',hidePop,'',true,pop)
+   })
+   b.setAttribute('aria-label',title)
   })
  }
+ btn('第一季结局　·　'+seasonEnds.length+' / 12',()=>weekGallery(false,()=>openGallery(tab,reveal)))
  btn(reveal?'🙈 隐藏攻略提示':'👀 查看攻略提示（含剧透）',()=>openGallery(tab,!reveal))
  btn('返回',s.end&&!s.w?ending:menu,'',true)
 }
@@ -346,7 +374,18 @@ function save(){
  saveMeta();$('save').textContent=(available?'本机自动存档':'存档不可用')+' · 全季 '+seasonEnds.length+'/12 · 成就 '+achUnlocked.length+'/12'
 }
 function check(){save();before=copy(s);save()}
-function resume(){weekCleanup();seeScene(false);if(s.w)return renderWeek();if(s.day===2)return restoreDay2(true);startWalking();enter(s.scene,s.pos);if(s.end)ending();else if(s.sleeping)morning();else if(s.platform)platform();else if(s.scene===2&&s.off)walkFromStop(s.off);else if(s.scene===2&&s.station)station();else if(s.scene===5&&s.sentBox)handover();else if(s.scene===5&&s.cat==='box'&&s.response)expose(s.response);else closePanel()}
+function resume(){
+ restoreEarlierPhotos()
+ weekCleanup();seeScene(false)
+ if(s.w)return renderWeek()
+ if(s.day===2)return restoreDay2(true)
+ startWalking();enter(s.scene,s.pos)
+ if(s.end||s.sleeping||s.mode==='ice'||s.mode==='loop')return closePanel()
+ if(s.scene===2&&!s.off&&s.station)return station()
+ if(s.scene===5&&s.sentBox)return handover()
+ if(s.scene===5&&s.cat==='box'&&s.response)return expose(s.response)
+ closePanel()
+}
 function undo(){if(!before)return;s=before;before=null;hidePop();resume()}
 function reset(){s={...blank(),traveler:traveler()};before=null;hidePop();resume();intro()}
 let ac,muted=false
@@ -498,13 +537,20 @@ function log(label,dt=0,fee=0,foodDelta=null){
  if(!s.day&&s.min>=35&&s.scene>=3&&!s.chat.includes('home'))homeMessage()
  s.log.push([time(),label+(fee?'　−'+fee+' ₽':'')]);sync()
 }
-function sync(){hud();save();let label=panel.querySelector('.liveBat');if(label)label.innerHTML=icon('bat')+' '+s.bat+'%'}
+function sync(){
+ hud();save()
+ const label=panel.querySelector('.liveBat')
+ if(label)label.innerHTML=icon('bat')+' '+s.bat+'%'
+ // A paid translation can use up the last few roubles while the shelf is open.
+ if(s.day===2&&!$('overlay').hidden)refreshPrices()
+}
 function moveTo(i,pos){s.platform=false;enter(i,pos);closePanel()}
 const count=()=>Object.keys(s.words).length+Object.keys(s.full).length
 function target(){return ''}
 function hud(){
  $('bar').innerHTML=[['clock',time()],['cash',s.money+' ₽'],['food',s.food],['bat',s.w?.flags.examActive?'留在家':s.bat+'%']].map(([k,v])=>'<span class="'+((k==='bat'&&s.bat<=12)||(k==='food'&&s.food<=25)?'low':'')+'">'+icon(k)+v+'</span>').join('')
- $('task').textContent='✦　'+(s.day===2?(s.day2End?'第 02 天结束':shoppingStatus()):s.end?'第一夜结束':s.platform?(s.min>21?'17 路 · 明早首班车 06:20':'17 路 · 末班车 23:10 发车'):['今晚睡在哪儿？','补给后回广场','找到下车站','找到合租公寓','找到自己的房间',s.cat==='box'?'门外有人敲门':'安顿下来'][s.scene])+'　›'
+ const nightTask=s.end?'第一夜结束':s.sleeping?'17 路 · 今早首班车 06:20':s.mode==='ice'?(s.firstAid?'在急救站暖和一下':'长椅上的风雪'):s.mode==='loop'?'17 路 · 调度室过夜':onFootAtStop()?'步行前往合租公寓':s.platform?(s.min>21?'17 路 · 明早首班车 06:20':'17 路 · 末班车 23:10 发车'):['今晚睡在哪儿？','补给后回广场','找到下车站','找到合租公寓','找到自己的房间',s.cat==='box'?'门外有人敲门':'安顿下来'][s.scene]
+ $('task').textContent='✦　'+(s.day===2?(s.day2End?'第 02 天结束':shoppingStatus()):nightTask)+'　›'
  $('log').innerHTML=s.log.slice(-4).map(([a,b])=>'<div><time>'+a+'</time>'+b+'</div>').join('')
  $('tape').innerHTML=icon('book')+' 俄语手记　'+(s.w?.flags.examActive?'已收起':s.w?W.words()+' 词':count())+'　›'
  $('ticks').textContent='翻译已花 '+s.spend+' ₽　·　余券 '+s.credit+' ₽'
@@ -527,7 +573,8 @@ function zoomScene(on){$('stage').classList.toggle('fx-zoom',!!on)}
 function itemToast(iconId,msg){
  let el=$('itemToast')
  if(!el){el=document.createElement('div');el.id='itemToast';$('stage').append(el)}
- el.innerHTML=(iconId?item(iconId):'')+'<span>'+msg+'</span>'
+ const image=MoscowArt.moments[iconId]?assetTag('moments',iconId,'itemIcon'):iconId?item(iconId):''
+ el.innerHTML=image+'<span>'+msg+'</span>'
  el.classList.add('show')
  clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>el.classList.remove('show'),2300)
@@ -539,7 +586,7 @@ function propCard(group,id,title,desc){
 function learnSign(id){
  if(!phrases[id]||s.full[id])return
  s.full[id]=true
- if(!s.entries.some(([r])=>r===phrases[id].ru))s.entries.push([phrases[id].ru,phrases[id].zh])
+ if(!s.entries.some(([r])=>r===phrases[id].ru))recordNote(phrases[id].ru,phrases[id].zh)
  sync()
  itemToast('list','已免费收录进手记：'+phrases[id].ru)
 }
@@ -564,6 +611,9 @@ function closePanel(){
  if(s.end)return ending()
  if(s.platform)return platform()
  if(s.sleeping)return morning()
+ if(s.mode==='ice')return rescue()
+ if(s.mode==='loop')return busDepot()
+ if($('bg').dataset.scene==='terminal-night'){setBackdrop(0);startWalking()}
  $('cover').hidden=true;keys={};viewFn=null
  hint(s.platform?'你在站台 · 点站牌继续':[
  !s.read?'室友发来消息 · 点手机查看':'点地面行走 · 点站牌或人物靠近',
@@ -604,7 +654,9 @@ function intro(){
  btn('收起手机，先看看周围',closePanel)
 }
 function mission(){
+ if(onFootAtStop())return walkFromStop(s.off)
  if(s.day===2&&!s.w)return day2List()
+ if(!s.w&&(s.end||s.sleeping||s.mode==='ice'||s.mode==='loop'))return closePanel()
  if(s.scene>0){
   const tips=['','补给和充电会走钟。回到广场还要步行 5 分钟到 ② 号站台，买票要 2 分钟。','点车门边的 STOP 查看沿途站牌。纸卡上的站名和车里写的一样。','公寓楼号对了。看看纸卡上的单元号，再找能刷门禁的入口。','钥匙和入住卡都在包里。猫的项圈和两扇门上有数字。',s.cat==='box'?'门外有人在找猫。看看纸箱，再去应门。':'总算进屋了。看看纸箱，或者点门口的月亮关灯休息。']
   show(MoscowArt.scenes[nightScenes[s.scene]],tips[s.scene])
@@ -615,7 +667,11 @@ function mission(){
  show('今晚睡在哪儿？','来莫斯科合租的第一晚。房租已付，背包里有钥匙、门禁扣和纸质入住卡。\n\n点地面移动，点标记靠近。点俄文气泡查词，回复前可以先看意思。听不懂也能比手势、出示卡片。只有标了时间的动作会走钟。去站台、买票一共要留 7 分钟。')
  btn('看入住卡',bag);btn('读室友消息',phone);btn('回到街上',closePanel)
 }
-function picture(parent=panel){elem(parent,'div','catPicture',assetTag('portraits',s.cat==='box'?'cat-box':'cat-stare','photo','小橘照片'))}
+function attachment(id,parent,caption=''){
+ const photo=storyPhoto(id,{parent,caption})
+ photo.classList.add('chat-shot')
+ return photo
+}
 function known(id){let p=phrases[id];return s.full[id]||p.parts.every(w=>s.words[w.k])}
 function nested(id,parent){
  if(parent!==pop)return translate(id)
@@ -665,10 +721,11 @@ function translate(id,index=-1,back=hidePop){
  let targetRu=isWord&&w?w.r:p.ru
  let srcBox=elem(pop,'div','trans-src','')
  elem(srcBox,'div','trans-tag',!multi?'单词翻译':(w?'已选单词（更省钱）':'整句翻译'))
- elem(srcBox,'div','ru-main',targetRu)
- let sp=elem(pop,'div','tts-bar','');elem(sp,'button','',icon('play')+' 朗读',()=>speakRu(targetRu,.95));elem(sp,'button','','🐢 慢速 0.7×',()=>speakRu(targetRu,.68))
+ elem(srcBox,'div','ru-main',targetRu).lang='ru'
+ if(isWord&&multi)elem(srcBox,'div','trans-context',p.ru).lang='ru'
+ let sp=elem(pop,'div','tts-bar','');elem(sp,'button','',icon('play')+' 朗读',()=>speakRu(targetRu,.95));elem(sp,'button','','慢速 0.7×',()=>speakRu(targetRu,.68))
  if(multi){
-  elem(pop,'div','trans-sub','点某个词只查单词（20 ₽），再点取消查整句：')
+  elem(pop,'div','trans-sub','点词单查 · 每词 20 ₽，再点一次切回整句')
   let box=elem(pop,'div','chips','')
   p.parts.forEach((q,i)=>elem(box,'button',(i===index?'sel':'')+(done||s.words[q.k]?' learned':''),q.r,()=>translate(id,i===index?-1:i,back)))
  }
@@ -676,16 +733,17 @@ function translate(id,index=-1,back=hidePop){
   elem(pop,'div','meaning',isWord&&w?w.z:p.zh)
   elem(pop,'div','trans-cost','<span>✓ 已收录进手记</span><small>本次查看免费</small>')
  }else{
-  let low=!s.bat||s.money-fee<(!s.w&&s.scene<2?150:0)
+  const reserve=!s.day&&!s.w&&s.scene<2?150:0
+  let low=!s.bat||(fee>0&&s.money-fee<reserve)
   let summary=fee===0?'<span>用翻译券免费</span><small>抵扣 '+coupon+' ₽（余券 '+(s.credit-coupon)+' ₽）· 电量 −1%</small>':'<b>需付 '+fee+' ₽</b><small>'+(coupon?'已抵券 '+coupon+' ₽ · ':'')+'电量 −1% · 余 '+s.money+' ₽</small>'
   elem(pop,'div','trans-cost',summary)
-  let btnLabel=!s.bat?'手机没电了，无法翻译':low?(s.w?'卢布不够':'先留够 150 ₽ 车费再查'):fee===0?'免费翻译'+(isWord?'这个词':'整句'):'花 '+fee+' ₽ 翻译'+(isWord?'这个词':'整句')
+  let btnLabel=!s.bat?'手机没电了，无法翻译':low?(reserve?'先留够 150 ₽ 车费再查':'卢布不够，无法翻译'):fee===0?'免费翻译'+(isWord?'这个词':'整句'):'花 '+fee+' ₽ 翻译'+(isWord?'这个词':'整句')
   btn(btnLabel,low?null:()=>{
    s.credit-=coupon;s.spend+=fee;s.money-=fee;s.bat--
    if(isWord&&w){
-    s.words[w.k]=[w.r,w.z];s.entries.push([w.r,w.z])
-    if((!multi||seen+1>=3)&&!known(id)){s.full[id]=true;if(multi)s.entries.push([p.ru,p.zh])}
-   }else{s.full[id]=true;s.entries.push([p.ru,p.zh])}
+    s.words[w.k]=[w.r,w.z];recordNote(w.r,w.z)
+    if((!multi||seen+1>=3)&&!known(id)){s.full[id]=true;if(multi)recordNote(p.ru,p.zh)}
+   }else{s.full[id]=true;recordNote(p.ru,p.zh)}
    if(known(id)&&!s.full[id])s.full[id]=true
    if(id==='warn')s.looked=true
    if(id==='d2_no_bread'&&s.d2&&known(id))s.d2.noBreadRead=true
@@ -710,25 +768,16 @@ const RU_ALPHA=[
 function book(tab='notes'){
  if(typeof tab!=='string')tab='notes'
  if(s.w?.flags.examActive)return examLock()
- show('纸质手记','已收录 <b>'+s.entries.length+'</b> 条俄语笔记 · 随时可点右侧播放原速或慢速。')
+ show('纸质手记','俄语笔记 <b>'+s.entries.length+'</b> 条　·　纪念照片 <b>'+collectedPictures().length+'</b> 张')
  let tabs=elem(panel,'div','ui-tabs','')
- elem(tabs,'button',tab==='notes'?'on':'','俄语笔记 ('+s.entries.length+')',()=>book('notes'))
- elem(tabs,'button',tab==='alpha'?'on':'','字母对照表 (33)',()=>book('alpha'))
- if(tab==='notes'){
+ elem(tabs,'button',tab==='notes'?'on':'','俄语笔记',()=>book('notes'))
+ elem(tabs,'button',tab==='alpha'?'on':'','字母表',()=>book('alpha'))
+ elem(tabs,'button',tab==='photos'?'on':'','纪念照片',()=>book('photos'))
+ if(tab==='photos')photoAlbum(panel)
+ else if(tab==='notes'){
   if(s.day===7&&s.w.flags.ending)btn('全季俄语回顾 · 120 句',()=>reviewSeason(),'',true)
   if(s.w&&s.day<7&&!s.w.flags.ending)btn('练习俄语 · '+W.words()+' 词',weekPractice,'听一句，选出中文意思',true)
-  if(!s.entries.length){
-   elem(panel,'div','alpha-tip','手记还是空白的。遇到俄文招牌、短信或对话时，点气泡查词就能记下来。')
-  }else{
-   let list=elem(panel,'div','note-list','')
-   for(let [r,z] of [...s.entries].reverse()){
-    let row=elem(list,'div','note-card','')
-    elem(row,'div','note-card-text','<b lang="ru">'+r+'</b><small>'+z+'</small>')
-    let acts=elem(row,'div','note-card-acts','')
-    elem(acts,'button','',icon('play'),()=>speakRu(r,.95)).setAttribute('aria-label','原速朗读 '+r)
-    elem(acts,'button','','0.7×',()=>speakRu(r,.68)).setAttribute('aria-label','慢速朗读 '+r)
-   }
-  }
+  noteIndex()
  }else{
   let grid=elem(panel,'div','alpha-grid','')
   for(let [pair,hintSound] of RU_ALPHA){
@@ -745,10 +794,11 @@ function bag(){
  show('随身背包',s.food<=25?'<strong style="color:#ff9b8d">又冷又饿（饱腹 '+s.food+'），走路变慢了。</strong>':'点击任意物品查看详情；入住卡可核对地址和门禁信息。')
  const list=['key','card',s.bread==='away'&&'bread',s.tickets&&'bus-ticket',s.d2?.troika&&'troika',s.water&&'water']
  if(s.day===2&&s.d2){
-  for(const k of ['milk','apples','salt','sugar','bread','jam'])if(s.d2[k]&&!list.includes(k))list.push(k)
+  for(const k of groceriesInBag())if(!list.includes(k))list.push(k)
  }
  itemTray(list)
- if(s.day===2&&s.d2?.extras?.length)para('额外顺手买的东西：<b>'+s.d2.extras.join('、')+'</b>')
+ if(s.day===2&&!s.day2End&&bothSeasonings())swapSeasoning(bag)
+ if(s.day===2)extraGroceries(panel)
  if(s.bread==='away')btn(item('bread')+'吃掉纸袋里的面包',()=>{s.bread='eaten';fx('warm',1400);log('吃掉打包的面包',2,0,25);closePanel();itemToast('bread','面包微凉但很顶饱 · 饱腹 +25')},'饱腹 +25 · 2 分钟',true)
  let box=elem(panel,'div','bag-card','')
  card(box)
@@ -770,12 +820,14 @@ window.addEventListener('pagehide',save)
 
 // 文本消息、相片与未发送的回复分开显示。旧版本消息 ID 仍可读。
 const outgoing=['who','why','got','ok','pic','arrived','road','atdoor','catinbox','keys']
-const keyImage=assetTag('items','key','keyshot','钥匙照片')
+// Attach the picture taken at send time, regardless of where the cat moves next.
+const chatAttachments={keys:'key-photo',pic:'mat-cat',answer:'mat-cat',am:'mat-cat',am2:'mat-cat',catinbox:'box-cat'}
 function send(a,b){
  if(!s.bat||s.chat.includes(a))return phone()
  s.stamps??={};s.stamps[s.chat.length]=time()
  beep(620,.06,.025);s.bat=Math.max(0,s.bat-1);s.chat.push(a);if(b){s.stamps[s.chat.length]=time();s.chat.push(b)}
  if(a==='who'||a==='pic')s.identified=true
+ for(const k of [a,b])if(chatAttachments[k])rememberPhoto(chatAttachments[k],k==='catinbox'?'oleg':'anna')
  sync()
  if(s.bat)phone(true)
  else{show('最后一格电','消息发出去了。手机随即黑屏。');btn('收好手机',closePanel)}
@@ -799,13 +851,11 @@ function phone(scroll=false){
  if(!same)elem(row,'div','avatar',portrait(mine))
  let body=elem(row,'div','body','')
  if(!same)elem(body,'div','who',name+' <small>'+(s.stamps?.[idx]||(k==='home'?s.arrival||'':''))+'</small>')
- if(k==='keys')elem(body,'div','attachment',keyImage)
- else if(k==='pic')picture(body)
- else{
+ if(k!=='keys'&&k!=='pic'){
  let bubble=say(k,mine,body)
  bubble.setAttribute('aria-label',name+'：'+phrases[k].ru+'，点按翻译')
- if(k==='answer'||k==='am'||k==='am2')picture(body)
  }
+ if(chatAttachments[k])attachment(chatAttachments[k],body)
  owner=name
  }
  let composer=elem(panel,'div','compose','')
@@ -814,15 +864,19 @@ function phone(scroll=false){
  let prev=thread.scrollTop
  composer.replaceChildren()
  elem(composer,'div','chooseTitle','<b>我的回复 · 待发送</b><span>发送消耗 1% 电量</span>')
- if(id==='keys')elem(composer,'div','draftPic',keyImage+'钥匙照片')
- else if(id==='pic'){let draft=elem(composer,'div','draftPic','橘猫照片');picture(draft)}
- else say(id,true,composer)
+ if(id!=='keys'&&id!=='pic')say(id,true,composer)
+ if(chatAttachments[id])attachment(chatAttachments[id],elem(composer,'div','draftPic',photoName(chatAttachments[id])))
  let row=elem(composer,'div','sendrow','')
  elem(row,'button','back','重新选',()=>{options();thread.scrollTop=prev})
  elem(row,'button','send','发送　➤',()=>send(id,response))
  }
  function options(){
  composer.replaceChildren()
+ if(s.day===2){
+  if(s.invite)elem(composer,'button','doneChat','查看奥列格的消息',()=>marketChat(()=>phone()))
+  elem(composer,'button','doneChat','收起手机，继续探索',closePanel)
+  return
+ }
  let groups=[]
  // Context-aware replies based on current scene & events
  if(s.scene===4&&s.cat==='hall'&&!s.chat.includes('pic')&&!s.identified)groups.push([['pic','photo']])
@@ -854,8 +908,8 @@ function phone(scroll=false){
 
 
 function schedule(a){
- let next=s.min<=16,afterWake=s.min>=433
- elem(a,'div','boardTimes','<div><b>17 路</b>　公交发车时刻表</div>'+(next?'<div><span>今晚末班车</span><b>23:10</b></div>':'')+'<div><span>'+(afterWake?'今早':'明早')+'首班车</span><b>06:20</b></div>')
+ const next=s.min<=16?'末班 <b>23:10</b>':'末班已过'
+ elem(a,'div','terminal-times','<b>17 路</b><span>'+next+'</span><span>首班 <b>06:20</b></span>')
 }
 
 function cost(m,n=0){return (n?n+' ₽ · ':'')+m+' 分钟 · '+time(m)}
@@ -884,25 +938,57 @@ function quote(){
  if(!s.quote){s.quote=true;log('询问出租车报价',2)}
  taxi()
 }
+function travelRoom(id){
+ $('pins').replaceChildren()
+ placeScene(id)
+ hud()
+}
 function morning(){
+ travelRoom('terminal-dawn')
  let msgId=s.identified?'am2':'am'
- show('06:00　·　Аня',s.identified?'手机在充电座上亮了，安娜又发来一张门垫照片。':'手机在充电座上亮了，室友发来一张照片。',null,true)
- picture();say(msgId);btn('收起手机，去赶早班车',()=>{s.sleeping=false;finish(0)})
+ show('06:00　·　Аня','',null,true)
+ const row=elem(panel,'div','market-attachment','')
+ storyPhoto('mat-cat',{parent:row,collect:true,friend:'anna'}).classList.add('chat-shot')
+ elem(row,'div','market-note','车灯扫过长椅。拔下充电线，屏幕上'+(s.identified?'又是那块红门垫。':'跳出室友发来的照片。'))
+ say(msgId);btn('收起手机，去赶早班车',()=>{s.sleeping=false;finish(0)})
+}
+function rescue(){
+ if(!s.firstAid){
+  zoomScene(true);fx('frost')
+  show('零下二十度的长椅','你把羽绒服的拉链拉到顶。睫毛上的白霜越来越厚。风雪声远了，有道手电光在眼前晃。',null,true,traveler()+'-cold')
+  btn('迷迷糊糊睁开眼',()=>{s.firstAid=true;save();fx('warm',1800);rescue()},'',true)
+  return
+ }
+ zoomScene(false)
+ travelRoom('airport-aid')
+ show('机场急救站 · 一杯姜茶','膝上多了条厚毛毯。带你进来的巡逻保安把茶托端到床边。\n“朋友，莫斯科的冬天可不是海南岛啊！”',null,true,'guard')
+ say('care')
+ btn('查看首夜结局',()=>finish(4),'',true)
+}
+function busDepot(){
+ travelRoom('bus-depot')
+ show('公交总站 · 调度室','司机巡车才在后排发现了你。他领你进了调度室，推来一杯红茶，把明早的发车时间圈了两遍。\n“这回看好站名。到哪儿下车来着？”',null,true,'driver')
+ say('station')
+ btn('查看首夜结局',()=>finish(5),'06:20 · 搭第一班车进城',true)
 }
 const actions={
  hall(){
- show('Аэропорт　·　机场','室内暖气很足，电子屏显示室外 −20℃。有人把大衣盖在身上，旁边的长椅还空着。')
+ travelRoom('terminal-night')
+ show('Аэропорт　·　机场','长椅旁的充电座还空着。')
  say('hall');schedule(panel)
- if(!s.warmed)btn('在暖气边歇 5 分钟暖暖身子',()=>{
+ const rest=elem(panel,'div','terminal-choice','')
+ if(!s.warmed)btn('在暖气边歇 5 分钟',()=>{
   s.warmed=true;fx('warm',2000);log('在候车厅烤暖气歇脚',5,0,5)
   show('暖气片旁的五分钟','你把冻僵的手贴在老式铸铁暖气片上，寒意慢慢退去。\n\n旁边一位提着菜篮的大婶冲你笑了笑，朝门外指了指：“去市中心的 17 路在右边 ② 号站台，别跟着刚下车的人走。”',null,false,traveler()+'-happy')
   propCard('items','tea','手脚暖和了一些','饱腹 +5 · 候车厅的暖气救了急')
   btn('收好提醒，回到广场',closePanel,'',true)
- },'免费 · 5 分钟 · 饱腹 +5')
+ },'免费 · 饱腹 +5',false,rest)
  btn('留在这里睡一晚',()=>confirmAct('今晚不进城？','明早还要从机场出发。饿着肚子睡一晚会扣 25 点饱腹。',()=>{
- check();s.mode='hall';s.sleeping=true;s.bat=Math.min(100,s.bat+30);s.chat.push(s.identified?'am2':'am');log('在机场边充电边睡，醒来',Math.max(30,433-s.min),0,-25)
+ check();s.mode='hall';s.sleeping=true;s.bat=Math.min(100,s.bat+30)
+ s.stamps??={};s.stamps[s.chat.length]='06:00';s.chat.push(s.identified?'am2':'am')
+ log('在机场边充电边睡，醒来',Math.max(30,433-s.min),0,-25)
  morning()
- },'睡到早上 06:00','结束首夜 · 充电+30% · 饱腹−25'),'可在长椅旁充电')
+ },'睡到早上 06:00','结束首夜 · 充电+30% · 饱腹−25'),'可在长椅旁充电',false,rest)
  btn('返回广场',closePanel)
  },
  store(){
@@ -973,23 +1059,17 @@ const actions={
  bell:station,
  bench(){
   show('❄️ 室外结霜长椅','长椅上积了厚厚一层雪，寒风像刀子一样刮过。扶手缝里夹着一张冻住的旧 17 路车票，上面隐约写着 <b>В центр</b>。')
-  if(!s.benchSat)btn('坐下来看两分钟雪景',()=>{
+  if(!s.benchSat)btn('坐下来看五分钟雪景',()=>{
    s.benchSat=true;zoomScene(true);fx('frost',0);log('在室外长椅吹冷风',5,0,-8)
-   show('雪地里的旧车票','雪花大片大片落在大衣肩头，才坐了两分钟，指尖就冻得发麻。\n\n你把扶手缝里那张冻硬的旧车票抠了出来，上面的俄文清晰可见：',null,false,traveler()+'-cold')
+   show('雪地里的旧车票','雪花大片大片落在大衣肩头，才坐了五分钟，指尖就冻得发麻。\n\n你把扶手缝里那张冻硬的旧车票抠了出来，上面的俄文清晰可见：',null,false,traveler()+'-cold')
    propCard('items','bus-ticket','冻住的 17 路旧车票','方向印着 В центр（去市中心）· 去站台认路能派上用场')
    say('center')
    if(!s.full.center)btn(item('list')+'把 В центр 记进手记，站起来活动手脚',()=>{learnSign('center');closePanel()},'免费收录 · 不再看错站台',true)
    else btn('收好线索，站起来活动手脚',closePanel,'',true)
   },'5 分钟 · 饱腹 −8')
   btn('省钱！直接躺室外长椅睡一晚',()=>confirmAct('⚠️ 室外 −20℃！','你真的要在露天雪地长椅上睡一晚吗？建议先去菜单存个档！',()=>{
-   check();s.mode='ice';s.food=0;zoomScene(true);fx('frost',0);log('在 −20℃ 室外长椅硬睡',25,0,-45);unlockAch('ice')
-   show('零下二十度的长椅','你裹紧羽绒服缩在长椅上。十分钟后，睫毛结了白霜，风雪声越来越远，眼皮沉得怎么也抬不起来……',null,true,traveler()+'-cold')
-   btn('迷迷糊糊睁开眼',()=>{
-    fx('warm',2200);zoomScene(false)
-    show('手电筒的光','一道刺眼的白光晃过眼前！两名机场巡逻保安裹着厚大衣把你架了起来，一路抬进暖气呼呼的急救站。\n\n保安大叔往你手里塞了杯滚烫的姜茶，哭笑不得：“中国朋友，这里可不是海南岛啊！”',null,true,'viktor')
-    propCard('items','tea','急救站的热姜茶','捡回一条命，下次千万别睡室外')
-    btn('查看首夜结局',()=>finish(4),'',true)
-   },'',true)
+   check();s.mode='ice';s.food=0;log('在 −20℃ 室外长椅硬睡',25,0,-45);unlockAch('ice')
+   rescue()
   },'头铁，就躺这儿睡！','室外 −20℃ · 免费'),'',false)
   btn('太冷了，赶紧站起来',closePanel,'',true)
  },
@@ -1031,22 +1111,34 @@ function talk(){
 }
 function station(){
  let i=s.station
- show('17　·　'+time(),i?'车门打开，站牌就在窗外。':'车还在行驶，站名牌开始滚动。')
+ // Keep the traveler in the aisle while the exit choices are open.
+ x=177;y=417;dir='right'
+ const alert=i===2&&s.remind
+ show('17 路　·　'+time(),alert?'佐娅抬手指了指窗外的站牌。':i?'车门打开了，站牌就在窗外。':'车还在行驶，站名牌开始滚动。',null,false,'')
+ panel.classList.add('bus-panel')
  if(i)say(stops[i-1])
- if(i===2&&s.remind){s.alerted=true;save();para('佐娅拉了拉你的袖子。');say('now')}
- if(i)btn('在这里下车',()=>{check();s.off=i;save();walkFromStop(i)},'',true)
- if(i<3){let d=[30,15,10][i];btn(i?'继续坐一站':'坐到下一站',()=>{check();s.station++;if(s.station===3)unlockAch('loop');log('抵达 '+phrases[stops[s.station-1]].ru,d);station()},cost(d))}
+ if(alert){s.alerted=true;save();say('now')}
+ const tools=elem(panel,'div','bus-tools','')
+ btn('看线路图',actions.map,'',false,tools)
+ btn('问问乘客',actions.lady,'',false,tools)
+ btn('对照入住卡',inspect,'',false,tools)
+ const choices=elem(panel,'div','bus-actions','')
+ if(i)btn('在这里下车',()=>{check();s.off=i;walkFromStop(i)},'',true,choices)
+ if(i<3){let d=[30,15,10][i];btn(i?'继续坐一站':'坐到下一站',()=>{check();s.station++;if(s.station===3)unlockAch('loop');log('抵达 '+phrases[stops[s.station-1]].ru,d);station()},cost(d),!i,choices)}
  if(i===3)btn('太冷了，赖在暖气车厢里不下车',()=>{
   check();s.mode='loop';unlockAch('loop');log('跟着 17 路开回公交总站',30)
-  show('开回公交总站','车门合上，17 路空荡荡地驶向郊区。直到进了冒着白汽的公交总站，俄罗斯老司机回头才发现后排还缩着一个裹成球的你。\n\n他乐了，招手带你进了暖和的调度室，倒上一大杯滚烫的红茶。',null,true,'driver')
-  propCard('items','tea','调度室的热红茶','顺便跟老司机学了三句地道莫斯科俚语')
-  btn('查看首夜结局',()=>finish(5),'',true)
- },'继续留在车上 · 30 分钟')
- btn('看线路图',actions.map);btn('问问乘客',actions.lady);btn('对照入住卡',inspect)
+  busDepot()
+ },'继续留在车上 · 30 分钟',false,choices)
 }
 function walkFromStop(i){
+ // The stored stop number also restores old saves that still have scene 2.
+ x=182;y=418;dir='right';marks=[]
+ if($('bg').dataset.scene!=='bus-stop')setBackdrop(2)
+ refresh();save()
  const baseWalk=[0,35,10,20][i],coldExtra=s.food<=25?10:0,walk=baseWalk+coldExtra,walkFood=-Math.round(walk*.45)
- show('站台　·　'+time(),'你把入住卡和站牌并在一起。'+['','下早了一站。沿着公园外墙走，路还很长。','两个名字一样！过了路口就是博物馆街。','坐过了一站。得从邮局往回走。'][i]+''+(coldExtra?'\n<strong style="color:#ff9b8d">你又冷又饿，在 −20℃ 的雪地里步子变慢了（额外 +10 分钟）。</strong>':''),null,true);say(stops[i-1]);say('station')
+ show('站台　·　'+time(),'你把入住卡和站牌并在一起。'+['','下早了一站。沿着公园外墙走，路还很长。','两个名字一样！过了路口就是博物馆街。','坐过了一站。得从邮局往回走。'][i]+''+(coldExtra?'\n<strong style="color:#ff9b8d">你又冷又饿，在 −20℃ 的雪地里步子变慢了（额外 +10 分钟）。</strong>':''),null,true)
+ panel.classList.add('bus-panel','stop-panel')
+ say(stops[i-1]);say('station')
  btn('沿路标走到住处',()=>{if(coldExtra)unlockAch('walker');log('从 '+phrases[stops[i-1]].ru+' 步行回家',walk,0,walkFood);arrive()},cost(walk)+' · 饱腹 '+walkFood,true)
 }
 function homeMessage(){
@@ -1134,7 +1226,7 @@ function knock(){
  if(s.sentBox)return handover()
  return sleepPrompt(s.style==='neighbor'?2:3)}
  show('Олег　·　41','一个男人举着手机。屏幕上的猫怎么看都很眼熟。')
- picture();say('lost')
+ storyPhoto('mat-cat').classList.add('arrival-shot');say('lost')
  for(let id of ['he','your','not'])line(id,()=>expose(id))
  btn('指向纸箱',()=>expose('point'))
 }
@@ -1147,6 +1239,7 @@ function expose(id){
 function handover(){
  if(!s.sentBox)carry=performance.now();s.sentBox=true;s.cat='returned';sync()
  show('Олег','奥列格抱着纸箱走进 41 室。橘猫探出头，冲你慢慢眨了一下眼。',null,true);say('return')
+ storyPhoto('box-cat',{collect:true,friend:'oleg'}).classList.add('arrival-shot')
  let endCode=(s.pet&&s.style==='invite'&&s.response==='not')?7:1
  if(s.bat&&!s.chat.includes('arrived'))btn('先给安娜发条“已到家”再睡',()=>{s.chat.push('arrived');s.bat=Math.max(0,s.bat-1);beep(620,.06,.025);sleepToEnd(endCode)},'电量 −1% · 收拾玄关 10 分钟',true)
  btn('关上门，直接睡觉',()=>sleepToEnd(endCode),'收拾玄关 · 10 分钟',!(s.bat&&!s.chat.includes('arrived')))
@@ -1166,10 +1259,14 @@ function finish(n){
  ending()
 }
 function ending(){
- let n=s.outcome,arrival=n===0?'你留在机场候车厅睡了一晚，还没进城。':n===4?'你在 −20℃ 的室外雪地长椅上躺下，二十分钟后睫毛结霜，被巡逻保安裹着大棉袄抬进了机场急救站。':n===5?'你在 17 路终点邮局站死活不肯下车，被俄罗斯老司机一路拉回了冒着热气的公交总站调度室。':n===6?'你花光了买车票的钱，只好留在机场便利店帮店员擦了一宿咖啡桌。':(s.mode==='taxi'?'你打车进城':('你乘 17 路在 '+phrases[stops[s.off-1]].ru+' 下车'+(['','，提前一站，多走了 25 分钟','', '，坐过一站，折返多走了 10 分钟'][s.off])))+'，'+s.arrival+' 抵达住处。'
- let cause=['', (s.style==='invite'?'你招手把猫请进了屋。':'你把门推到底，橘猫抢先钻进了屋。')+(s.response==='not'?'你刚否认见过它，纸箱就动了。':'')+'隔壁的奥列格把猫连箱带了回去。','你敲了 41 的门，奥列格当面接回了猫。', (s.style==='bread'?'你分出一块面包引开了它。':'你用行李箱挡住了门缝。')+'橘猫跟着隔壁的主人回去了。','保安大叔递来一杯滚烫的姜茶，哭笑不得地吐槽：“朋友，莫斯科的冬天可不是海南岛！”','老司机请你喝了一宿热红茶，还顺便教会了你三句地道的莫斯科俚语。','店员看你可怜，给了你两个刚出炉的热面包和一张暖气旁的折叠椅。','你摸过它、唤它进屋，还替它打了掩护。奥列格抱着纸箱宣布，从今天起你是小橘的二号铲屎官。'][n]+(s.pet?'\n楼道里的橘猫记住了你的手温，明天大概还会来打招呼。':'')+(s.food===0?'\n又冷又饿的你靠在暖气片边，连闹钟都没设就睡着了。':'')+([1,2,3,7].includes(n)&&s.bread==='away'?'\n纸袋里还有一只面包，明天可以分着吃。':'')
+ const room={0:'terminal-dawn',4:'airport-aid',5:'bus-depot'}[s.outcome]
+ if(room)travelRoom(room)
+ let n=s.outcome,arrival=n===0?'你留在机场候车厅睡了一晚，还没进城。':n===4?'你在 −20℃ 的室外长椅躺下，巡逻保安发现你时，睫毛上结了一层霜。':n===5?'你在终点邮局站没下车，跟着 17 路开回了公交总站。':n===6?'你花光了买车票的钱，只好留在机场便利店帮店员擦了一宿咖啡桌。':(s.mode==='taxi'?'你打车进城':('你乘 17 路在 '+phrases[stops[s.off-1]].ru+' 下车'+(['','，提前一站，多走了 25 分钟','', '，坐过一站，折返多走了 10 分钟'][s.off])))+'，'+s.arrival+' 抵达住处。'
+ let cause=['', (s.style==='invite'?'你招手把猫请进了屋。':'你把门推到底，橘猫抢先钻进了屋。')+(s.response==='not'?'你刚否认见过它，纸箱就动了。':'')+'隔壁的奥列格把猫连箱带了回去。','你敲了 41 的门，奥列格当面接回了猫。', (s.style==='bread'?'你分出一块面包引开了它。':'你用行李箱挡住了门缝。')+'橘猫跟着隔壁的主人回去了。','急救站里，保安又给你添了床毛毯。姜茶熏得鼻子发酸。','调度室里，司机陪你喝了两杯热茶。临走前，他把博物馆站的俄文名抄在了时刻表背面。','店员看你可怜，给了你两个刚出炉的热面包和一张暖气旁的折叠椅。','你摸过它、唤它进屋，还替它打了掩护。奥列格抱着纸箱宣布，从今天起你是小橘的二号铲屎官。'][n]+(s.pet?'\n楼道里的橘猫记住了你的手温，明天大概还会来打招呼。':'')+([1,2,3,7].includes(n)&&s.food===0?'\n又冷又饿的你靠在暖气片边，连闹钟都没设就睡着了。':'')+([1,2,3,7].includes(n)&&s.bread==='away'?'\n纸袋里还有一只面包，明天可以分着吃。':'')
  let tomorrow=['06:20 的班车还有二十分钟。','明天，奥列格还欠你一个纸箱。',s.invite?'明早九点，你跟邻居约好去市场。':'你谢绝了邀约，明早可以睡个懒觉。','明天早上，你终于能见到室友了。','下次千万别在零下二十度的室外挑战人类极限了。','明早搭第一班 17 路进城吧，司机已经记住你了。','天亮后安娜给你转了车费，总算能进城了。','明天开始，41 室和 42 室彻底成了一家人。'][n]
- show('首夜结局　·　'+historyEnds.length+' / 8','<strong>《'+s.end+'》</strong>\n'+arrival+'\n'+cause+(s.identified||[1,2,3,7].includes(n)?(s.chat.includes('reason')||s.sentBox?'\n安娜说的 Рыжий 就是 41 室的橘猫。她怕猫赖在纸箱里不走。':'\n原来 Рыжий 是 41 室的那只橘猫。'):'')+'\n\n'+tomorrow,null,true)
+ show(s.end,arrival+'\n'+cause+(s.identified||[1,2,3,7].includes(n)?(s.chat.includes('reason')||s.sentBox?'\n安娜说的 Рыжий 就是 41 室的橘猫。她怕猫赖在纸箱里不走。':'\n原来 Рыжий 是 41 室的那只橘猫。'):''),null,true,'')
+ endingHeading(nightPrints[n],'第一夜　/　结局 '+editionKey(n+1),'已达成 '+historyEnds.length+' / 8')
+ elem(panel,'div','night-next',tomorrow)
  elem(panel,'div','receipt',time()+'　·　剩余 <b>'+s.money+' ₽</b>　·　饱腹 <b>'+s.food+'</b><br>交通 '+(['bus','loop'].includes(s.mode)?s.tickets*150:s.mode==='taxi'?1800:0)+'　餐食 '+((s.bread?180:0)+(s.water?80:0)+(s.gingerHouse?4900:0))+'　翻译 '+s.spend+' ₽'+(s.gift?(s.alerted?'<br>你送出的车票换来了到站提醒。':s.off===1?'<br>你在佐娅提醒前就下车了。':'<br>你把多买的车票送给了佐娅。'):'')+(s.off===2&&!s.routeHelp?'<br>这一次，你没借助译文或乘客提醒就下对了站。':''))
  if(n>=4&&n<=6)btn('以此结局印一份周报',()=>earlyReport(n-3),'结束本周 · 或继续进入第二天',true)
  btn('进入第 02 天（星期六）',startDay2,'首次见室友 · 采买与合租晚餐',true);btn('🏆 成就与结局图鉴（'+historyEnds.length+'/8 · '+achUnlocked.length+'/12）',openGallery);btn('读懂那条短信',review);btn('翻看本局足迹',ledger)
@@ -1249,10 +1346,15 @@ function day2List(){
  show('冰箱贴 · 安娜的购物单','点任意一行俄文可查词和听发音。超市和早市货架都是纯俄文，对照这张单子别买错！')
  for(let id of ['d2_no_bread','d2_milk','d2_salt','d2_apples'])say(id)
  const d=s.d2
- let got=['牛奶：'+(d.milk?'✅':'未买'),'调味：'+(d.salt?'✅ 盐':d.sugar?'❓ 已买一包白晶体':'未买'),'苹果：'+(d.apples?'✅':'未买'),'面包：'+(d.bread?'🥖 买了一条':'未买'),'交通卡：'+(d.troika?'✅ 三套车卡':'未办')].join('\n')
- if(d.extras?.length)got+='\n顺手买的：'+d.extras.join('、')
- elem(panel,'div','receipt',got)
- itemTray(['milk','apples','bread','troika','jam'].filter(id=>d[id]))
+ const chosen=d.salt?'Соль':d.sugar?'Сахар':''
+ const receipt=elem(panel,'div','receipt d2-checklist','')
+ for(const [id,name] of [['milk','牛奶'],['apples','苹果'],['bread','面包'],['troika','交通卡']]){
+  elem(receipt,'span','',name+'　'+(d[id]?(id==='troika'?'✓ 已办':'✓ 已买'):(id==='troika'?'未办':'未买')))
+ }
+ elem(receipt,'div','','调味　'+(chosen?(bothSeasonings()?'已买两包，今晚用 ':'今晚用 ')+chosen:'未买'))
+ if(bothSeasonings())swapSeasoning(day2List)
+ itemTray(groceriesInBag())
+ extraGroceries(panel)
  btn('切换出门地点',day2Hub,'去超市 / 露天市场 / 地铁站 / 回厨房',true)
  btn('收起清单，继续走动',closePanel)
 }
@@ -1274,29 +1376,89 @@ function day2Hub(){
  else btn('留在厨房继续逛',closePanel)
 }
 
-// Pure-Russian shelf/stall item row with ▶ audio and 译 translator (no Chinese spoilers!)
-function shopItem(id,price,onBuy,bought=false,extraNote=''){
- const r=elem(panel,'div','ruline','')
- const note=bought?'已在购物袋里':(price+' ₽'+(extraNote?' · '+extraNote:''))
- const b=btn(phrases[id].ru,bought?null:onBuy,note,false,r)
- if(bought)b.disabled=true
+// Saves from the original release store localized product names in d2.extras.
+const productKey=id=>'product-'+id.slice(3)
+function extraGroceries(parent=panel){
+ const bought=s.d2?.extras
+ if(!bought?.length)return
+ elem(parent,'div','extra-title',s.day===2&&!s.day2End?'顺手买的 · 购物袋':'周六采购 · 额外食材')
+ const tray=elem(parent,'div','itemTray extra-groceries','')
+ for(const name of bought){
+  const key=Object.keys(MoscowArt.moments).find(k=>k.startsWith('product-')&&MoscowArt.moments[k]===name)
+  if(!key)continue
+  const id='d2_'+key.slice(8)
+  const slot=elem(tray,'button','itemSlot',assetTag('moments',key,'itemIcon')+'<small>'+name+'</small>',()=>{
+   const previous=[...pop.childNodes],scroll=pop.scrollTop
+   const back=parent===pop?()=>{pop.replaceChildren(...previous);pop.scrollTop=scroll}:hidePop
+   popup(name,'',back)
+   elem(pop,'div','extra-preview',assetTag('moments',key,'',name))
+   say(id,false,pop)
+   para(phrases[id].zh,pop)
+   btn('收起',back,'',false,pop)
+  })
+  slot.setAttribute('aria-label','查看 '+name)
+ }
+}
+function shopTools(id,r){
  elem(r,'button','speak-btn',icon('play'),()=>speakRu(phrases[id].ru)).setAttribute('aria-label','朗读 '+phrases[id].ru)
  elem(r,'button','translate','译',()=>translate(id)).setAttribute('aria-label','翻译 '+phrases[id].ru)
- return b
 }
-function buyExtra(id,zhName,price,back){
- if(s.money<price)return popup('卢布不够','需要 '+price+' ₽，现在只有 '+s.money+' ₽。')
- s.d2.extras=s.d2.extras||[]
- if(!s.d2.extras.includes(zhName))s.d2.extras.push(zhName)
- log('顺手买了 '+phrases[id].ru,3,price)
- itemToast('list','放进购物袋：'+phrases[id].ru+'（−'+price+' ₽）')
- back()
+function refreshPrices(){
+ for(const r of panel.querySelectorAll('[data-min-price]')){
+  if(s.money>=Number(r.dataset.minPrice)||r.dataset.state!=='available')continue
+  r.dataset.state='short'
+  const buy=r.querySelector(':scope > button')
+  buy.disabled=true
+  if(buy.dataset.pack){
+   buy.lastElementChild.textContent='余额不足 · '+r.dataset.minPrice+' ₽'
+  }else{
+   const note=buy.querySelector('small')
+   note.textContent=(r.dataset.priceTag||'')+'余额不足'
+   if(buy.ariaLabel)buy.ariaLabel=buy.ariaLabel.replace(/[^·]+$/,' 余额不足')
+  }
+ }
+}
+function shopItem(id,price,onBuy,bought=false,extraNote='',shelf=null){
+ const key=productKey(id),name=phrases[id].ru
+ const pic=MoscowArt.moments[key]?assetTag('moments',key,'itemIcon'):item({d2_apples:'apples',d2_bread_word:'bread',d2_hot_tea:'tea'}[id])
+ const minimum=id==='d2_apples'?110:price
+ const low=s.money<minimum
+ const state=bought?'owned':low?'short':'available'
+ const note=bought?'✓ 已在袋中':low?'余额不足':id==='d2_hot_tea'?'趁热喝':id==='d2_apples'?'去问价':'＋ 加入购物袋'
+ const r=elem(shelf||panel,'div',shelf?'cold-pack':'ruline food-row','')
+ r.dataset.state=state
+ r.dataset.minPrice=minimum
+ if(shelf){
+  const buy=elem(r,'button','cold-buy',pic+'<b lang="ru">'+(id==='d2_milk'?'Молоко':name)+'</b><span>'+price+' ₽</span><small>'+note+'</small>',onBuy)
+  buy.disabled=bought||low
+  buy.setAttribute('aria-label',name+' · '+price+' ₽ · '+note)
+  shopTools(id,elem(r,'div','d2-pack-tools',''))
+ }else{
+  r.dataset.priceTag=price+' ₽'+(extraNote?' · '+extraNote:'')+' · '
+  btn(pic+'<b lang="ru">'+name+'</b>',bought||low?null:onBuy,r.dataset.priceTag+note,false,r)
+  shopTools(id,r)
+ }
+}
+function shopExtra(id,price,back,shelf=null){
+ const name=MoscowArt.moments[productKey(id)]
+ const bought=s.d2.extras
+ shopItem(id,price,()=>{
+  if(bought.includes(name)||s.money<price)return
+  bought.push(name)
+  log('顺手买了 '+phrases[id].ru,3,price)
+  itemToast(productKey(id),'放进购物袋：'+phrases[id].ru+'（−'+price+' ₽）')
+  back()
+ },bought.includes(name),'',shelf)
 }
 
 // Salt and sugar can share a shopping bag. Only the one picked for dinner affects the story.
 function bothSeasonings(){
  const d=s.d2
  return d.bothSeasonings||d.extraSugar
+}
+function groceriesInBag(){
+ return ['milk','apples','salt','sugar','bread','jam','troika'].filter(id=>
+  s.d2[id]||bothSeasonings()&&(id==='salt'||id==='sugar'))
 }
 function chooseSeasoning(id,price,back){
  const d=s.d2,other=id==='salt'?'sugar':'salt'
@@ -1306,12 +1468,33 @@ function chooseSeasoning(id,price,back){
  if(d[other])d.bothSeasonings=true
  d[id]=true;d[other]=false
  log((fee?'买了 ':'晚餐改用 ')+(id==='salt'?'Соль':'Сахар'),fee?4:0,fee)
- itemToast(id,(fee?'已放进购物袋：':'晚餐已改用：')+(id==='salt'?'Соль':'Сахар'))
+ itemToast(id+'-pack',(fee?'已放进购物袋：':'晚餐已改用：')+phrases['d2_'+id].ru)
  back()
 }
 function swapSeasoning(back,parent=panel){
  const id=s.d2.salt?'sugar':'salt'
- btn(item(id)+'晚餐改用 '+(id==='salt'?'Соль':'Сахар'),()=>chooseSeasoning(id,0,back),'两包都在购物袋里 · 免费换用',false,parent)
+ btn(item(id+'-pack')+'晚餐改用 '+phrases['d2_'+id].ru,()=>chooseSeasoning(id,0,back),
+  '已选 '+(s.d2.salt?'Соль':'Сахар')+' · 两包都已买，免费换用',false,parent)
+}
+function seasoningShelf(saltPrice,sugarPrice,back){
+ const shelf=elem(panel,'div','d2-packets','')
+ const both=bothSeasonings()
+ for(const [id,price] of [['salt',saltPrice],['sugar',sugarPrice]]){
+  const phrase='d2_'+id, name=phrases[phrase].ru
+  const selected=s.d2[id]
+  const low=!selected&&!both&&s.money<price
+  const state=selected?'✓ 今晚使用':both?'晚餐改用 '+name:low?'− 余额不足 · '+price+' ₽':'买 '+name+' · '+price+' ₽'
+  const pack=elem(shelf,'div','d2-package','')
+  pack.dataset.state=selected?'owned':low?'short':'available'
+  pack.dataset.minPrice=both?0:price
+  const buy=elem(pack,'button','d2-purchase',
+   '<span class="d2-wrapper">'+assetTag('items',id+'-pack','')+
+   '<b lang="ru">'+name+'</b></span><span>'+state+'</span>',()=>chooseSeasoning(id,price,back))
+  buy.dataset.pack=id
+  buy.disabled=!!selected||low
+  const tools=elem(pack,'div','d2-pack-tools','')
+  shopTools(phrase,tools)
+ }
 }
 
 function day2Super(){
@@ -1320,6 +1503,71 @@ function day2Super(){
  startWalking();enter(1);closePanel()
  hint('点击地面在超市走动 · 点击俄文货架挑商品')
 }
+// A single Saturday thread for the invitation. Reopening it never repeats the visit.
+function marketLetter(){
+ const d=s.d2
+ if(!s.invite)return
+ if(d.marketVisited)return d.sharedTrip?
+  {id:'meet-oleg',note:'你拍的这张真好，连胡萝卜都上镜了！',reply:'下次换我带路！',answer:'那就说好了。小橘也想当向导。'}:
+  {id:'market-photo',note:'我先走了。认准铜茶炊，旁边的苹果可以讲价。',reply:'抱歉来晚了，谢谢你的照片。',answer:'找得到就好。记得问问折扣！'}
+ if(s.day2End)return {id:'empty-bench',note:'早市给你留的座。你没来，雪先坐下了。',reply:'抱歉，让你白等了。下次请你喝茶。',answer:'那我就把这张茶票收好啦。'}
+}
+function marketChat(back){
+ const d=s.d2,letter=marketLetter()
+ show('Олег · 41')
+ panel.className='messenger'
+ const header=$('speaker')
+ header.replaceChildren()
+ elem(header,'button','leave','<span>‹</span> 返回',back)
+ elem(header,'div','peer',face('oleg-smile')+'<div>奥列格 <span>Олег</span><small>41 室邻居</small></div>')
+ elem(header,'span','liveBat',icon('bat')+' '+s.bat+'%')
+ const thread=elem(panel,'div','thread market-thread','')
+ thread.setAttribute('role','log')
+ elem(thread,'div','today','星期六 · 早市之约')
+ function message(mine,label,body){
+  const row=elem(thread,'div','msg'+(mine?' self':''),'')
+  elem(row,'div','avatar',mine?portrait(true):face('oleg-smile'))
+  const content=elem(row,'div','body','')
+  elem(content,'div','who',(mine?'我':'奥列格')+' <small>'+label+'</small>')
+  elem(content,'div','market-text',body)
+  return content
+ }
+ message(false,'08:30','九点楼下见？我等到九点十分。')
+ if(!d.sharedTrip&&s.min>623)message(false,'09:10','我先去买菜了，晚点见。')
+ const composer=elem(panel,'div','compose','')
+ if(letter){
+  const {id,note,reply,answer}=letter
+  const post=message(false,d.photoAt||'',note)
+  attachment(id,post)
+  if(d.marketReply){
+   message(true,d.marketReply,reply)
+   message(false,d.marketReply,answer)
+  }else if(s.bat){
+   elem(composer,'div','chooseTitle','<b>我的回复</b><span>发送消耗 1% 电量</span>')
+   const send=elem(composer,'button','doneChat',reply+'　➤',()=>{
+    if(!d.marketReply&&s.bat){d.marketReply=time();s.bat--;beep(620,.06,.025);sync()}
+    marketChat(back)
+   })
+   send.setAttribute('aria-label','发送给奥列格 · '+reply)
+  }
+ }
+ elem(composer,'button','doneChat','收起对话',back)
+ thread.scrollTop=thread.scrollHeight
+}
+function marketAttachment(back){
+ const letter=marketLetter()
+ if(!letter)return
+ const row=elem(panel,'div','market-attachment','')
+ attachment(letter.id,row)
+ const action=s.d2.marketReply?'回看':'回复'
+ elem(row,'button','market-contact','<b>奥列格　'+(s.d2.photoAt||'')+'　'+action+' ›</b><span>'+letter.note+'</span>',()=>marketChat(back))
+}
+function saveMarketLetter(){
+ const letter=marketLetter()
+ if(!letter)return
+ s.d2.photoAt=time()
+ rememberPhoto(letter.id,'oleg')
+}
 function day2Market(){
  const d=s.d2
  d.place='market'
@@ -1327,21 +1575,28 @@ function day2Market(){
  if(firstVisit){
   d.sharedTrip=!!s.invite&&s.min<=623
   if(d.sharedTrip&&s.min<613)log('在门厅等奥列格到九点',613-s.min,0,0)
-  if(s.invite&&!d.sharedTrip)log('收到奥列格从市场发来的照片')
  }
  d.marketVisited=true
  if(!d.marketColdPaid){d.marketColdPaid=true;log('步行去露天市场',15,0,-12)}
- startWalking();enter(3)
+ // Meet under the arch so the welcome panel leaves the whole traveler visible.
+ startWalking();enter(3,firstVisit?[193,292]:null)
  if(firstVisit){
-  const msg=d.sharedTrip?'奥列格呼出一口白气，指了指拱门后的各个摊位。\n“早市比超市便宜，水果还能还价。调味摊在中间，别把糖当成盐！”':
-   s.invite?'你来晚了十来分钟，奥列格发来一张摊位照片，人已经先逛完回家了。雪地里一排排红蓝顶棚正冒着热气。':
-   '雪花落在露天市场的红蓝摊棚上。左边是水果筐，拱门后是香料干货，右边茶炊正冒着白气。'
-  show('Рынок · 莫斯科露天早市',msg,null,false,d.sharedTrip?'oleg-smile':'')
-  btn('走进市场逛逛',closePanel,'点地面走动 · 点摊位标牌互动',true)
+  if(s.invite)log(d.sharedTrip?'和奥列格一起到早市':'收到奥列格从市场发来的照片')
+  saveMarketLetter()
+  marketWelcome()
  }else{
   closePanel()
   hint('点地面在雪地早市走动 · 点小摊互动')
  }
+}
+function marketWelcome(){
+ const d=s.d2
+ const msg=d.sharedTrip?'奥列格在拱门前回头，正好被你拍了下来。“水果能还价。调味摊在中间，别把糖当成盐！”':
+  s.invite?'你来晚了。奥列格已经回家，手机上多了一张摊位照。':
+  '雪花落在露天市场的红蓝摊棚上。左边是水果筐，拱门后是香料干货，右边茶炊正冒着白气。'
+ show('Рынок · 莫斯科露天早市',msg,null,false,d.sharedTrip?'oleg-smile':'')
+ marketAttachment(marketWelcome)
+ btn('走进市场逛逛',closePanel,'点地面走动 · 点摊位标牌互动',true)
 }
 function day2Metro(){
  s.d2.place='metro'
@@ -1370,6 +1625,7 @@ function day2Interact(k){
  if(k==='stove'){
   const ready=d.milk&&d.apples&&(d.salt||d.sugar)
   show('42 室灶台',ready?'食材差不多齐了！安娜约好傍晚七点一起下厨煮罗宋汤、煎薄饼。':'冰箱上的清单还没买齐（'+shoppingStatus()+'）。要现在直接用家里存货凑合做晚饭，还是再出门买齐？')
+  if(bothSeasonings())swapSeasoning(()=>day2Interact(k))
   btn(item('borscht')+(ready?'开始做合租晚餐！':'不等了，直接凑合做晚饭'),day2Dinner,'19:00 · 结束第 02 天采购',ready)
   btn('再去买点东西',closePanel,'',!ready)
   return
@@ -1378,10 +1634,11 @@ function day2Interact(k){
  // --- Grocery (scene 1) ---
  if(k==='fridge'){
   const open=()=>{
-   show('Холодильник · 超市冷柜','冷气扑面而来。架子上摆着三排白蓝色的俄文纸盒，看不懂可以先点右侧「译」查词。')
-   shopItem('d2_milk',120,()=>{if(s.money<120)return popup('卢布不够','需要 120 ₽');d.milk=true;log('超市买了 Молоко',4,120);itemToast('milk','已放入购物袋：Молоко');open()},d.milk)
-   shopItem('d2_kefir',110,()=>buyExtra('d2_kefir','开菲尔酸乳酒',110,open),d.extras.includes('开菲尔酸乳酒'))
-   shopItem('d2_smetana',130,()=>buyExtra('d2_smetana','酸奶油',130,open),d.extras.includes('酸奶油'))
+   show('Холодильник · 超市冷柜','点包装购买，也可以先听读音、查词。',null,false,'')
+   const shelf=elem(panel,'div','cold-shelf',assetTag('moments','frost-fridge','frost-glass'))
+   shopItem('d2_milk',120,()=>{d.milk=true;log('超市买了 Молоко',4,120);itemToast('milk','已放入购物袋：Молоко');open()},d.milk,'',shelf)
+   shopExtra('d2_kefir',110,open,shelf)
+   shopExtra('d2_smetana',130,open,shelf)
    btn('关上冷柜，继续逛',closePanel,'',true)
   }
   return open()
@@ -1389,9 +1646,9 @@ function day2Interact(k){
  if(k==='jars'){
   const open=()=>{
    show('Бакалея · 干货与罐头架','货架上码满了一排排玻璃罐和牛皮纸袋，全是俄文标签。')
-   shopItem('d2_grechka',95,()=>buyExtra('d2_grechka','荞麦米',95,open),d.extras.includes('荞麦米'))
-   shopItem('d2_med',220,()=>buyExtra('d2_med','椴树蜂蜜',220,open),d.extras.includes('椴树蜂蜜'))
-   shopItem('d2_jam_word',190,()=>buyExtra('d2_jam_word','商店果酱',190,open),d.extras.includes('商店果酱'))
+   shopExtra('d2_grechka',95,open)
+   shopExtra('d2_med',220,open)
+   shopExtra('d2_jam_word',190,open)
    btn('离开货架',closePanel,'',true)
   }
   return open()
@@ -1406,15 +1663,8 @@ function day2Interact(k){
  }
  if(k==='seasoning'){
   const open=()=>{
-   show('调味品货架','两排包装几乎一模一样的白色纸袋紧挨着，只印着俄文。')
-   if(bothSeasonings()){
-    para('两包都买过了。目前准备下锅的是 <b>'+(d.salt?'Соль':'Сахар')+'</b>。')
-    swapSeasoning(open)
-   }else{
-    if(d.salt||d.sugar)para('袋子里已经装了 <b>'+(d.salt?'Соль':'Сахар')+'</b>。')
-    shopItem('d2_salt',60,()=>chooseSeasoning('salt',60,open),d.salt)
-    shopItem('d2_sugar',80,()=>chooseSeasoning('sugar',80,open),d.sugar)
-   }
+   show('调味品货架',bothSeasonings()?'两包都在购物袋里，点另一包可以免费换用。':'两排白色纸袋紧挨着。看清袋上的俄文再买。')
+   seasoningShelf(60,80,open)
    btn('离开货架',closePanel,'',true)
   }
   return open()
@@ -1443,33 +1693,27 @@ function day2Interact(k){
    }else{
     shopItem('d2_apples',140,null,true)
    }
-   shopItem('d2_orange',160,()=>buyExtra('d2_orange','橘子',160,open),d.extras.includes('橘子'))
+   shopExtra('d2_orange',160,open)
    btn('离开水果摊',closePanel,'',true)
   }
   return open()
  }
  if(k==='spice_stall'){
   const open=()=>{
-   const hintTxt=d.sharedTrip?'\n奥列格在掌心悄悄比画着撒盐的动作：“别拿错袋子。”':''
-   show('Специи · 拱门调味摊','木桌铺着花布，三只敞口麻袋里都是细细的调味粉，只插着俄文纸牌。'+hintTxt,null,false,d.sharedTrip?'oleg-smile':'')
-   if(bothSeasonings()){
-    para('两袋白色调料都在包里了，目前准备下锅的是 <b>'+(d.salt?'Соль':'Сахар')+'</b>。')
-    swapSeasoning(open)
-   }else{
-    shopItem('d2_salt',45,()=>chooseSeasoning('salt',45,open),d.salt)
-    shopItem('d2_sugar',65,()=>chooseSeasoning('sugar',65,open),d.sugar)
-   }
-   shopItem('d2_pepper',70,()=>buyExtra('d2_pepper','黑胡椒',70,open),d.extras.includes('黑胡椒'))
+   const clue=d.sharedTrip?'奥列格比画着撒盐的动作。“别拿错袋子。”':'花布上摆着两包白色调料，纸签上只印着俄文。'
+   show('Специи · 拱门调味摊',bothSeasonings()?'两包都在购物袋里，点另一包可以免费换用。':clue,null,false,d.sharedTrip?'oleg-smile':'')
+   seasoningShelf(45,65,open)
+   shopExtra('d2_pepper',70,open)
    btn('离开调味摊',closePanel,'',true)
   }
   return open()
  }
  if(k==='dairy_stall'){
   const open=()=>{
-   show('Молочное · 蓝白篷奶制品摊','农家玻璃瓶和陶罐摆了一排，比楼下超市便宜不少，但全是俄文标签。')
+   show('Молочное · 蓝白篷奶制品摊','摊主从冷柜里拿出奶制品。和楼下超市比比价签？')
    shopItem('d2_milk',90,()=>{if(s.money<90)return popup('卢布不够','需要 90 ₽');d.milk=true;log('早市买了 Молоко',4,90);itemToast('milk','早市鲜奶已入袋（90 ₽）');open()},d.milk)
-   shopItem('d2_smetana',110,()=>buyExtra('d2_smetana','酸奶油',110,open),d.extras.includes('酸奶油'))
-   shopItem('d2_tvorog',120,()=>buyExtra('d2_tvorog','农家奶渣',120,open),d.extras.includes('农家奶渣'))
+   shopExtra('d2_smetana',110,open)
+   shopExtra('d2_tvorog',120,open)
    btn('离开奶制品摊',closePanel,'',true)
   }
   return open()
@@ -1484,7 +1728,7 @@ function day2Interact(k){
   const open=()=>{
    show('Самовар · 铜茶炊热饮摊','黄铜茶炊滚着白气，阵阵红茶和椴树蜜的香气驱散了不少寒意。')
    shopItem('d2_hot_tea',60,()=>{if(s.money<60)return popup('卢布不够','需要 60 ₽');fx('warm',1600);log('在茶炊摊喝了杯热红茶',5,60,22);itemToast('tea','热茶下肚，浑身暖和 · 饱腹 +22');closePanel()},false,'暖身 饱腹+22')
-   shopItem('d2_med',200,()=>buyExtra('d2_med','椴树蜂蜜',200,open),d.extras.includes('椴树蜂蜜'))
+   shopExtra('d2_med',200,open)
    btn('离开茶炊摊',closePanel,'',true)
   }
   return open()
@@ -1514,6 +1758,18 @@ function day2Interact(k){
  if(k==='exit')return day2Hub()
 }
 
+function setDinnerTable(){
+ const jam=$('d2Jam')
+ if(!s.d2.jam||dinnerArt(s.d2)!=='dinner-perfect'){
+  jam?.remove()
+ }else if(!jam){
+  const jar=document.createElement('img')
+  jar.id='d2Jam'
+  jar.alt='佐娅送的草莓酱'
+  jar.src=asset('items','jam-open')
+  $('world').append(jar)
+ }
+}
 function day2Dinner(){
  s.d2.place='dinner'
  s.min=Math.max(s.min,24*60+19*60-1367-15)
@@ -1536,27 +1792,48 @@ function day2Dinner(){
   story='采购单没买齐，但安娜一点也没介意，翻出家里存的荞麦粥（Гречка）热了一锅，两人伴着窗外飘落的雪花吃了个暖和。'
   s.food=Math.min(100,s.food+30)
  }
- if(s.d2.extras?.length)story+='\n安娜从购物袋里翻出你顺手买回来的 <b>'+s.d2.extras.join('、')+'</b>，笑着塞进冰箱：“明天早饭正好派上用场！”'
- if(s.invite&&!s.d2.marketVisited)story+='\n手机亮了一下。奥列格发来一张空凳子的照片。“早市给你留的座。”你赶紧回了一句抱歉。'
+ if(s.d2.extras?.length){
+  const extras=s.d2.extras
+  const detail=extras.includes('酸奶油')&&dinnerArt(s.d2)==='dinner-perfect'?'安娜给每碗汤添了一勺酸奶油，白色的旋涡慢慢染成粉红。':
+   extras.includes('橘子')?'安娜掰开一只橘子，大的那半递给了你。':
+   extras.includes('椴树蜂蜜')?'安娜把蜂蜜搅进热茶。“明早再来一杯？”':
+   extras.includes('商店果酱')&&s.d2.jam?'安娜把两罐果酱并排放好，给佐娅送的那罐系了条红绳。':
+   '安娜拉开橱柜。“明天的早饭也有着落了！”'
+  story+='\n购物袋里还有 <b>'+extras.join('、')+'</b>。'+detail
+ }
+ if(s.invite&&!s.d2.marketVisited)story+='\n手机亮了。奥列格发来一张早市空凳子的照片。'
  if(bothSeasonings()&&s.d2.salt)story+='\n幸好换了那包调料。多出来的糖收进铁罐，明早配茶。'
  if(bothSeasonings()&&s.d2.sugar)story+='\n洗碗的时候，你摸到购物袋里那包没拆封的盐。安娜笑得差点拿不住盘子。'
  if(s.d2.jam&&(s.d2.sugar||s.d2.bread||dinnerArt(s.d2)==='porridge'))story+='\n佐娅那罐草莓酱留到明早，正好抹面包。'
  s.d2Title=title;s.d2Story=story;s.day2End=true;setBackdrop(5);hud();save()
- show('第 02 天夜晚 · 合租晚餐',story,null,true)
+ if(s.invite&&!s.d2.marketVisited)saveMarketLetter()
+ showDinner()
+}
+// Replay only the illustration and story, never the meal rewards or clock change.
+function showDinner(){
+ const meal=dinnerArt(s.d2)
+ setDinnerTable()
+ show('第 02 天夜晚 · 合租晚餐',s.d2Story,null,true,s.d2.sugar?'':undefined)
+ panel.classList.add('d2-meal')
+ if(s.invite&&!s.d2.marketVisited)marketAttachment(showDinner)
  if(s.d2.sugar)say('d2_sweet')
- if(s.d2.bread)say('d2_bakery')
- if(!s.d2.sugar&&dinnerArt(s.d2)==='dinner')itemTray(['borscht','pancakes',s.d2.jam&&'jam'])
- btn(item({dinner:'borscht',bakery:'bread',porridge:'tea'}[dinnerArt(s.d2)])+'查看第 02 天生存报告',day2Ending,'',true)
+ else if(s.d2.bread)say('d2_bakery')
+ if(meal==='dinner-perfect')itemTray(['borscht','pancakes',s.d2.jam&&'jam'])
+ const iconId=meal==='bakery'?'bread':meal==='porridge'?'tea':'borscht'
+ btn(item(iconId)+'查看第 02 天生存报告',day2Ending,'',true)
 }
 
 function day2Ending(){
  const d=s.d2
- const full=dinnerArt(d)==='dinner'&&!d.sugar
+ const full=dinnerArt(d)==='dinner-perfect'
+ setDinnerTable()
  const memory=d.sugar?'安娜在糖罐上画了一只大大的笑脸。“明天去帮忙可别再拿错了。”':d.bread?'安娜把新面包塞进橱柜。“第五条。明早你挑一条，我来切。”':full?'安娜翻开速写本。博物馆街拐角，一家还没开张的小店已经画好了灯箱。':'安娜把最后一口热茶分给你。“明天要是不用做饭，咱们可以试着挣顿饭钱。”'
- const oleg=d.sharedTrip?'早上一起买菜的奥列格也发来一张照片，说明书上全是中文。':s.outcome===1||s.outcome===7?'隔壁又来敲门了。这次要翻译的是一本中文说明书。':'隔壁的邻居在住户群里问，有没有人能看懂中文说明书。'
+ const oleg=d.sharedTrip?'早上一起买菜的奥列格问你，能不能帮他看看一本全是中文的说明书。':d.marketReply?'奥列格又发来消息。“'+(!d.marketVisited?'茶先不急，':'')+'能不能帮我看看中文说明书？”':s.outcome===1||s.outcome===7?'隔壁又来敲门了。这次要翻译的是一本中文说明书。':'隔壁的邻居在住户群里问，有没有人能看懂中文说明书。'
  show('洗完碗以后',memory+'\n\n安娜的朋友明早缺人看咖啡馆。'+oleg,null,true,full?'anna-smile':'anna-laugh')
- elem(panel,'div','receipt','<b>'+s.d2Title+'</b><br>今日余款 '+s.money+' ₽　·　'+(d.troika?'卡内余额 200 ₽':'没办交通卡')+(d.jam?'<br>佐娅的草莓酱已收好':''))
+ if(s.d2Story)elem($('speaker'),'button','d2-replay','回看晚餐',showDinner)
+ elem(panel,'div','receipt','<b>'+s.d2Title+'</b><br>今日余款 '+s.money+' ₽　·　'+(d.troika?'卡内余额 200 ₽':'没办交通卡')+(d.jam?'<br>佐娅的草莓酱'+(full?'配了薄饼':'已收好'):''))
  btn('进入第 03 天（星期日）',()=>weekNext(3),'第一份工作 · 暴雪停电',true)
+ if(s.invite)btn('查看奥列格的消息',()=>marketChat(day2Ending),photoName(marketLetter().id))
  btn('重新体验第 02 天',()=>startDay2(true))
  btn('从第 01 夜完整重玩',W.restart)
  btn('翻看俄语手记',book)

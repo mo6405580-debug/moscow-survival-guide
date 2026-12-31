@@ -47,6 +47,8 @@
     const n = results().length, order = orders[n], pid = orderPhraseId(n)
     W.scene('cafe', '听单  '+(n+1)+' / 5', order[3], '')
     dense()
+    panel.classList.add('d3-order')
+    elem($('speaker'),'small','d3-total','已做对 '+score()+' 单')
     const f = W.f()
     const audio = elem(panel,'div','d3-audio','')
     const transcript = elem(panel,'button','d3-caption sentence',phrase(order),()=>translate(pid))
@@ -76,10 +78,11 @@
     if(!canListen) audio.innerHTML='<small>已静音，点左上角菜单可开启声音。</small>'
     const draft = f.cafeDraft
     const picks = rows.map((row,j) => draft?.order===n && row[draft.picks?.[j]] ? draft.picks[j] : 0)
-    const ticket = elem(panel, 'div', 'd3-ticket', '<div>ЗАКАЗ  № 0'+(n+1)+'<span>已做对 '+score()+' 单</span></div>')
+    const ticket = elem(panel, 'div', 'd3-ticket', '')
     rows.forEach(([label,...options],j) => {
       const group = elem(ticket,'div','d3-row','<span>'+label+'</span>')
       group.setAttribute('role','group')
+      group.dataset.field=['drink','temperature','extras','pickup'][j]
       group.setAttribute('aria-label',label)
       options.forEach((text,i) => {
         const option = elem(group,'button','',text,() => {
@@ -91,8 +94,9 @@
         option.setAttribute('aria-pressed',String(picks[j]===i+1))
       })
     })
-    const submit = btn('每行选一项，再出杯', () => {
+    const submit = btn('每项选好，再出杯', () => {
       const pass = correct(picks,n)
+      if(!pass)rememberMistake(phrases[pid])
       W.go('3.receipt',{
         label:'第 '+(n+1)+' 单 · '+(pass?'做对了':'重新调制'), mins:40, food:-3,
         flags:{ cafeOrders:[...results(), picks], cafeDraft:null },
@@ -104,7 +108,7 @@
       const remaining = picks.filter(x=>!x).length
       submit.disabled = !!remaining
       submit.querySelector('span').textContent = !remaining ? '递给客人 · '+drink(picks) :
-        remaining===4 ? '每行选一项，再出杯' : '还差 '+remaining+' 项'
+        remaining===4 ? '每项选好，再出杯' : '还差 '+remaining+' 项'
     }
     updateSubmit()
   }
@@ -114,12 +118,22 @@
     ['出粮','奥列格把空碗放好，示意你先试一小份。','Порция','碗里响起一阵清脆的咔哒声。'],
     ['录音','最后一项。按下它，奥列格就能录一段开饭口令。','Запись','录音灯亮了。']
   ]
+  function feederLights(step){
+    const device=elem(panel,'div','d3-device',item('feeder'))
+    const lights=elem(device,'div','d3-lights','')
+    feeder.forEach(([name],i)=>{
+      const status=i<step?'完成':i===step?'待设置':'未设置'
+      const light=elem(lights,'div',i<step?'lit':i===step?'next':'','<i></i>'+name)
+      light.setAttribute('aria-label',name+' · '+status)
+    })
+    elem(device,'span','',['06:30','× 1','REC','▶ 03'][step])
+  }
   function programFeeder(){
     const i = W.f().feederStep
     const [label,story] = feeder[i]
-    W.scene('hall','翻译说明书  '+(i+1)+' / 3',story,'oleg-confused')
+    W.scene('room41','翻译说明书  '+(i+1)+' / 3',story,'oleg-confused')
     dense()
-    elem(panel,'div','d3-device',item('feeder')+'<div><small>中文面板</small><b>'+label+'</b></div><span>'+['06∶30','× 1','● REC'][i]+'</span>')
+    feederLights(i)
     const misses = [...(W.f().feederMisses || [])]
     const instruction = () => misses.length ?
       '这张是「<b>'+feeder[misses.at(-1)][0]+'</b>」。再找找「'+label+'」。' :
@@ -133,6 +147,7 @@
       const choice=btn(feeder[k][2],()=>{
         speakRu(feeder[k][2],.82)
         if(k!==i){
+          rememberMistake(phrases['d3_feeder_'+i])
           misses.push(k)
           status.innerHTML=instruction()
           markMiss()
@@ -263,7 +278,7 @@
     },
     '3.cafe'(){
       W.scene('cafe','五位熟客','店长递来一支铅笔。“做对四杯就有 1500 ₽，还有 300 ₽ 小费。要是听岔了，咱俩分着喝，保底 1000 ₽。”','clerk')
-      note('每单都能重听、慢放或看俄文字幕。每行选一项，别漏听客人最后补的那句。')
+      note('每单都能重听、慢放或看俄文字幕。选好四项，别漏听客人最后补的那句。')
       btn('接第一单',()=>W.go('3.order'),'开始后可以随时存档',true)
     },
     '3.order':orderPanel,
@@ -288,7 +303,9 @@
     },
     '3.feeder':programFeeder,
     '3.voice'(){
-      W.scene('entry','开饭口令','Запись，录音。奥列格郑重地清了清嗓子，弯下腰，对准麦克风。','oleg-smile')
+      W.scene('room41','开饭口令','第三盏灯亮了。奥列格郑重地清了清嗓子，弯下腰，对准麦克风。小橘看看碗，又看看他。','oleg-smile')
+      storyPhoto('feeder-test',{stage:true})
+      feederLights(3)
       W.ru('d3_cat_eat')
       btn(item('feeder')+'播放奥列格的录音',()=>{
         W.go('3.box',{at:'13:00',label:'给喂猫器录好口令',learned:['d3_cat_eat'],food:-5})
@@ -296,8 +313,9 @@
       },'试试自动喂食',true)
     },
     '3.box'(){
-      W.scene('entry','这里有两个奥列格','“小橘，来吃饭！”机器一开口，小橘原地起飞，一头扎进纸箱。纸箱在地板上滑了半米。\n\n奥列格笑得站不起来，给你盛了满满一盘热饺子。','cat-box')
-      btn(item('box')+'把猫碗推到箱口，一起吃饭',()=>W.go('3.snow',{at:'17:00',label:'收到奥列格的谢礼',money:1000,food:40,bonds:{oleg:2,cat:1}}),'吃顿热饺子，帮他调好定时',true)
+      W.scene('room41','这里有两个奥列格','“小橘，来吃饭！”机器一开口，小橘一头扎进纸箱。纸箱在地板上滑了半米。\n\n奥列格笑得站不起来。“早知道单买个箱子了！”他把翻译费压在一盘热饺子底下。','cat-box')
+      storyPhoto('feeder-box',{stage:true,collect:true,friend:'cat'})
+      btn(item('box')+'把猫碗推到箱口，一起吃饭',()=>W.go('3.snow',{at:'17:00',label:'收到奥列格的谢礼',money:1000,food:40,bonds:{oleg:2,cat:1}}),'翻译费 +1000 ₽ · 饱腹 +40',true)
     },
     '3.snow'(){
       fx('flicker',800)
@@ -342,8 +360,9 @@
       btn(item('candle')+'收下蜡烛，保证准时交租',()=>W.go('3.tea',{at:'20:30',label:'收下伊万的蜡烛',add:['candle'],food:-8,learned:['d3_candle','d3_rent']}),'安娜下班回来了',true)
     },
     '3.tea'(){
-      const tea=W.f().d3Job==='feeder'?'奥列格拎着保温壶来了。小橘一听他的声音，先往纸箱那边看了一眼。':'奥列格拎来一壶热茶。“店员同志，今晚轮到我给你倒了。”'
+      const tea=W.f().d3Job==='feeder'?'奥列格拎着保温壶来了。“这回说话的是我。”小橘盯了他半天，才跳上椅子。':'奥列格拎来一壶热茶。“店员同志，今晚轮到我给你倒了。”'
       W.scene('blackout','三人，一猫','我点上伊万送的蜡烛，安娜抱来厚毯子。'+tea,'oleg-smile')
+      storyPhoto('tea-candles',{stage:true})
       dense()
       W.ru('d3_warm_tea')
       btn(item('tea')+'把最热的那杯留给安娜',()=>shareTea({anna:1},'anna'),'递给下班回来的室友',true)
@@ -351,19 +370,30 @@
       btn('替小橘铺好毯子',()=>shareTea({cat:1},'cat'),'让小橘也暖和暖和')
     },
     '3.light'(){
-      const beat={anna:'安娜把杯子捂在手心，悄悄把毯子分给你一半。',cat:'小橘把下巴搁在你的膝盖上，呼噜声比冰箱响。',oleg:'奥列格给你看了一张小橘小时候的照片。那时候，一个茶杯就装得下它。'}
-      W.scene(evening(),'灯亮了',beat[W.f().teaGuest]+'\n\n啪。厨房顶灯亮起来。三个人同时眯起眼睛，又同时笑了。',{anna:'anna-laugh',cat:'cat-stare',oleg:'oleg-smile'}[W.f().teaGuest])
+      const guest=W.f().teaGuest
+      const [picture,face,line]={
+        anna:['tea-anna','anna-laugh','安娜捂着茶杯，悄悄把毯子分给我一半。“你再靠过来一点，肩膀都露在外面了。”'],
+        cat:['tea-cat','cat-purr','小橘把下巴搁在我的膝盖上，呼噜声越来越响。“等等，”奥列格竖起耳朵，“是它，还是冰箱？”'],
+        oleg:['kitten-cup','oleg-smile','奥列格从钱包里抽出一张照片。“那时候，一个茶杯就装得下它。”我低头看了看小橘。现在，怕是只能装下一只爪子了。']
+      }[guest]
+      W.scene('blackout','烛光里的悄悄话',line+'\n\n啪。厨房顶灯亮了。三个人同时眯起眼睛，又同时笑了。',face)
+      storyPhoto(picture,{stage:true,collect:true,friend:guest})
       W.ru('d3_light_on')
       btn('吹灭蜡烛，把手机插上电',()=>W.go('3.close',{at:'22:00',label:'等到了来电',bat:15,learned:['d3_light_on']}),'充电 +15%',true)
     },
     '3.close'(){
       W.scene(evening(),'在莫斯科的第三夜','窗玻璃上映着三个人、一只猫。安娜拿起铅笔，在购物单背面照着画了下来，撕下那一角递给我。\n\n“收好。这是咱们第一张合照。”','anna-smile')
+      // The drawing keeps the traveler's appearance even if they change it later.
+      const hero=W.f().teaTraveler||traveler()
+      storyPhoto('glass-'+hero,{stage:true})
+      storyPhoto('sketch-'+hero,{caption:'购物单背面的速写<br>已夹进手记',collect:true,friend:'anna'}).classList.add('d3-sketch')
+      dense()
       const earned=W.f().d3Job==='feeder'?1000:income()
       note('今天挣了 <b>'+earned+' ₽</b>　·　余款 <b>'+s.money+' ₽</b><br>俄语手记 <b>'+W.words()+' 词</b>　·　小橘的礼物 '+s.w.gifts.length+' / 3')
       btn('睡到周一，去赶早高峰',()=>weekNext(4),'第 04 天 · 莫斯科地铁',true)
     }
   })
   function shareTea(bonds,who){
-    W.go('3.light',{at:'21:30',label:'在烛光下喝热茶',food:18,bonds,flags:{teaGuest:who},learned:['d3_warm_tea']})
+    W.go('3.light',{at:'21:30',label:'在烛光下喝热茶',food:18,bonds,flags:{teaGuest:who,teaTraveler:traveler()},learned:['d3_warm_tea']})
   }
 })()

@@ -1,0 +1,21 @@
+# 街角与咖啡摊
+
+制作工具为内置 ImageGen。原图在 assets/originals/scenes，主游戏使用 assets/scenes 中的对应 WebP 文件。
+
+## street
+
+参考 market.png
+
+Use case: stylized-concept. Reference image 1 shows only the desired art style, color, detail and mood for the next street. Create a NEW background for the same original hand-crafted pixel-art Russian adventure game. Single vertical 9:16 full bleed. Moscow in the early winter morning. View STRAIGHT ACROSS the snowy sidewalk, NOT looking down a street. A gorgeous row of exactly THREE distinct attached storefronts face us perfectly square-on with NO perspective angle and NO obstructions. They are adjacent and equally sized. Three beautiful matching BLANK, empty rectangular shop fascia signboards at exactly the same height, slightly above mid-picture (center at 36% of full image height) will receive their text from the game later. Each blank horizontal signboard should be as wide as its storefront and at least 6% of full image height, subtly ornate brass edges. Left shop: navy blue trim and blank navy blue signboard, center shop: deep teal trim and blank deep teal signboard, right shop: deep wine red trim and blank wine red signboard. All three glazed wooden doors stand facing the viewer with tiny flanking display windows spilling soft honey light. No storefront merchandise clearly visible. Doors reach street level at 56% image height. Above: strings of warm festive lights, a pair of stories of neoclassical Moscow apartments with snow-coated iron balconies, snowy branches, a distant iconic Moscow tower on the skyline against a blue lilac sky. Lower 44% of image is open, walkable, empty sparkling snow with a few tiny footprints, etched violet and blue shadows, honey reflections. Cozy and magical, richly crafted authentic game pixel art, crisp clusters of color, preserve reference's rich warm and cool palette, pixelated edges. NO text, letters, icons, signage graphics or symbols whatsoever, especially no green cross. NO awnings, no vendors, no food stalls, no people or characters, no UI or borders, no vehicles. All three deep colored storybook shop fascia boards must be perfectly blank and level for placement of the game's own lettering.
+
+## stall-last
+
+参考 stall.png
+
+Use case: precise-object-edit. Image 1 is the edit target. Make one very precise small edit to this vertical 9:16 handmade pixel art game background. The illustrated postcards on the cord below the lights are selling out: remove three of the four illustrated paper cards and reveal the same dark wooden stall back wall there. ONLY THE ONE postcard with the little orange CAT is still there in its exact original location, hanging by clothespins. Keep all the little wooden clothespins still hanging from the cord where the three sold cards used to be. Keep everything else exactly the same, all objects and steam beneath, all the same blue shadows, same warm gold lights, same tiny pixel scale, footprints, sky and snow, identical crop entire frame. No new objects, no text or people or UI. Exactly one illustrated postcard (CAT) left hanging.
+
+## stall-sold
+
+参考 stall.png
+
+Use case: precise-object-edit. Image 1 is the edit target. Two precise local changes to this vertical 9:16 handmade pixel-art game background to show the end of the day. 1. All illustrated postcards on the cord below the hanging lights sold out completely. Remove ALL four illustrated postcards, reveal the dark wooden background behind where they used to hang, leave only the little wooden clothespins still hanging from the cord. Absolutely NO cards, paper or illustrations hanging. 2. The red paper coffee cups on the right side of the wooden counter have been turned upside-down after use, and stacked into a single clear TALL TRIANGULAR PYRAMID OF SIX RED PAPER CUPS with golden leaf motif, beside the copper coffee pot. Three upside-down cups on the counter, two balanced on top of them, one on the very top, distinct white rims facing downwards. Make the pyramid eye-catching and whimsical. Keep all other elements the same, same brass pot, yellow flowers, hanging pale scarf, brass garland lights, snow, lanterns, sky, footprints and everything else in identical locations. Preserve exact art style, pixel scale, colors, winter sun and crop. No added text or people or UI.

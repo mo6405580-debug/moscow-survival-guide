@@ -96,6 +96,7 @@
       const ok=q.answer.every((a,i)=>basket?chosen.includes(a):chosen[i]===a)
       const note=responseFor(index,chosen,ok)
       const examined=[...(W.f().examMarks||[]),ok]
+      if(!ok)rememberMistake({ru:q.fix,zh:q.zh})
       const score=examined.filter(Boolean).length
       W.go('7.feedback',{
         at:['09:40','10:30','11:30'][index],label:q.title+(ok?' · 独立完成':' · 有人帮忙'),
@@ -158,7 +159,7 @@
         f.helper5==='oleg'?'电话不用只在药店打。想喝鸡汤了也能打。':
         d.sharedTrip?'下个周六，还是九点在楼下碰头。上回那个摊主认得你了。':
         s.response==='not'?'你说没看见猫那天，纸箱可不这么说。':f.visited?'碗收到了，下次带你去喝我家乡的汤。':
-        f.sharedSoup5?'下次煮鸡汤多盛一碗。两个人分一碗，有点少。':'下次我来敲两下门，记得带着汤碗出来。'],
+        f.sharedSoup5?'下次多煮一锅。上回咱俩都没喝够。':'下次我来敲两下门，记得带着汤碗出来。'],
       ['伊万','ivan-smile',f.chessWin?'我把棋盘摆回去了。上回那步棋，明晚让我再试试。':
         f.chessLesson?'皇后那步还记得吗？下次停电考你。':
         f.catVisit?'下次查表，让那只橘色的来接待我。':f.meterRead?'2047，这回我写在本子上了。':
@@ -167,9 +168,9 @@
         f.d3Job==='feeder'?'（小橘把喂猫器的说明书叼进了纸箱。）':
         s.sentBox?'（一截尾巴从熟悉的纸箱里伸了出来。）':'（暖了两只脚的小毛团，今天压住了半张报纸。）']
     ]
-    if(W.has('scarf')||d.jam||f.visited||s.gift)list.splice(2,0,['佐娅','zoya-smile',
+    if(W.has('scarf')||d.jam||f.visited||s.gift||s.remind)list.splice(2,0,['佐娅','zoya-smile',
       W.has('scarf')?'围巾绕两圈。我孙女说，那条语音她听了好几遍。':
-      d.jam?'空罐子下次带来，换一瓶满的。':f.visited?'地址簿别丢。走错路了就打电话来。':'上回那张车票，我一直夹在书里呢。'])
+      d.jam?'空罐子下次带来，换一瓶满的。':f.visited?'地址簿别丢。走错路了就打电话来。':s.gift?'上回那张车票，我一直夹在书里呢。':s.alerted?'这次记得在哪站下车了吧？':'上回还没来得及叫你，你就先下车了。'])
     return list
   }
   const pickedNote=()=>notes().find(([name])=>name===W.f().note7)||notes()[0]
@@ -179,8 +180,9 @@
     let greeting=f.examScore==null?'我们一起在厨房磨蹭了一下午。':
       f.examPerfect?'安娜摊开收据，抬头看了眼一动没动的手机。“三件事，全办好了？”':
       '我把路上说岔的话演给安娜看。她看懂了，还要我把手势再演一遍。'
-    greeting+=f.bread4?'她用筷子夹起面包，宣布今天要挑战豌豆。':'安娜终于用筷子夹起了那粒豌豆。小橘等在椅子底下，白忙一场。'
+    greeting+=f.bread4?'安娜用筷子稳稳夹起面包。小橘瞥了她一眼。“明天挑战豌豆！”':'安娜终于用筷子夹起了那粒豌豆。小橘扒着桌沿，白等了一场。'
     W.scene('dinner','再添一副碗筷',greeting,'anna-smile')
+    storyPhoto(f.bread4?'chop-bread':'chop-pea',{stage:true,collect:true,friend:'anna'})
     W.ru('d7_one_week')
     elem(panel,'div','d7-dedication','选一条餐桌留言，印进今晚的周报')
     const faces=elem(panel,'div','d7-faces','')
@@ -206,14 +208,15 @@
   // Each entry is [scene, phrase, speaker, the detail that brought this line back].
   function memories(){
     const f=W.f(), d=s.d2||{}
+    const album=collectedPictures()
     function firstNight(){
       if(s.quickJump||(s.mode==='bus'&&!s.tickets))return ['airport','d1_hello','出发前','那时，我只记得这一句。']
       if(s.response==='not')return ['entry','not','我','“没看见猫。”纸箱当场往前挪了一截。']
       if(s.mode==='taxi')return ['airport','fare','维克托','他在窗上的雾气里写下车费。我一算，够买十二张公交票。']
-      if(s.mode==='hall')return ['airport','hall','候车厅的牌子','在机场醒来时，手机里多了一张橘猫的照片。']
-      if(s.mode==='ice')return ['airport','center','长椅上的旧车票','一张冻住的车票，和一个差点冻住的我。']
+      if(s.mode==='hall')return ['terminal-dawn','hall','候车厅的牌子','在机场醒来时，手机里多了一张橘猫的照片。']
+      if(s.mode==='ice')return ['airport-aid','center','我','保安把姜茶递给我。杯沿凉下来，我的手指才暖过来。']
       if(s.mode==='broke')return ['store','coffee','便利店的柜台','那晚我擦了一夜桌子，换来两个热面包。']
-      if(s.mode==='loop')return ['bus','post','17 路的最后一站','我舍不得暖气，跟着司机回了总站。']
+      if(s.mode==='loop')return ['bus-depot','post','17 路的最后一站','我舍不得暖气，跟着司机回了总站。']
       if(s.alerted)return ['bus','now','佐娅','博物馆站到了。有人轻轻拉了一下我的袖子。']
       if(s.gift)return ['bus','ticket','佐娅','我递过去一张票，她指了指我的入住卡。']
       if(s.sentBox)return ['entry','return','奥列格','他把猫带回了隔壁，连箱子一起。']
@@ -221,7 +224,9 @@
       return ['airport','d1_hello','出发前','那时，我只记得这一句。']
     }
     function saturday(){
-      if(d.sugar)return ['dinner','d2_sweet','安娜','我记住了糖和盐的区别。代价是一锅汤。']
+      if(album.includes('empty-bench'))return ['market',null,'奥列格的照片',d.marketReply?'凳子上的雪积了半寸。欠奥列格的那杯茶，我在手记里画了颗星。':'我没去早市。奥列格说，留给我的座位，让雪先坐了。','Скамейка','长凳']
+      if(album.includes('market-photo'))return ['market',null,'奥列格的照片','我到晚了。摊位的照片上，茶炊冒出的白气刚好遮住了价签。','Самовар','茶炊']
+      if(d.sugar)return ['dinner-sweet','d2_sweet','安娜','我记住了糖和盐的区别。代价是一锅汤。']
       if(d.bread)return ['bakery','d2_bakery','安娜','一打开橱柜，我就知道手里这条面包多余了。']
       if(d.discount)return ['market','d2_cheap','我','水果摊边，这几个字帮我省了三十卢布。']
       if(d.jam)return ['market','d2_jam','佐娅','在早市重逢时，她塞给我一罐草莓酱。']
@@ -236,17 +241,25 @@
       return [downstairs?'courtyard':'kitchen',null,'安娜的名字',downstairs?'早班车把我送进了城。她在二单元门口等我。':'刚下夜班的安娜，把对面那杯热茶推给了我。','Аня','安娜。']
     }
     function monday(){
+      const film=album.findLast(id=>id.startsWith('film-'))
+      if(film)return [film.slice(5),'d4_beautiful','取景器里的莫斯科',{
+        'film-flea':'我蹲下来，跟摊上的旧相机对看了一会儿。快门响了。',
+        'film-market':'隔着镜头我才发现，苹果皮上也映着一整排小灯。',
+        'film-courtyard':'按下快门的那一刻，楼上的窗子亮了。原来在楼下就能看见家的灯。'
+      }[film]]
+      if(album.includes('postcard-signed'))return ['press','d4_postcard','安娜','换好纸签，按下印刷键。第一张明信片背面有两个签名，还有一枚爪印。']
       if(W.has('scarf'))return ['market','d4_scarf','佐娅','我替她给孙女回了语音，换来一条暖和的围巾。']
       if(f.sold4||W.has('camera'))return ['flea','d4_deal','旧货摊主',
-        f.sold4?'相机转了手。收藏家说，第一张照片归我。':'背起泽尼特，取景器里的雪也跟着动了。']
+        f.sold4?'相机转了手。收藏家说，要替我拍一张。':'背起泽尼特，取景器里的雪也跟着动了。']
       if(f.stall)return ['press','d4_postcard','安娜','把两张标签对调，终于能放心送印了。']
-      if(f.wrong4)return ['metro','d4_transfer','地铁换乘指示',f.wrong4==='blue'?'要去红线，先坐上了蓝线。':f.wrong4==='loop'?'绕了个圈，又见到了那个提琴的姑娘。':'换乘通道里，我不知怎么就走回了街面。']
+      if(f.wrong4)return ['interchange','d4_transfer','地铁换乘指示',f.wrong4==='blue'?'要去红线，先坐上了蓝线。':f.wrong4==='loop'?'绕了个圈，又见到了那个提琴的姑娘。':'换乘通道里，我不知怎么就走回了街面。']
       return ['dinner','d4_chopstick','安娜',f.bread4?'她夹起的第一块面包，比那粒豌豆大多了。':'小橘一伸爪，按住了从筷子尖蹦出去的豌豆。']
     }
     function tuesday(){
-      if(f.cashHelp5)return ['pharmacy',null,'我，隔着药店的玻璃','那天，电话那头的朋友替我付了钱。','Двести сорок рублей, верно?','两百四十卢布，对吗？']
+      if(f.paidBy5)return ['pharmacy',null,'我，隔着药店的玻璃','那天，'+(f.paidBy5==='anna'?'安娜':'奥列格')+'在电话那头，替我付了药钱。','Двести сорок рублей, верно?','两百四十卢布，对吗？']
+      if(album.includes('kitten-scarf')||album.includes('kitten-quilt'))return ['bedroom','d5_cat_warm','我',f.tucked5?'我替小橘掖好被角。过了一会儿，它又把暖烘烘的爪子搭回我脚上。':'我一直没敢翻身。暖气响了一声，小橘在我脚边睡着了。']
       if(f.helper5)return ['pharmacy','d5_cold_med','我，跟着'+(f.helper5==='anna'?'安娜':'奥列格')+'复述','电话那边念一句，我就跟着念一句。']
-      if(f.door5)return ['market','d5_pharmacy','街角的招牌','发着烧，先闯进了'+(typeof f.door5==='string'?f.door5:'隔壁的店')+'。药店在旁边。']
+      if(f.door5)return ['street','d5_pharmacy','街角的招牌','发着烧，先闯进了'+(typeof f.door5==='string'?f.door5:'隔壁的店')+'。药店在旁边。']
       if(f.miss5)return ['pharmacy','d5_fever','我','我摸了摸自己的额头，重新说了一遍。']
       if(f.cup5)return ['bedroom','d5_rest','安娜','她把蜂蜜和柠檬放下了。我只被允许洗个杯子。']
       return ['bedroom','d5_cat_warm','我','脚背上沉甸甸的。小橘的尾巴离我那么近。']
@@ -258,10 +271,17 @@
     }[f.choice]
     return [
       firstNight(),saturday(),
-      f.d3Job==='feeder'?['entry','d3_cat_eat','奥列格的录音','喂猫器一开口，小橘连猫带箱滑出半米。']:
+      album.some(id=>id.startsWith('sketch-'))?['blackout','d3_light_on','厨房里的三个人',{
+        anna:'安娜把毯子分给我一半。灯亮时，她照着窗上的影子画下了我们。',
+        oleg:'我们刚看完小橘小时候的照片，灯就亮了。安娜画的这张合照上，小橘已经霸占了半扇窗。',
+        cat:'膝盖上的小橘呼噜呼噜。灯亮起来，安娜连它的胡子也画进了合照。'
+      }[f.teaGuest]||'灯亮起来。安娜把购物单翻过来，画下我们和小橘。']:
+      f.d3Job==='feeder'?['room41','d3_cat_eat','奥列格的录音','喂猫器一开口，小橘连猫带箱滑出半米。']:
       f.d3Job==='cafe'?['cafe','d3_hot_coffee','第一位客人','他点单的时候，眼睛都没离开过报纸。']:
       ['blackout','d3_candle','伊万','临走前，房东把一盒蜡烛放到了我手心里。'],
       monday(),tuesday(),
+      f.jazz&&album.includes('ticket-back')?['jazz','d6_ticket_bar','小橘送来的旧票',(f.stallSuccess?'白天卖光了最后一张明信片。':'')+'夜里我翻过旧票，认出了门上的圆戳。推开门，小橘竟然先到了。']:
+      f.stallSuccess?['stall-sold','d6_sold_out','安娜拍下的纸杯塔','我们卖掉了最后一张明信片。'+(wednesday?'后来在麻雀山，'+wednesday[1]:'')]:
       wednesday?['sparrow',wednesday[0],'我',wednesday[1]]:['sparrow','d6_night_view','观景台','那晚，安娜带我去看雪后的莫斯科。'],
       ['windowseat','d7_thanks_moscow','我写下的最后一句','窗上最后一小块雾气，刚好够写下它。']
     ]
@@ -269,6 +289,16 @@
 
   function replay(){
     const moments=memories()
+    // A run can have several pictures per day. A later change of avatar must
+    // never redraw the sketch, and a gallery unlock in another run is irrelevant.
+    const album=collectedPictures().filter(id=>id!=='ticket-back'||W.f().jazz)
+    const covers=[[],[],['sketch-female','sketch-male'],[album.findLast(k=>k.startsWith('film-')),'postcard-signed','scarf-finish'],
+      ['pharmacy-anna','pharmacy-oleg','kitten-scarf','kitten-quilt'],['ticket-back','hill-love','hill-shy','hill-partner','hill-leave'],[]]
+    const days=covers.map((priority,i)=>{
+      const ids=album.filter(k=>s.memoryInfo?.[k]?.day===i+1).reverse()
+      const pic=priority.find(k=>ids.includes(k))||ids[0]
+      return {pic,ids}
+    })
     W.scene('windowseat','窗玻璃上的七句话','','')
     panel.classList.add('d7-reel')
     const film=elem(panel,'div','d7-film','')
@@ -277,8 +307,9 @@
     const at=W.f().reelAt||0
     let index=0, timer, paused=at>0||matchMedia('(prefers-reduced-motion: reduce)').matches
     const buttons=moments.map(([place],i)=>{
-      const thumb=elem(shots,'button','',assetTag('scenes',place,'')+'<span>'+two(i+1)+'</span>',()=>render(i))
-      thumb.setAttribute('aria-label','第 '+(i+1)+' 天 · '+MoscowArt.scenes[place])
+      const id=days[i].pic||place
+      const thumb=elem(shots,'button','',assetTag(photoGroup(id),id,'')+'<span>'+two(i+1)+'</span>',()=>{pause();render(i)})
+      thumb.setAttribute('aria-label','第 '+(i+1)+' 天 · '+photoName(id))
       return thumb
     })
     const row=elem(panel,'div','d7-playback','')
@@ -304,6 +335,12 @@
       const [place,id,speaker,detail,custom,translation]=moments[i]
       const ru=id?W.text(id):custom, zh=id?phrases[id].zh:translation
       weekBackdrop(place)
+      clearStagePhoto()
+      const {pic,ids}=days[i]
+      if(pic&&photoGroup(pic)!=='scenes') {
+        const link=storyPhoto(pic,{stage:true,caption:ids.length>1?'翻看当天的 '+ids.length+' 张照片　›':''})
+        link.onclick=()=>{pause();openPhoto(pic,ids)}
+      }
       buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===i)))
       film.replaceChildren()
       const frame=elem(film,'div','','')
@@ -311,6 +348,7 @@
       elem(frame,'b','',ru).lang='ru'
       elem(frame,'span','',zh)
       elem(frame,'p','',detail)
+      if(pic&&photoGroup(pic)==='scenes')elem(frame,'button','reel-photo','翻看当天的照片',()=>{pause();openPhoto(pic,ids)})
       if(!document.hidden)speakRu(ru,.9)
       const last=i===moments.length-1
       toggle.textContent=last?'从头看':paused?'继续放映':'暂停'
@@ -335,20 +373,20 @@
     const walkedHome=s.mode==='bus'&&!!s.off
     const farewell=f.choice==='leave'
     const romance=f.choice==='love'
-    const story=(scene,icon,text,lead,photo=scene)=>({scene,icon,text,lead,photo})
+    const story=(scene,text,lead)=>({scene,text,lead})
     switch(id){
-      case 1:return story('airport','tea','保安用大衣把我裹成一只粽子，往我手里塞了一杯姜茶。我问他长椅上能不能睡。他指指我睫毛上的冰，问我觉得呢。','机场长椅迎来首位冰雕模特。展览只持续了二十分钟。')
-      case 2:return story('bus','bus-ticket','司机在总站沏了两杯茶。他指着空荡荡的车厢说，今晚这班车，连乘客都要跟他一起交班。',s.gift?'多买的那张票送给了佐娅。自己这张，却一直坐到了总站。':'一张车票坐到收车，附赠司机的热茶和一堂俚语课。')
-      case 3:return story('store','bread','我擦完最后一张桌子，店员递来两只面包。她教我说“带走”。我摇摇头，在暖气边的椅子上坐下了。',s.gingerHouse?'一整盒姜饼，外加一夜的活。下次，先把车票钱留好。':'零钱不够买车票，我在机场的便利店换来一个落脚点。')
-      case 4:return story('airport','card',s.day>2?'安娜发来一张照片，纸箱里露着两只猫耳朵。她说，客房先租给这位了。':'我把钥匙放在冰箱上的纸条旁边。安娜发来一句“到家说一声”。',s.day>2?'归程比计划早了一些，手机里多了一张来自 42 室的猫照。':'合租的第一周提前结束。去机场的路上，安娜发来一条消息。')
-      case 5:return story('windowseat','borscht',(d.sugar?'安娜翻到明年的日历，写下“买盐”。想了想，又添了一句“别买糖”。':'安娜在日历上往后翻了一年，写下两个小字，买盐。')+'我在旁边画了两只碗。她接过笔，又补了一只小的。','麻雀山上许的约，写进了厨房的日历。明年冬天，两人一猫。','sparrow')
-      case 6:return story('stall','postcard','安娜把那张纸杯塔的照片贴上了墙。'+(farewell?'“你回国以后，这个位置给你留着。”她指了指菜单上还没写的下一杯。':romance?'相框旁边压着一张便条。'+(nextWinter()?'下个冬天，打烊后一起煮汤。':'明天打烊后，记得一起吃饭。'):'旁边多了两个碰杯的小人，底下签着我们俩的名字。'),'从一张双语校样到最后一杯桂花拿铁，博物馆街的客人已经开始打听下次开摊的日子。')
-      case 7:return story('hall','box',(s.response==='not'?'我再也不敢当着纸箱的面说没有猫了。':f.d3Job==='feeder'?'喂猫器归奥列格管。小橘自己选了我，专管纸箱。':'奥列格拿着卷尺敲门，量了量我的纸箱。')+'第二天，41 室门口也多了一只一模一样的箱子。','纪念币、毛线球、旧门票，三件礼物换来一份差事。小橘亲自任命了第二位铲屎官。')
-      case 8:return story('metro','list','有人把问路的纸条递给我。我说，直走，再左转。'+(f.wrong4?'我没告诉他，周一我在这儿也走错过。':'等他道完谢，我才发现，刚才那句是用俄语说的。'),'充卡、点单、采购，独自办完三件事。我回到厨房，翻译器还在睡觉。')
-      case 9:return story(f.sold4?'flea':'windowseat','coin',(f.sold4?'卖掉相机的那笔钱下面，我画了个小相框，等收藏家把照片寄过来。':'我把这周的收据铺开，一张一张数到最后。')+'明天的账本上已经有了第一笔开支，请大家吃饭。','这周剩下 '+s.money.toLocaleString('zh-CN')+' 卢布。明天的第一笔开支，留给 42 室的朋友们。')
-      case 10:return story('dinner','tea',(f.chessWin?'伊万带来一副棋盘，说吃完要扳回一局。':'伊万多带了一把折叠椅。')+(d.jam?'佐娅把空果酱罐换成满的。':'佐娅来摆碗。')+'奥列格去拿杯子。安娜说，人齐了。桌子底下传来一声抗议。','四位朋友挤进了 42 室。最后到场的那一位，长着四只爪子。')
-      case 11:return story('jazz','ticket',(firstBus&&!s.quickJump?'第一晚的车票上有个 17。':'我把酒吧的旧票根翻过来。')+'昨晚，铁门后也亮着这个数字。吧台上那只橘猫朝我抬起爪子，像个等我很久的老朋友。','小橘藏了一个星期的秘密，在昨夜的地下酒吧揭晓。')
-      default:return story('courtyard','key',(farewell?'安娜昨晚发来的配方，我抄在了入住卡背面。':romance?'“明天早点回来吃饭。”安娜把入住卡塞回我口袋里。':'安娜举起画着两个小人的纸杯。“搭档，今天你带路。”')+(walkedHome?'到了第二个门洞，我已经不用再看入住卡了。':'楼下第三盏灯一亮，我就认出了家的方向。'),farewell?'准备回国的行李里，多了一张写着罗宋汤配方的入住卡。':'旅人收起纸质入住卡。那条陌生的回家路，已经记在心里。')
+      case 1:return story('airport-aid','保安用毯子把我裹成一只粽子，往我手里塞了一杯姜茶。我问他长椅上能不能睡。他指指我睫毛上的冰，问我觉得呢。','机场长椅迎来首位冰雕模特。展览只持续了二十分钟。')
+      case 2:return story('bus-depot','司机在总站沏了两杯茶。他指着空荡荡的车厢说，今晚这班车，连乘客都要跟他一起交班。',s.gift?'多买的那张票送给了佐娅。自己这张，却一直坐到了总站。':'一张车票坐到收车，附赠司机的热茶和一堂俚语课。')
+      case 3:return story('store','我擦完最后一张桌子，店员递来两只面包。她教我说“带走”。我摇摇头，在暖气边的椅子上坐下了。',s.gingerHouse?'一整盒姜饼，外加一夜的活。下次，先把车票钱留好。':'零钱不够买车票，我在机场的便利店换来一个落脚点。')
+      case 4:return story('airport',s.day>2?'安娜发来一张照片，纸箱里露着两只猫耳朵。她说，客房先租给这位了。':'我把钥匙放在冰箱上的纸条旁边。安娜发来一句“到家说一声”。',s.day>2?'归程比计划早了一些，手机里多了一张来自 42 室的猫照。':'合租的第一周提前结束。去机场的路上，安娜发来一条消息。')
+      case 5:return story('windowseat',(d.sugar?'安娜翻到明年的日历，写下“买盐”。想了想，又添了一句“别买糖”。':'安娜在日历上往后翻了一年，写下两个小字，买盐。')+'我在旁边画了两只碗。她接过笔，又补了一只小的。','麻雀山上许的约，写进了厨房的日历。明年冬天，两人一猫。')
+      case 6:return story('stall-sold','安娜把那张纸杯塔的照片贴上了墙。'+(farewell?'“你回国以后，这个位置给你留着。”她指了指菜单上还没写的下一杯。':romance?'相框旁边压着一张便条。'+(nextWinter()?'下个冬天，打烊后一起煮汤。':'明天打烊后，记得一起吃饭。'):'旁边多了两个碰杯的小人，底下签着我们俩的名字。'),'从一张双语校样到最后一杯桂花拿铁，博物馆街的客人已经开始打听下次开摊的日子。')
+      case 7:return story('hall',(s.response==='not'?'我再也不敢当着纸箱的面说没有猫了。':f.d3Job==='feeder'?'喂猫器归奥列格管。小橘自己选了我，专管纸箱。':'奥列格拿着卷尺敲门，量了量我的纸箱。')+'第二天，41 室门口也多了一只一模一样的箱子。','纪念币、毛线球、旧门票，三件礼物换来一份差事。小橘亲自任命了第二位铲屎官。')
+      case 8:return story('metro','有人把问路的纸条递给我。我说，直走，再左转。'+(f.wrong4?'我没告诉他，周一我在这儿也走错过。':'等他道完谢，我才发现，刚才那句是用俄语说的。'),'充卡、点单、采购，独自办完三件事。我回到厨房，翻译器还在睡觉。')
+      case 9:return story(f.sold4?'flea':'windowseat',(f.sold4?'卖掉相机的那笔钱下面，我画了个小相框，等收藏家把照片寄过来。':'我把这周的收据铺开，一张一张数到最后。')+'明天的账本上已经有了第一笔开支，请大家吃饭。','这周剩下 '+s.money.toLocaleString('zh-CN')+' 卢布。明天的第一笔开支，留给 42 室的朋友们。')
+      case 10:return story('dinner',(f.chessWin?'伊万带来一副棋盘，说吃完要扳回一局。':'伊万多带了一把折叠椅。')+(d.jam?'佐娅又带了一罐草莓酱。':'佐娅来摆碗。')+'奥列格去拿杯子。安娜说，人齐了。一双猫耳朵从桌沿冒了出来。“喵！”','四位朋友挤进了 42 室。最后到场的那一位，长着四只爪子。')
+      case 11:return story('jazz',(firstBus&&!s.quickJump?'第一晚的车票上有个 17。':'我把旧票根翻过来，背面印着 17。')+'昨晚，铁门后也亮着这个数字。吧台上那只橘猫朝我抬起爪子，像个等我很久的老朋友。','小橘藏了一个星期的秘密，在昨夜的地下酒吧揭晓。')
+      default:return story('courtyard',(farewell?'安娜昨晚发来的配方，我抄在了入住卡背面。':romance?'“明天早点回来吃饭。”安娜把入住卡塞回我口袋里。':'安娜举起画着两个小人的纸杯。“搭档，今天你带路。”')+(walkedHome?'到了第二个门洞，我已经不用再看入住卡了。':'楼下第三盏灯一亮，我就认出了家的方向。'),farewell?'准备回国的行李里，多了一张写着罗宋汤配方的入住卡。':'旅人收起纸质入住卡。那条陌生的回家路，已经记在心里。')
     }
   }
 
@@ -365,195 +403,73 @@
     '7.replay':replay,
     '7.choose'(){
       const ids=W.endings()
-      W.scene('dinner','今晚的头版','安娜裁开一张大纸，写下《莫斯科生存周报》。\n“主编，'+(ids.length>1?'这么多故事，哪一篇上头版？':'这周的故事，要不要印出来？')+'”','anna-smile')
+      W.scene('windowseat','今晚的头版',ids.length>1?'安娜把红铅笔交给我。“主编，挑一篇放头版吧。”':'安娜铺开一张纸。“主编，把这个冬天印下来吧。”')
+      endingHeading('editor','冬日篇　/　编辑室',ids.length+' 篇可刊登')
+      panel.classList.add('edition-picker')
       for(const id of ids){
-        const {icon,lead}=endingStory(id)
-        btn(item(icon)+W.titles[id],()=>W.go('7.report',{flags:{ending:id}}),'结局 '+two(id)+'　·　'+lead,ids.length===1)
+        const key=two(id)
+        const b=btn(W.titles[id],()=>W.go('7.report',{flags:{ending:id}}),'结局 '+key+'　·　'+editionSections[id],ids.length===1)
+        b.classList.add('edition-choice')
+        b.querySelector('span').insertAdjacentHTML('beforebegin',assetTag('endings',key,''))
+        b.dataset.print=key
       }
       btn('重温七句话',()=>W.go('7.replay',{flags:{reelAt:0}}))
     },
     '7.report'(){weekReport(W.f().ending)}
   })
 
-  function readImage(type,id) {
-    const src = W.exportArt?.(type,id) || asset(type,id)
-    if (!src || (location.protocol==='file:' && !src.startsWith('data:'))) return Promise.resolve(null)
-    return new Promise(resolve=>{
-      const img=new Image()
-      img.onload=()=>resolve(img)
-      img.onerror=()=>resolve(null)
-      img.src=src
-    })
+  // Early editions come from the people who were there, even before the first dinner.
+  function dispatch(id){
+    if(id===1)return ['巡逻保安','guard','姜茶慢慢喝。下回要等天亮，候机厅最里头有一排暖气。']
+    if(id===2)return ['公交司机','driver','看清了，Музей。下次车一停，我就在后视镜里找你那只行李箱。']
+    if(id===3)return ['便利店员','clerk','带走叫 с собой。再说一遍，明早那只面包就是你的了。']
+    if(id===4)return ['安娜','anna-smile',s.day>2?'小橘已经住进你的纸箱了。房租？它说用呼噜声付。':'钥匙我收好啦。落地记得说一声，哪怕只发个句号。']
+    return pickedNote()
   }
 
-  function newspaper(id,photo,portrait,guest,company) {
-    const sheet=document.createElement('canvas')
-    sheet.width=1080
-    sheet.height=1620
-    const c=sheet.getContext('2d'), ink='#202830', paper='#f8eacb', red='#a43127'
-    const sans='"PingFang SC","Microsoft Yahei",sans-serif'
-    const serif='"Songti SC","STSong","SimSun",serif'
-    const day=s.day || 1
-    function box(x,y,w,h,color=ink){c.fillStyle=color;c.fillRect(x,y,w,h)}
-    function label(str,x,y,size,color=ink,weight=700,align='left',width=940,font=sans) {
-      c.font=weight+' '+size+'px '+font
-      c.textAlign=align
-      c.fillStyle=color
-      c.fillText(str,x,y,width)
-    }
-    function paragraph(str,x,y,size,width,max) {
-      c.font='600 '+size+'px '+sans
-      const lines=['']
-      for(const char of Array.from(str.replace(/\s+/g,' '))){
-        let i=lines.length-1
-        if(c.measureText(lines[i]+char).width>width&&!/[，。！？、”]/.test(char)){
-          if(lines.length===max){lines[i]=lines[i].slice(0,-1)+'…';break}
-          lines.push(char)
-        }else lines[i]+=char
-      }
-      lines.forEach((line,i)=>label(line,x,y+i*(size+12),size,ink,600,'left',width))
-    }
-    const story=endingStory(id)
+  function fieldNote(id){
     const f=W.f()
-    const early=['','试图拿体温给室外的长椅化冰。','把终点站误当成了有暖气的卧铺。','把公交车费也算进了购物预算。']
-    const mistake=s.w?.mishaps?.at(-1) || early[id]
-    const detail=mistake || (id===4 ? '旅行箱重新扣上了。下次来莫斯科，会从哪一站开始？' :
-      f.jazz?'跟着小橘的旧票根找到地下室，还对上了暗号。':
-      f.stallSuccess?'博物馆街试营业，最后一张明信片也卖掉了。':
-      f.chessWin?'停电的那个晚上，我借着烛光，一步棋将死了伊万。':
-      f.d3Job==='feeder'?'奥列格的声音从喂猫器里传出来，小橘一头扎进了纸箱。':
-      s.d2?.jam?'在早市遇见佐娅，收下了一罐草莓酱。':'发烧的那晚，小橘在我脚边团成了一只暖手宝。')
-    box(0,0,1080,1620,paper)
-    // Sparse paper flecks stay deterministic when the player reopens the same issue.
-    let seed=42
-    const next=()=> (seed=seed*16807%2147483647)/2147483647
-    for(let i=0;i<42000;i++)box(next()*1080,next()*1620,1+next()*2,1+next()*2,'#86562a0b')
-    box(55,49,970,7)
-    label('МОСКВА    ★    ЗИМА',58,100,28,ink,800)
-    label('旅人特刊   /   第 '+two(day)+' 天',1022,100,28,ink,700,'right')
-    box(55,121,970,130,red)
-    label('莫斯科生存周报',90,219,99,paper,900,'left',690,serif)
-    box(816,139,3,93,paper)
-    label('结 局',920,168,26,paper,700,'center')
-    label('№ '+two(id),920,220,48,paper,900,'center',170,serif)
-    box(55,266,970,3)
-    label(W.titles[id],540,371,85,ink,900,'center',952,serif)
-    box(55,403,970,459)
-    if(photo) {
-      const h=photo.width*453/964
-      const y={airport:.06,store:.13,bus:.12,dinner:.2,sparrow:.305,jazz:.49,stall:.3,hall:.27,flea:.14}[story.photo]??.25
-      c.drawImage(photo,0,(photo.height-h)*y,photo.width,h,58,406,964,453)
-    } else {
-      label('МОСКВА',540,660,120,paper,900,'center',850,serif)
-    }
-    function snapshot(pic,x,y,size,angle) {
-      c.save()
-      c.translate(x,y)
-      c.rotate(angle)
-      c.imageSmoothingEnabled=false
-      const edge=Math.round(size/20)
-      box(-size/2-edge,-size/2-edge,size+edge*2,size+edge*2,paper)
-      c.drawImage(pic,-size/2,-size/2,size,size)
-      c.restore()
-    }
-    if(guest)snapshot(guest,177,739,176,-.073)
-    company.forEach((pic,i)=>{
-      if(pic)snapshot(pic,540+(i-(company.length-1)/2)*132,754+i%2*8,124,i%2?.048:-.04)
-    })
-    if(portrait)snapshot(portrait,guest?898:866,guest?739:717,guest?176:202,.064)
-    paragraph(story.lead,60,921,36,951,2)
-    box(55,1004,970,6);box(55,1017,970,2)
-    const cells=[['存活天数',day+' 天'],['剩余卢布',s.money+' ₽'],['解锁俄语',W.words()+' 词'],['成就徽章',achUnlocked.length+' 枚']]
-    cells.forEach(([name,value],i)=>{
-      const x=176+i*242
-      if(i)box(x-121,1045,2,102)
-      label(name,x,1077,30,ink,600,'center')
-      label(value,x,1144,48,red,900,'center',209)
-    })
-    box(55,1178,970,3)
-    box(55,1214,292,57,red)
-    label(mistake?'本周翻车现场':'旅人手记',201,1255,32,paper,800,'center')
-    if(id>=5)label(f.examScore==null?'今晚和安娜一起掌勺':'俄语实战　独立完成 '+f.examScore+' / 3',1022,1255,31,red,700,'right',635)
-    paragraph(String(detail),59,1326,34,952,2)
-    box(55,1410,970,2)
-    if(id>=5){
-      const [name,,msg]=pickedNote()
-      label(name+'留言',56,1472,29,red,800,'left',165)
-      box(243,1427,3,66,red)
-      paragraph(msg,269,1450,28,750,2)
-    }else{
-      const names=Object.keys(friends).filter(key=>W.bond(key)>=2).map(key=>friends[key][0])
-      const line=names.length ? '在莫斯科认识的朋友　'+names.join('、') : '旅人手记　从一句 Привет 开始的冬天'
-      label(line,540,1473,31,ink,700,'center',942)
-    }
-    box(55,1511,970,7)
-    label('第一季完   ·   第二季《莫斯科之春》敬请期待',540,1576,32,red,800,'center',946)
-    return sheet.toDataURL('image/png')
-  }
-
-  function downloadLink(container,src,id) {
-    const a=elem(container,'a','d7-save','保存周报 PNG ↓')
-    a.href=src
-    a.download='莫斯科生存周报-'+two(id)+'-'+W.titles[id]+'.png'
-  }
-
-  function ensureReportArt() {
-    if(typeof reportArt!=='undefined' || location.protocol!=='file:')return Promise.resolve()
-    return new Promise(resolve=>{
-      const sc=document.createElement('script')
-      sc.src='report-art.js'
-      sc.onload=()=>resolve()
-      sc.onerror=()=>resolve()
-      document.head.append(sc)
-    })
+    const mishap=s.w.mishaps?.at(-1)
+    if(mishap)return ['本周翻车现场',mishap]
+    const entries=[
+      '',
+      '我学会了两个词，室内和室外。下次睡觉前先分清楚。',
+      '司机说到站了。我以为他说的是博物馆，结果是他下班了。',
+      '以后买东西，先把车票钱装进另一只口袋。',
+      '旅行箱重新扣上了。下次来莫斯科，会从哪一站开始？',
+      s.d2?.sugar?'糖罐搬到了最高的那层。明年再做汤，我闭着眼也摸得到盐。':'日历翻回这一页的时候，小橘还会记得那只小碗吗？',
+      '卖掉最后一张明信片时，安娜把空夹子都数了一遍。',
+      '小橘给我的三件宝贝里，最轻的那张旧票根，我收得最仔细。',
+      '出门时把手机留在厨房。到了第三站，连掏口袋的动作都忘了。',
+      f.sold4?'相机换成了钞票。收藏家答应寄来的照片，我已经留好了地方。':'我把零钱一枚一枚排好。明天该去买一张大一点的桌布了。',
+      f.chessWin?'伊万又摆起了棋。安娜压低声音问我，能不能让他赢一回？':'四个人一起教我说“再来一碗”。谁也没等我说完就给我添满了。',
+      '那扇铁门上没有招牌。要是没有小橘，路过多少次我也不会敲。',
+      f.choice==='leave'?'回家以后，想试着做一锅跟这里一样的汤。':f.d3Job==='feeder'?'喂猫器响了。小橘抬了抬耳朵，还是往我脚边挪了挪。':'试着闭上眼睛走了几步，连楼门前有几级台阶都记得。'
+    ]
+    return [id<4?'本周翻车现场':'旅人手记',entries[id]]
   }
 
   function weekReport(id) {
-    const {scene,text,photo}=endingStory(id)
-    const face=traveler()+(id<4?'-cold':'-happy')
-    W.scene(scene,W.titles[id],text,face)
-    const block=elem(panel,'div','d7-paper','正在排印第 '+two(id)+' 期周报…')
-    let closed=false, dialog
-    W.onLeave(()=>{closed=true;dialog?.remove()})
-    const [name,pic]=id>=5?pickedNote():[]
-    const company=id===10 ? notes().filter(([who])=>who!==name).map(([,pic])=>pic) :
-      id===7&&name!=='小橘'?['cat-box']:[]
-    ensureReportArt().then(()=>Promise.all([readImage('scenes',photo),readImage('portraits',face),
-      pic?readImage('portraits',pic):null,...company.map(p=>readImage('portraits',p))])).then(([picture,portrait,guest,...others])=>{
-      if(closed || !block.isConnected)return
-      const src=newspaper(id,picture,portrait,guest,others)
-      block.replaceChildren()
-      const enlarge=elem(block,'button','d7-thumb','',()=>{
-        dialog=elem(document.body,'dialog','d7-enlarged','')
-        dialog.setAttribute('aria-label','莫斯科生存周报')
-        const frame=elem(dialog,'div','d7-print','')
-        const bigImg=image.cloneNode()
-        bigImg.style.cssText='user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default'
-        frame.append(bigImg)
-        const controls=elem(frame,'div','d7-row','')
-        downloadLink(controls,src,id)
-        const back=elem(controls,'button','','返回',()=>dialog.close())
-        elem(frame,'small','','手机端可长按上方周报图片直接保存到相册')
-        back.autofocus=true
-        dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
-        dialog.onkeydown=e=>{if(e.key==='Escape')e.stopPropagation()}
-        dialog.onclose=()=>dialog.remove()
-        dialog.showModal()
-      })
-      enlarge.setAttribute('aria-label','放大周报')
-      const image=new Image()
-      image.src=src
-      image.alt='莫斯科生存周报 · '+W.titles[id]
-      image.style.cssText='user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default'
-      enlarge.append(image)
-      const info=elem(block,'div','d7-info','<b>莫斯科生存周报</b><small>第 '+two(s.day||1)+' 天　·　'+W.words()+' 词<br>'+s.money+' ₽　·　'+achUnlocked.length+' 枚徽章</small>')
-      downloadLink(info,src,id)
-      elem(info,'small','','点左图放大，长按图片也可保存')
-    }).catch(error=>{
-      console.error('Report rendering failed',error)
-      block.textContent='周报生成失败。请重新打开本页再试。'
-    })
-    if(id>=5 && W.endings().length>1)btn('换一个结局上头版',()=>W.go('7.choose'))
+    const {scene,text,lead}=endingStory(id)
+    const heroId=playerFace(id<4?'cold':'happy')
+    W.scene(scene,W.titles[id],text)
+    endingHeading(two(id),'第一季　/　结局 '+two(id),editionSections[id],heroId)
+    const note=dispatch(id)
+    printEdition({id,lead,heroId,note,journal:fieldNote(id)})
+    if(id>=5){
+      btn('换一条餐桌留言 · '+note[0],()=>{
+        popup('挑一条印进周报','选好后，预览与下载的周报会一起更新。')
+        for(const [who,portrait,msg] of notes()){
+          btn(face(portrait)+who,()=>{
+            const top=panel.scrollTop
+            W.go('7.report',{flags:{note7:who}})
+            panel.scrollTop=top
+          },msg,who===note[0],pop)
+        }
+      },note[2])
+      if(W.endings().length>1)btn('换一个结局上头版',()=>W.go('7.choose'))
+      btn('翻看本周的照片',()=>weekBag('photos'))
+    }
     btn('浏览第一季结局',()=>W.gallery())
     if(id>=5)btn('全季俄语回顾 · 120 句',()=>reviewSeason())
     btn('重新启程',()=>W.restart())

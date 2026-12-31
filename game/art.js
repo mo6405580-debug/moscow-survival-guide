@@ -6,7 +6,7 @@ function asset(group,id) {
 const nightScenes=['airport','store','bus','courtyard','hall','entry']
 const dayScenes={0:'metro',1:'grocery',3:'market',5:'kitchen'}
 const spriteImages={}
-for(const id of ['female','male','suitcase','cat']){
+for(const id of ['female','male','suitcase','cat','zoya-seated','zoya-point','bus-rail']){
   const img=new Image()
   img.src=asset('sprites',id)
   spriteImages[id]=img
@@ -80,6 +80,8 @@ function inspectItem(id){
   if(id==='troika'&&s.w)extra='\n当前卡内余额：<b>'+(W.f().balance||0)+' ₽</b>'
   popup(name,'')
   elem(pop,'div','prop-card',assetTag('items',id,'',name)+'<div><span class="item-skill">'+tag+'</span><b>'+name+'</b><small>'+desc+extra+'</small></div>')
+  const keepsake={postcard:'postcard-signed',scarf:'scarf-finish',ticket:'ticket-back',medicine:collectedPictures().find(k=>['pharmacy-paid','pharmacy-anna','pharmacy-oleg'].includes(k)),key:'key-photo',feeder:'feeder-box'}[id]
+  if(collectedPictures().includes(keepsake))storyPhoto(keepsake,{parent:pop,caption:photoName(keepsake)})
   if(id==='card')btn('翻看俄文入住卡',()=>{hidePop();inspect()},'',true,pop)
   if(id==='camera'&&s.w&&W.f().photos?.length)btn('翻开泽尼特相册',()=>{hidePop();window.weekAlbum()},'查看已拍底片',true,pop)
   if(id==='bread'&&!s.w&&s.bread==='away'){
@@ -96,6 +98,8 @@ function itemTray(ids){
   for(const id of ids.filter(Boolean)){
     const slot=elem(list,'button','itemSlot',item(id)+'<small>'+MoscowArt.items[id]+'</small>',()=>inspectItem(id))
     slot.setAttribute('aria-label','查看 '+MoscowArt.items[id])
+    const edible=s.w?!W.f().ending&&s.day<7&&s.food<100&&['pancakes','bread','gingerbread','jam'].includes(id):id==='bread'&&s.bread==='away'
+    if(edible||id==='scarf'||id==='card'||id==='camera')elem(slot,'span','use-kind',edible?'可食用':id==='scarf'?'保暖中':'可翻看')
   }
 }
 function badge(id){return assetTag('badges',id,'badgeIcon')}
@@ -114,7 +118,7 @@ function selectTraveler(back){
   }
   btn('返回',back)
 }
-const loops={airport:'snow',courtyard:'snow',market:'snow',metro:'metro',cellar:'snow',stall:'snow',sparrow:'snow',flea:'snow'}
+const loops={interchange:'metro',room41:'home','bedroom-dawn':'home','airport-aid':'home','bus-depot':'snow','bus-stop':'snow',street:'snow','stall-last':'snow','stall-sold':'snow',airport:'snow',courtyard:'snow',market:'snow',metro:'metro',cellar:'snow',stall:'snow',sparrow:'snow',flea:'snow'}
 const ambiencePool={}
 let ambience=null, ambienceId='', audioEnabled=false
 function getAmbience(id){
@@ -140,9 +144,9 @@ function chooseAmbience(id){
   if(ambience.paused)ambience.play().catch(()=>{})
 }
 function dinnerArt(d){
-  if(d.sugar)return 'dinner'
+  if(d.sugar)return 'dinner-sweet'
   if(d.bread)return 'bakery'
-  return d.milk&&d.apples&&d.salt?'dinner':'porridge'
+  return d.milk&&d.apples&&d.salt?'dinner-perfect':'porridge'
 }
 function setBackdrop(index){
   if($('stage').classList.contains('week')){
@@ -150,7 +154,7 @@ function setBackdrop(index){
   }
   const day=s.day===2
   const walkDay2=day && s.d2?.budget && !s.day2End
-  const id=day?(s.day2End?dinnerArt(s.d2):dayScenes[index]||'kitchen'):nightScenes[index]
+  const id=day?(s.day2End?dinnerArt(s.d2):dayScenes[index]||'kitchen'):onFootAtStop()?'bus-stop':nightScenes[index]
   $('stage').classList.toggle('daytime',day && !walkDay2)
   if($('bg').dataset.scene!==id){
     document.querySelector('.brand .sub').textContent=day?'第 02 天　/　合租生活':'第 01 夜　/　新室友'
@@ -172,12 +176,19 @@ window.addEventListener('pagehide',()=>ambience?.pause())
 
 // Mobile scenery view keeps the entire underlying conversation and scroll position.
 function seeScene(on){
+  const print=on&&panel.classList.contains('epilogue')&&panel.querySelector('.ending-image')
+  if(print)return openPhoto(print.dataset.print)
   $('stage').classList.toggle('scenic',on)
   $('restore').hidden=!on
   $('restore').textContent=s.w?'返回剧情':'返回对话'
-  if(on && s.w){
-    x=180;y=495;route=[];goal='';marks=[];dir='up'
-    startWalking()
+  if(s.w){
+    route=[];goal='';marks=[];keys={}
+    ctx.clearRect(0,0,720,1280)
+    if(on && !isCloseShot()){
+      ;[x,y]=exploreMap().start
+      dir='up'
+      startWalking()
+    }
   }
   sceneDetails(on)
 }
@@ -188,18 +199,30 @@ document.getElementById('cover').addEventListener('click',ev=>{
   if(ev.target===$('cover') && (s.day>=2||s.w))seeScene(true)
 })
 function hero(t,moving){
+  if(isCloseShot())return
   const sheet=spriteImages[traveler()], bag=spriteImages.suitcase
   if(!sheet.complete||!sheet.naturalWidth)return
   const side=dir==='left'||dir==='right', row=side?1:dir==='up'?2:0
   const col=moving?[0,1,0,2][Math.floor(dist/12)%4]:0
-  const scale=(s.day>=2||s.w)?.78+y/1600:(s.scene===0?.72+y/1300:1.04)
+  const id=$('bg').dataset.scene
+  const footY=!s.w&&!s.day&&s.scene===2?Math.min(y,busFootLimit):y
+  const scale=travelerHeight(id,footY)/70
+  const flip=dir==='left'?-1:1
   ctx.save()
-  ctx.translate(Math.round(x),Math.round(y))
-  ctx.scale(dir==='left'?-scale:scale,scale)
+  ctx.translate(Math.round(x),Math.round(footY))
+  ctx.scale(flip*actorAspect*scale,scale)
   ctx.fillStyle='#260f3c55'
   ctx.beginPath();ctx.ellipse(0,0,17,4,0,0,Math.PI*2);ctx.fill()
-  ctx.imageSmoothingEnabled=true
-  if(!s.day && !s.w && s.scene<5 && bag.complete && bag.naturalWidth)ctx.drawImage(bag,side?-31:14,-36,16,36)
+  ctx.imageSmoothingEnabled=scale<1.3
+  if(!s.day && !s.w && s.scene<5 && bag.naturalWidth){
+    const sideOffset=traveler()==='male'?-31:-29
+    const nearCat=id==='hall' && s.cat==='hall' && x>167 && x<253 && y<437
+    let left=side?sideOffset:nearCat?-30:14
+    const center=x+(left+8)*scale*actorAspect*flip
+    if(center<19||center>341)left=-left-16
+    ctx.beginPath();ctx.ellipse(left+8,0,8,2,0,0,Math.PI*2);ctx.fill()
+    ctx.drawImage(bag,left,-36,16,36)
+  }
   const bob=moving?(col?1:0):Math.round(Math.sin(t/450)*.6)
   ctx.drawImage(sheet,col*128,row*160,128,160,-30,-73-bob,60,74)
   ctx.restore()

@@ -3,6 +3,42 @@
 .wed-strip .lit{color:#ffdb95;background:#2d3540;border-color:#f3bb6b}
 .wed-help{font-size:.9em;line-height:1.5;color:#a4dcd3;margin-bottom:2cqw}
 .wed-help.miss{color:#ffd091}
-.wed-ticket{display:grid;gap:1.8cqw;justify-items:center;color:#502630;background:#efd2a1;border:2px dashed #935430;outline:3px solid #efd2a1;padding:4cqw;margin:5cqw 3cqw;transform:rotate(-2deg)}
-.wed-ticket b{font:700 7cqw Georgia,serif;letter-spacing:.04em}
-#pop .wed-ticket small{color:#643d31;letter-spacing:.17em}
+.wed-match{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw}
+.wed-match .story-photo img{max-height:none}
+.wed-code{color:#f3d8a8;background:#0d1c2d;border-block:1px dashed #f3d8a866;text-align:center;padding:3cqw}
+.wed-code b{font:700 5cqw Georgia,serif}
+.wed-slip{display:grid;grid-template-columns:1fr auto;gap:1cqw;color:#512f2a;background:#f9eed9;padding:2.6cqw 3.5cqw;margin-block:2cqw;border-radius:4px;font-size:.94em;font-variant-numeric:tabular-nums}
+.wed-slip b,.wed-slip strong{grid-column:1/-1;font-weight:750}
+.wed-slip b{border-bottom:1px dashed #97795d;padding-bottom:1cqw}
+.wed-slip strong{color:#50251c;border-top:1px dashed #97795d;padding-top:1cqw;text-align:right}
+.wed-slip span:nth-child(odd){text-align:right}
+.wed-jars{position:absolute;inset:0;container-type:size;pointer-events:none;z-index:2}
+.wed-jars>div{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max(100cqw,56.25cqh);aspect-ratio:9/16}
+.wed-jars button{pointer-events:auto;position:absolute;left:23.8%;top:30%;width:25.6%;height:8.7%;padding:0;letter-spacing:.04em;color:#451d13;font:700 max(4.6cqw,2.58cqh) Georgia,serif}
+.wed-jars button+button{left:52%}
+#stage.scenic .wed-jars button{pointer-events:none}
+.wed-jars button:hover,.wed-jars button:focus-visible{background:#ffe2ad66;outline:2px solid #ffcb72}
+#stage:not(.scenic) #cover:has(.wed-food){pointer-events:none}
+#cover:has(.wed-food)>*{pointer-events:auto}
+#stage.week #cover article.wed-food{max-height:56%;padding-block:2.5cqw}
+.wed-food .wed-strip{margin:1.4cqw 0}
+.wed-food .wed-strip div{padding:1cqw 0}
+.wed-food .talkChoices{display:none}
+@media (prefers-reduced-motion:no-preference){
+  #cover [data-photo="ticket-back"] img{animation:wed-flip .33s ease-out}
+  @keyframes wed-flip{from{transform:perspective(580px) rotateY(79deg)}}
+}
+
+/* Keep the merchandise line visible during all three questions. */
+#stage.week #cover article.wed-pitch{max-height:58%;padding-block:2.5cqw}
+.wed-pitch .wed-strip{margin:1.8cqw 0}
+.wed-pitch .wed-strip div{padding:1cqw 0}
+.wed-pitch .wed-help:not(.miss){display:none}
+.wed-pitch .wed-help.miss{margin:1.8cqw 0 0}
+@media (max-height:730px){
+  #stage.week #cover:has(.moment-stage) article.wed-pass:not(.d3-order){max-height:64%;padding-block:2.5cqw}
+  #cover article.wed-pass .option{margin-top:1.5cqw;min-height:42px;padding-block:1.3cqw}
+  .wed-pitch .talkChoices{display:none}
+  #stage.week #cover .wed-pitch .ruline button{min-height:44px}
+  #stage.week #cover .wed-pitch .ruline .option{padding:1.3cqw 2cqw;line-height:1.26}
+}
